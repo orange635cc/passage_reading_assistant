@@ -1,0 +1,48 @@
+{
+  "paper_hint": "SAGE",
+  "page": 8,
+  "fragments": [
+    {
+      "id": "C1",
+      "column": "left",
+      "expected_text": "To further demonstrate the generalizability of our",
+      "confirmed_by": "",
+      "confirmed_at": ""
+    },
+    {
+      "id": "C2",
+      "column": "right",
+      "expected_text": "Our current scope empha-",
+      "confirmed_by": "",
+      "confirmed_at": ""
+    },
+    {
+      "id": "C3",
+      "column": "left",
+      "expected_text": "As the results in Tab. 5, despite a distribution",
+      "confirmed_by": "",
+      "confirmed_at": ""
+    },
+    {
+      "id": "C4",
+      "column": "right",
+      "expected_text": "outdoor settings as well as articulated and deformable objects",
+      "confirmed_by": "",
+      "confirmed_at": ""
+    },
+    {
+      "id": "C5",
+      "column": "right",
+      "expected_text": "Limitations and future work.",
+      "confirmed_by": "",
+      "confirmed_at": ""
+    },
+    {
+      "id": "C6",
+      "column": "band",
+      "expected_text": "Figure 7. Examples and scaling curve on Mobile Manipulation.",
+      "confirmed_by": "",
+      "confirmed_at": ""
+    }
+  ]
+}

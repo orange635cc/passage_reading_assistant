@@ -1,0 +1,41 @@
+{
+  "paper_hint": "SAGE",
+  "page": 8,
+  "pairs": [
+    {
+      "id": "X1",
+      "tail": "scenes.",
+      "head": "To further demonstrate",
+      "match_mode": "glued",
+      "note": "左栏行内空格丢失形态（第 49 段实测串栏）"
+    },
+    {
+      "id": "X2",
+      "tail": "of our",
+      "head": "Limitations and future work",
+      "match_mode": "any",
+      "note": "左栏行尾与右栏行首跨栏拼接（第 49 段实测串栏）"
+    },
+    {
+      "id": "X3",
+      "tail": "work.",
+      "head": "Our current scope",
+      "match_mode": "glued",
+      "note": "右栏 run-in 节标题与正文空格丢失形态（第 49 段实测串栏）"
+    },
+    {
+      "id": "X4",
+      "tail": "a distribution",
+      "head": "outdoor settings",
+      "match_mode": "any",
+      "note": "左栏行尾与右栏行首跨栏拼接（第 51 段实测串栏）"
+    },
+    {
+      "id": "X5",
+      "tail": "settings",
+      "head": "as well as",
+      "match_mode": "glued",
+      "note": "右栏行内空格丢失形态（第 51 段实测粘词）"
+    }
+  ]
+}

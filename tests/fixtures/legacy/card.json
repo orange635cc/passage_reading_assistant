@@ -1,0 +1,38 @@
+{
+  "format_version": 1,
+  "card_id": "card_legacy0001",
+  "version": 1,
+  "status": "valid",
+  "mode": "retrieval_classify",
+  "paper_version": 1,
+  "header": {
+    "paper_id": "P1",
+    "title": "Legacy Paper",
+    "authors": ["Old Author"],
+    "year": 2020,
+    "venue": "Legacy Venue"
+  },
+  "sections": [
+    {
+      "name": "research_question",
+      "order": 0,
+      "items": [
+        {
+          "kind": "quote",
+          "text": "Paragraph 1 describes the method with 12 layers and 92.5% accuracy on the benchmark dataset; the conclusion shows a stable result.",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 1,
+              "para": 1,
+              "quote": "Paragraph 1 describes the method with 12 layers and 92.5% accuracy on the benchmark dataset; the conclusion shows a stable result.",
+              "verified": true,
+              "label": "P1 p.1 ¶1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "generated_at": "2026-11-18T10:00:00"
+}

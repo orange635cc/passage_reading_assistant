@@ -1,0 +1,15 @@
+# 运行时本地工作区（含模型凭证等私有数据，禁止入库）
+data/
+
+# 本机临时与缓存目录
+.tmp_chrome/
+.tmp_run/
+.tmp_tools/
+__pycache__/
+*.pyc
+
+# 本机安全扫描配置
+.security/
+
+# 内部开发流程文档（非交付物）
+.codeartsdoer/

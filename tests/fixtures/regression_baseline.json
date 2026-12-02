@@ -1,0 +1,143 @@
+{
+  "broken_structure.pdf": {
+    "failure": "E_PARSE_FAILED"
+  },
+  "chinese_cmap.pdf": {
+    "failure": null,
+    "language": "zh",
+    "page_count": 1,
+    "paragraphs": [
+      {
+        "lang": "zh",
+        "page": 1,
+        "para": 1,
+        "row_range": [
+          0,
+          0
+        ],
+        "section_hint": "",
+        "text": "本文提出一种面向文献阅读的检索方法。"
+      },
+      {
+        "lang": "zh",
+        "page": 1,
+        "para": 2,
+        "row_range": [
+          0,
+          0
+        ],
+        "section_hint": "",
+        "text": "实验在中文语料上进行，结果显示检索命中率明显提升。"
+      }
+    ],
+    "per_page": [
+      2
+    ],
+    "printable_ratio": 1.0
+  },
+  "corrupt_xref.pdf": {
+    "failure": null,
+    "language": "en",
+    "page_count": 1,
+    "paragraphs": [
+      {
+        "lang": "en",
+        "page": 1,
+        "para": 1,
+        "row_range": [
+          0,
+          1
+        ],
+        "section_hint": "",
+        "text": "Corrupt xref sample still carries a readable object table.The parser must repair offsets before reading the page tree."
+      },
+      {
+        "lang": "en",
+        "page": 1,
+        "para": 2,
+        "row_range": [
+          0,
+          1
+        ],
+        "section_hint": "",
+        "text": "Two paragraphs are expected after segmentation on this page.This line keeps the paragraph long enough for the text check."
+      }
+    ],
+    "per_page": [
+      2
+    ],
+    "printable_ratio": 1.0
+  },
+  "encrypted.pdf": {
+    "failure": "E_PARSE_UNSUPPORTED"
+  },
+  "no_text_layer.pdf": {
+    "failure": "E_NO_TEXT_LAYER"
+  },
+  "simple_en.pdf": {
+    "failure": null,
+    "language": "en",
+    "page_count": 1,
+    "paragraphs": [
+      {
+        "lang": "en",
+        "page": 1,
+        "para": 1,
+        "row_range": [
+          0,
+          1
+        ],
+        "section_hint": "",
+        "text": "Reading assistants help researchers locate evidence across papers.A reliable assistant reports the page and paragraph for every claim it makes."
+      },
+      {
+        "lang": "en",
+        "page": 1,
+        "para": 2,
+        "row_range": [
+          0,
+          1
+        ],
+        "section_hint": "",
+        "text": "This sample document contains two paragraphs on a single page.It is used to verify page counting and paragraph segmentation in unit tests."
+      }
+    ],
+    "per_page": [
+      2
+    ],
+    "printable_ratio": 1.0
+  },
+  "two_columns.pdf": {
+    "failure": null,
+    "language": "en",
+    "page_count": 1,
+    "paragraphs": [
+      {
+        "lang": "en",
+        "page": 1,
+        "para": 1,
+        "row_range": [
+          0,
+          1
+        ],
+        "section_hint": "",
+        "text": "Left column paragraph one describes the research question.Right column paragraph one lists the datasets used.It contains two lines of text for segmentation.The experiment uses two public corpora."
+      },
+      {
+        "lang": "en",
+        "page": 1,
+        "para": 2,
+        "row_range": [
+          0,
+          0
+        ],
+        "section_hint": "",
+        "text": "Left column paragraph two reports the main conclusion.Right column paragraph two states the limitation."
+      }
+    ],
+    "per_page": [
+      2
+    ],
+    "printable_ratio": 1.0
+  }
+}

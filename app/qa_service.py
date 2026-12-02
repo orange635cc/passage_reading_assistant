@@ -1,0 +1,300 @@
+"""概念问答服务：检索摘录、出处校验、可选辅助理解、问答留痕。"""
+
+from core import anchor, naming
+from core.lang import detect_lang
+from core.retrieval import excerpt, rank, thresholds
+from core.retrieval.tokenize import expand_terms
+from infra import clock, llm_client
+from infra.errors import AppError
+
+from . import batch_service, config_service, repo, translate_service
+
+_CITATION_STATUS_ABSENT = "absent"
+
+_OUT_OF_SCOPE = ["写正文", "续写", "扩写", "全文翻译", "润色", "改写", "重写", "降重", "生成一段正文"]
+
+RECORD_CROSSLINGUAL_DEFAULTS = {
+    "q_lang": None,
+    "answer_lang": None,
+    "scope_langs": None,
+    "hit_mode_by_paper": None,
+    "bridge_source": None,
+    "degraded_reason": None,
+    "outbound": {"assist_chars": 0, "enhance_chars": 0},
+    "lexicon_version": None,
+    "enhance": None,
+}
+
+
+def _record_with_defaults(record):
+    item = dict(record or {})
+    scope_papers = item.get("scope_papers") or []
+    q_lang = item.get("q_lang")
+    answer_lang = item.get("answer_lang") or q_lang or "zh"
+    hit_mode = item.get("hit_mode_by_paper")
+    if not isinstance(hit_mode, dict) or not hit_mode:
+        hit_mode = {paper_id: "same_lang" for paper_id in scope_papers}
+    outbound = item.get("outbound")
+    if isinstance(outbound, dict):
+        outbound = {
+            "assist_chars": int(outbound.get("assist_chars") or 0),
+            "enhance_chars": int(outbound.get("enhance_chars") or 0),
+        }
+    else:
+        outbound = {"assist_chars": 0, "enhance_chars": 0}
+    item["q_lang"] = q_lang
+    item["answer_lang"] = answer_lang
+    item["hit_mode_by_paper"] = hit_mode
+    item["outbound"] = outbound
+    item.setdefault("scope_langs", None)
+    item.setdefault("bridge_source", None)
+    item.setdefault("degraded_reason", None)
+    item.setdefault("lexicon_version", None)
+    item.setdefault("enhance", None)
+    item.setdefault("translation_stats", None)
+    return item
+
+
+def _paper_title(batch, paper_id):
+    for paper in batch.get("papers", []):
+        if paper["paper_id"] == paper_id:
+            return paper.get("title") or paper_id
+    return paper_id
+
+
+def _resolve_scope(batch, paper_ids):
+    readable = batch_service.readable_ids(batch)
+    if paper_ids:
+        scope = [paper_id for paper_id in paper_ids if paper_id in readable]
+        if len(scope) != len(paper_ids):
+            raise AppError("E_PAPER_NOT_READY", detail="指定论文中存在不可提问的论文")
+        return scope
+    return readable
+
+
+def _maybe_assist(result, question):
+    cfg = config_service.model_config_internal()
+    if not cfg.get("enabled") or cfg.get("offline"):
+        return result
+    snippets = [point["text"] for group in result["groups"] for point in group["points"]][:6]
+    if not snippets:
+        return result
+    try:
+        answer = llm_client.complete(cfg, question, snippets)
+    except AppError:
+        result["degraded"] = True
+        result["notice"] = "辅助理解不可用，已降级为检索摘录模式。"
+        return result
+    citations = result.get("citations", [])[:3]
+    if result["groups"] and citations:
+        summary = {"kind": "summary", "text": str(answer)[:300], "citations": citations}
+        result["groups"][0]["points"].insert(0, summary)
+        result["mode"] = "assist"
+        result["notice"] = "辅助理解模式：在检索摘录基础上生成归纳性表述，均附出处。"
+    return result
+
+
+def _citation_id(citation):
+    return "{}-{}-{}".format(
+        citation.get("paper_id"), citation.get("page"), citation.get("para")
+    )
+
+
+def _plan_translations(batch_id, groups, citations):
+    slots = []
+    order = 0
+    for group_index, group in enumerate(groups):
+        for item_index, point in enumerate(group.get("points", [])):
+            slots.append(
+                translate_service.make_slot(
+                    "qa",
+                    group_index,
+                    "point",
+                    point.get("text", ""),
+                    order,
+                    index=item_index,
+                )
+            )
+            order += 1
+    seen = set()
+    for citation in citations:
+        citation_id = _citation_id(citation)
+        if citation_id in seen:
+            continue
+        seen.add(citation_id)
+        slots.append(
+            translate_service.make_slot(
+                "citation", citation_id, "quote", citation.get("quote", ""), order
+            )
+        )
+        order += 1
+    if not slots:
+        return None
+    return translate_service.plan("qa", slots, batch_id=batch_id)
+
+
+def _apply_translations(result, planned):
+    hits = planned.get("hits") or {}
+    summary = planned.get("summary") or {}
+    if not summary.get("enabled", True):
+        return
+    for group_index, group in enumerate(result.get("groups", [])):
+        for item_index, point in enumerate(group.get("points", [])):
+            hit = hits.get("qa:{}:{}".format(group_index, item_index))
+            if hit and hit.get("status") not in ("absent", "skipped"):
+                point["translation"] = {
+                    "status": hit.get("status"),
+                    "text": hit.get("text"),
+                    "chars": int(hit.get("chars") or 0),
+                    "engine": hit.get("engine"),
+                }
+    for citation in result.get("citations", []):
+        hit = hits.get("citation:" + _citation_id(citation))
+        if not hit:
+            continue
+        citation["quote_translation"] = (
+            hit.get("text") if hit.get("status") == "ok" else None
+        )
+        citation["translation_status"] = hit.get("status")
+        citation["translation_lang"] = "zh"
+        citation["translation_meta"] = {
+            "chars": int(hit.get("chars") or 0),
+            "engine": hit.get("engine"),
+            "truncated": bool(hit.get("truncated")),
+        }
+    result["translation_summary"] = summary
+
+
+def _translation_stats(summary):
+    return {
+        "total": int(summary.get("total") or 0),
+        "ok": int(summary.get("ok") or 0),
+        "quota_exceeded": int(summary.get("quota_exceeded") or 0),
+        "failed": int(summary.get("failed") or 0),
+        "chars": int(summary.get("chars") or 0),
+    }
+
+
+def ask(batch, question, paper_ids=None, session_id=None, mode="auto", max_quotes=None):
+    question = (question or "").strip()
+    if not (1 <= len(question) <= 500):
+        raise AppError("E_QA_INPUT", detail="问题需为 1-500 字")
+    lowered = question.lower()
+    for pattern in _OUT_OF_SCOPE:
+        if pattern in lowered:
+            raise AppError("E_OUT_OF_SCOPE", detail="不生成或改写论文正文")
+    lang_info = detect_lang(question)
+    if lang_info["refuse_translation"]:
+        raise AppError("E_OUT_OF_SCOPE", detail="仅支持基于原文的问答与结构化整理")
+    scope = _resolve_scope(batch, paper_ids)
+    if not scope:
+        raise AppError("E_PAPER_NOT_READY", detail="批次内没有可提问论文")
+    context = repo.build_context(batch)
+    query_terms = expand_terms(question)
+    limit = thresholds.MAX_QUOTES if max_quotes is None else max(1, min(int(max_quotes), thresholds.MAX_QUOTES))
+    groups = []
+    citations = []
+    pages_searched = 0
+    total_chars = 0
+    total_quotes = 0
+    for paper_id in scope:
+        pages_searched += context.page_count(paper_id)
+        paragraphs = context.paragraphs(paper_id)
+        ranked = rank.rank(paragraphs, query_terms)
+        if not ranked or ranked[0]["score"] < thresholds.RELATIVE_THRESHOLD:
+            continue
+        points = []
+        for candidate in ranked[:limit]:
+            if total_quotes >= thresholds.MAX_QUOTES:
+                break
+            paragraph = paragraphs[candidate["index"]]
+            quote = excerpt.clip(
+                paragraph.get("text", ""), query_terms[0] if query_terms else "", thresholds.MAX_QUOTE_CHARS
+            )
+            if not quote:
+                continue
+            if total_chars + len(quote) > thresholds.MAX_TOTAL_QUOTE_CHARS:
+                break
+            anchor_obj = {
+                "paper_id": paper_id,
+                "page": paragraph["page"],
+                "para": paragraph["para"],
+                "quote": quote,
+            }
+            valid, _rejected = anchor.verify_all([anchor_obj], context)
+            if not valid:
+                continue
+            points.append({"kind": "quote", "text": quote, "citations": valid})
+            citations.extend(valid)
+            total_quotes += 1
+            total_chars += len(quote)
+        if points:
+            groups.append({"paper_id": paper_id, "title": _paper_title(batch, paper_id), "points": points})
+    determination = "hit" if groups else "out_of_scope"
+    if groups:
+        notice = "检索摘录模式：仅返回原文逐字摘录，未生成改写内容。"
+    else:
+        notice = "未在已入库论文中找到依据（已检索 {} 篇论文，共 {} 页）。".format(len(scope), pages_searched)
+    result = {
+        "mode": "retrieval",
+        "degraded": False,
+        "scope": {"papers": scope, "pages_searched": pages_searched, "determination": determination},
+        "groups": groups,
+        "points": [point for group in groups for point in group["points"]],
+        "citations": citations,
+        "notice": notice,
+    }
+    if mode in ("assist", "auto") and groups:
+        result = _maybe_assist(result, question)
+    translation_stats = None
+    planned = _plan_translations(batch["batch_id"], groups, citations)
+    if planned is not None:
+        _apply_translations(result, planned)
+        if (planned.get("summary") or {}).get("enabled", True):
+            translation_stats = _translation_stats(planned["summary"])
+    record_id = naming.record_id()
+    record = {
+        "type": "qa",
+        "record_id": record_id,
+        "question": question,
+        "session_id": session_id,
+        "scope_papers": scope,
+        "determination": determination,
+        "mode": result["mode"],
+        "occurred_at": clock.now_iso(),
+        "prompt_chars": 0,
+        "citation_count": len(citations),
+    }
+    if translation_stats is not None:
+        record["translation_stats"] = translation_stats
+    repo.append_record(batch["batch_id"], record)
+    result["record_id"] = record_id
+    return result
+
+
+def get_passage(batch, paper_id, page, para):
+    context = repo.build_context(batch)
+    if not context.is_readable(paper_id):
+        raise AppError("E_PAPER_NOT_READY", detail="论文不可提问")
+    if not isinstance(page, int) or page < 1 or page > context.page_count(paper_id):
+        raise AppError("E_NOT_FOUND", detail="页码超出范围")
+    text = context.paragraph(paper_id, page, para)
+    if text is None:
+        raise AppError("E_NOT_FOUND", detail="该页不存在此段落")
+    page_paragraphs = [item for item in context.paragraphs(paper_id) if int(item.get("page", 0)) == page]
+    return {
+        "paper_id": paper_id,
+        "page": page,
+        "para": para,
+        "label": naming.anchor_label(paper_id, page, para),
+        "text": text,
+        "page_para_count": len(page_paragraphs),
+        "printed_page_label": None,
+    }
+
+
+def list_qa_records(batch_id, limit=200):
+    return [
+        _record_with_defaults(record)
+        for record in repo.read_records(batch_id, record_type="qa", limit=limit)
+    ]

@@ -1,0 +1,1 @@
+"""tests.fixtures 包：PDF 样本生成器。"""

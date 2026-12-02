@@ -1,0 +1,53 @@
+%PDF-1.7
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 1702 >>
+stream
+BT /F1 16.0 Tf 1 0 0 1 50.0 750.0 Tm (Cross-Column Title of the Sample Paper) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 50.0 720.0 Tm (The left column introduces the method in detail.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 320.0 720.0 Tm (The right column reports the datasets used here.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 50.0 706.0 Tm (We evaluate retrieval quality on public corpora.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 320.0 706.0 Tm (Two benchmarks cover the domain of interest.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 50.0 692.0 Tm (The model is trained with a standard objective.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 320.0 692.0 Tm (Results show a clear improvement over baselines.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 50.0 678.0 Tm (Ablations confirm each component contributes.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 320.0 678.0 Tm (The evaluation protocol follows prior work.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 50.0 664.0 Tm (We release code and data for reproduction.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 320.0 664.0 Tm (Limitations are discussed at the end.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 50.0 640.0 Tm (The dataset summa-) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 320.0 640.0 Tm (Additional rows keep the right column balanced.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 50.0 626.0 Tm (ries are merged across lines.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 320.0 626.0 Tm (More rows for balance in the right column.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 50.0 590.0 Tm (demon) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 320.0 590.0 Tm (Right column keeps its own reading order.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 50.0 576.0 Tm (state) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 320.0 576.0 Tm (The gutter separates the two columns here.) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 78.0 590.0 Tm (strating) Tj ET
+BT /F1 10.0 Tf 1 0 0 1 76.0 576.0 Tm (-of) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000002001 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2098
+%%EOF

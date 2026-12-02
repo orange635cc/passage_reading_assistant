@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="本地运行的文献阅读与整理助手：概念问答、速读卡、多篇对比与元数据整理。">
+  <title>文献阅读与整理助手</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text">文献阅读与整理助手</span>
+    </div>
+    <div id="status-area" class="status-area" aria-live="polite"></div>
+  </header>
+
+  <aside class="sidebar" aria-label="主导航">
+    <nav id="nav" class="nav"></nav>
+  </aside>
+
+  <main id="main" class="main" tabindex="-1"></main>
+
+  <div id="toast-root" class="toast-stack" aria-live="polite"></div>
+  <div id="modal-root"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

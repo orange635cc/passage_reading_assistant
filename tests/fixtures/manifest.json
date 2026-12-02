@@ -1,0 +1,52 @@
+{
+  "broken_structure.pdf": {
+    "failure": "E_PARSE_FAILED",
+    "notes": "缺少 catalog 与 pages 树"
+  },
+  "chinese_cmap.pdf": {
+    "failure": null,
+    "notes": "Type0 + Identity-H + ToUnicode，两段中文",
+    "page_count": 1,
+    "paragraphs": 2
+  },
+  "corrupt_xref.pdf": {
+    "failure": null,
+    "notes": "startxref 指向错误偏移，依赖对象偏移修复",
+    "page_count": 1,
+    "paragraphs": 2
+  },
+  "encrypted.pdf": {
+    "failure": "E_PARSE_UNSUPPORTED",
+    "notes": "trailer 声明 Encrypt"
+  },
+  "no_text_layer.pdf": {
+    "failure": "E_NO_TEXT_LAYER",
+    "notes": "仅图形指令，无文本层",
+    "page_count": 1,
+    "paragraphs": 0
+  },
+  "simple_en.pdf": {
+    "failure": null,
+    "notes": "英文文本层，两段，FlateDecode 内容流",
+    "page_count": 1,
+    "paragraphs": 2
+  },
+  "single_multispan.pdf": {
+    "failure": null,
+    "notes": "单栏控制样本：同行多 span（间距大于/小于阈值）",
+    "page_count": 1,
+    "paragraphs_min": 1
+  },
+  "two_columns.pdf": {
+    "failure": null,
+    "notes": "双栏布局，未压缩内容流",
+    "page_count": 1,
+    "paragraphs_min": 2
+  },
+  "two_columns_v2.pdf": {
+    "failure": null,
+    "notes": "规范双栏（G1–G5）：跨栏标题、串栏行、断词行、拆分词",
+    "page_count": 1,
+    "paragraphs_min": 2
+  }
+}
