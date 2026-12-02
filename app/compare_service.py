@@ -14,6 +14,9 @@ from . import config_service, repo, tasks, translate_service
 DIMENSIONS = ["method", "dataset", "metric", "conclusion"]
 DIMENSION_LABELS = {"method": "方法", "dataset": "数据集", "metric": "指标", "conclusion": "结论"}
 
+# r10 回滚开关：False 时 get_table 不重建翻译条目注册（故障一现象复现）
+_REGISTER_ON_READ = True
+
 
 def _validate(batch, paper_ids):
     if not isinstance(paper_ids, list) or len(paper_ids) < 2 or len(paper_ids) > 5:
@@ -102,9 +105,16 @@ def _paper_version(batch, paper_id):
     return 0
 
 
-def _plan_table(batch_id, table):
+def _table_slots(table):
+    """表格翻译条目构造（r10 纯函数：生成时注册与读取时重建共用）。
+
+    owner=table_id、field=维度（caveat 时为 "caveat"）、index=paper_id
+    或备注序号（4 段文法，DC-1/DC-3：table_id 入键，同批次多表并存
+    互不覆盖）；零副作用。
+    """
     slots = []
     order = 0
+    table_id = table.get("table_id")
     for dimension in table.get("dimensions") or []:
         columns = (table.get("cells") or {}).get(dimension) or {}
         for column in table.get("columns") or []:
@@ -112,17 +122,32 @@ def _plan_table(batch_id, table):
             cell = columns.get(paper_id) or {}
             slots.append(
                 translate_service.make_slot(
-                    "table", dimension, paper_id, cell.get("text", ""), order
+                    "table",
+                    table_id,
+                    dimension,
+                    cell.get("text", ""),
+                    order,
+                    index=paper_id,
                 )
             )
             order += 1
     for index, caveat in enumerate(table.get("caveats") or []):
         slots.append(
             translate_service.make_slot(
-                "table", "caveat", str(index), caveat.get("text", ""), order
+                "table",
+                table_id,
+                "caveat",
+                caveat.get("text", ""),
+                order,
+                index=index,
             )
         )
         order += 1
+    return slots
+
+
+def _plan_table(batch_id, table):
+    slots = _table_slots(table)
     if not slots:
         return None
     return translate_service.plan("table", slots, batch_id=batch_id)
@@ -164,6 +189,11 @@ def get_table(batch_id, table_id):
         if table.get("table_id") == table_id:
             if not config_service.translation_gate().get("enabled"):
                 return _strip_translation(table)
+            # r10：读取时重建翻译条目注册（与 get_card 同口径，TR-1/TR-6）；
+            # 复用生成时同一纯函数 _table_slots（口径等价，DC-3），table_id
+            # 入键使同批次多表注册并存互不覆盖（TR-3 表格侧）。
+            if _REGISTER_ON_READ:
+                translate_service.register_slots(batch_id, _table_slots(table))
             return table
     raise AppError("E_NOT_FOUND", detail="对比表不存在")
 

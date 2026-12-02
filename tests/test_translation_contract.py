@@ -221,7 +221,7 @@ class TranslationContractTests(unittest.TestCase):
         self.assert_error(payload, "E_FIELD_INVALID")
         self.assertEqual(payload["error"]["detail"], {"sub": "hash_mismatch"})
 
-        status, payload = self.fill_once("card:method:7", source)
+        status, payload = self.fill_once("card:P1:method:7", source)
         self.assertEqual(status, 400)
         self.assert_error(payload, "E_FIELD_INVALID")
         self.assertEqual(payload["error"]["detail"], {"sub": "unknown_slot"})
@@ -249,9 +249,9 @@ class TranslationContractTests(unittest.TestCase):
         write_service(offline=False, enabled=True)
 
         oversized = ("Method note " + source * 80)[:LIMITS["task_chars"] + 1]
-        slot = translate_service.make_slot("card", "method", "text", oversized, 0, index=0)
+        slot = translate_service.make_slot("card", "P1", "method", oversized, 0, index=0)
         translate_service.plan("card", [slot], batch_id=BATCH_ID)
-        status, payload = self.fill_once("card:method:0", oversized)
+        status, payload = self.fill_once("card:P1:method:0", oversized)
         self.assertEqual(status, 400)
         self.assert_error(payload, "E_FIELD_INVALID")
         self.assertEqual(payload["error"]["detail"], {"sub": "too_large"})

@@ -19,8 +19,8 @@ from tests.test_pdfread_regression import (
     _file_sha256,
 )
 
-ROUTE_COUNT_PUBLIC = 40
-ROUTE_COUNT_INTERNAL = 42
+ROUTE_COUNT_PUBLIC = 44
+ROUTE_COUNT_INTERNAL = 46
 
 LAYOUT_CONSTANTS = (
     "GUTTER_MIN_ABS_PT",

@@ -86,10 +86,13 @@ class LangAndSizeTests(unittest.TestCase):
 
 class SlotAndBudgetTests(unittest.TestCase):
     def test_build_slot_id_forms(self):
-        self.assertEqual(quota.build_slot_id("card", "method", "text", 2), "card:method:2")
+        self.assertEqual(quota.build_slot_id("card", "P1", "method", 2), "card:P1:method:2")
         self.assertEqual(quota.build_slot_id("qa", 0, "text", 1), "qa:0:1")
         self.assertEqual(quota.build_slot_id("qa", "result", "result"), "qa:result")
-        self.assertEqual(quota.build_slot_id("table", "method", "P1"), "table:method:P1")
+        self.assertEqual(
+            quota.build_slot_id("table", "t_1a2b3c4d5e6f", "method", "P1"),
+            "table:t_1a2b3c4d5e6f:method:P1",
+        )
         self.assertEqual(
             quota.build_slot_id("citation", "P1-2-3", "quote"), "citation:P1-2-3"
         )
@@ -100,8 +103,8 @@ class SlotAndBudgetTests(unittest.TestCase):
 
     def test_parse_slot_id_roundtrip(self):
         self.assertEqual(
-            quota.parse_slot_id("card:method:2"),
-            {"kind": "card", "owner": "method", "field": "text", "index": 2},
+            quota.parse_slot_id("card:P1:method:2"),
+            {"kind": "card", "owner": "P1", "field": "method", "index": 2},
         )
         self.assertEqual(
             quota.parse_slot_id("qa:1:0"),
@@ -112,8 +115,12 @@ class SlotAndBudgetTests(unittest.TestCase):
             {"kind": "qa", "owner": "result", "field": "result", "index": None},
         )
         self.assertEqual(
-            quota.parse_slot_id("table:dataset:P2"),
-            {"kind": "table", "owner": "dataset", "field": "P2", "index": None},
+            quota.parse_slot_id("table:t_1a2b3c4d5e6f:dataset:P2"),
+            {"kind": "table", "owner": "t_1a2b3c4d5e6f", "field": "dataset", "index": "P2"},
+        )
+        self.assertEqual(
+            quota.parse_slot_id("table:t_1a2b3c4d5e6f:caveat:0"),
+            {"kind": "table", "owner": "t_1a2b3c4d5e6f", "field": "caveat", "index": 0},
         )
         self.assertEqual(
             quota.parse_slot_id("citation:P1-2-3"),

@@ -8,6 +8,7 @@ import { fmtBytes, fmtMode, fmtRatio } from "./fmt.js";
 import * as batches from "./views/batches.js";
 import * as overview from "./views/overview.js";
 import * as upload from "./views/upload.js";
+import * as agent from "./views/agent.js";
 import * as qa from "./views/qa.js";
 import * as card from "./views/card.js";
 import * as compare from "./views/compare.js";
@@ -20,6 +21,7 @@ const VIEWS = {
   batches,
   overview,
   upload,
+  agent,
   qa,
   card,
   compare,
@@ -34,6 +36,7 @@ const NAV = [
   { id: "batches", label: "批次" },
   { id: "overview", label: "总览" },
   { id: "upload", label: "上传" },
+  { id: "agent", label: "阅读助手" },
   { id: "qa", label: "概念问答" },
   { id: "card", label: "速读卡" },
   { id: "compare", label: "对比表" },
@@ -44,7 +47,7 @@ const NAV = [
   { id: "lexicon", label: "术语表" },
 ];
 
-const PERSISTED_VIEWS = ["overview", "qa", "card", "compare", "meta", "storage", "lexicon"];
+const PERSISTED_VIEWS = ["overview", "agent", "qa", "card", "compare", "meta", "storage", "lexicon"];
 const DEFAULT_VIEW = "overview";
 const STATUS_INTERVAL_MS = 30000;
 

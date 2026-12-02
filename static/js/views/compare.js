@@ -104,7 +104,7 @@ function renderTable(table, batchId) {
         content.appendChild(
           fillOnDemand(
             cell,
-            "table:" + row.dimension + ":" + column.paper_id,
+            "table:" + (table.table_id || "") + ":" + row.dimension + ":" + column.paper_id,
             String(cell.text),
             batchId
           )
@@ -127,7 +127,7 @@ function renderTable(table, batchId) {
     const textNode =
       translationOf(caveat).status === "absent"
         ? el("div", { class: "small wrap-any", text: text })
-        : fillOnDemand(caveat, "table:caveat:" + index, text, batchId);
+        : fillOnDemand(caveat, "table:" + (table.table_id || "") + ":caveat:" + index, text, batchId);
     caveats.appendChild(
       el("div", { class: "error-box", style: { "border-left-color": "var(--warn)" } }, [
         el("div", { class: "strong", text: "口径备注" }),
@@ -261,18 +261,55 @@ export async function mount(container) {
     view.replaceChildren(renderTable(table, batchId));
   };
 
+  const generateViaAgent = async (ids) => {
+    // 结构化意图经统一编排入口（与自然语言同流程），停用或失败时回退直连
+    const data = await post("/api/v1/agent", {
+      batch_id: batchId,
+      text: "",
+      action: "comparison",
+      paper_ids: ids,
+      trigger_source: "button",
+    });
+    if (!data.task_id || data.status === "failed" || data.status === "rejected") {
+      throw new Error(
+        (data.error && data.error.message) ||
+          (data.rejection && data.rejection.message) ||
+          "编排未返回任务"
+      );
+    }
+    return data.task_id;
+  };
+
+  const generateDirect = async (ids) => {
+    const data = await post("/api/v1/batches/" + encodeURIComponent(batchId) + "/comparisons", {
+      paper_ids: ids,
+      dimensions: DIMENSION_ORDER,
+      mode: "auto",
+    });
+    return data.task_id;
+  };
+
   const generate = async () => {
     const ids = selected();
     if (ids.length < 2) return;
     generateBtn.disabled = true;
     hint.textContent = "正在逐篇检索，请稍候…";
+    let taskId;
     try {
-      const data = await post("/api/v1/batches/" + encodeURIComponent(batchId) + "/comparisons", {
-        paper_ids: ids,
-        dimensions: DIMENSION_ORDER,
-        mode: "auto",
-      });
-      const handle = pollTask(data.task_id, {
+      taskId = await generateViaAgent(ids);
+    } catch (agentError) {
+      try {
+        taskId = await generateDirect(ids);
+      } catch (error) {
+        toastError(error);
+        hint.textContent = "生成失败，可重试";
+        generateBtn.disabled = false;
+        updateState();
+        return;
+      }
+    }
+    try {
+      const handle = pollTask(taskId, {
         onUpdate: (task) => {
           hint.textContent = "生成中 · " + (task.progress && task.progress.stage ? task.progress.stage : "处理中");
         },
@@ -294,6 +331,7 @@ export async function mount(container) {
       toastError(error);
       hint.textContent = "生成失败，可重试";
     } finally {
+      generateBtn.disabled = false;
       updateState();
     }
   };

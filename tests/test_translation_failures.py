@@ -63,7 +63,7 @@ class FailureCase(unittest.TestCase):
             )
 
     def fill_one(self, source, reply=None, side_effect=None):
-        slot = translate_service.make_slot("card", "method", "text", source, 0, index=0)
+        slot = translate_service.make_slot("card", "P1", "method", source, 0, index=0)
         translate_service.plan("card", [slot], batch_id=BATCH_ID)
         items = [
             {
@@ -83,11 +83,11 @@ class TwelveFailureCasesTests(FailureCase):
         reply = {"status": "failed", "results": {}, "error_sub": "translate_upstream"}
         result, patched = self.fill_one(SOURCE, reply=reply)
         self.assertEqual(patched.call_count, 1)
-        self.assertEqual(result["results"]["card:method:0"]["status"], "failed")
+        self.assertEqual(result["results"]["card:P1:method:0"]["status"], "failed")
         self.assertEqual(
-            result["results"]["card:method:0"]["error_sub"], "translate_upstream"
+            result["results"]["card:P1:method:0"]["error_sub"], "translate_upstream"
         )
-        self.assertEqual(result["untranslated"], ["card:method:0"])
+        self.assertEqual(result["untranslated"], ["card:P1:method:0"])
 
     def test_case_02_timeout_uses_real_socket_path_without_retry(self):
         self.enable()
@@ -101,7 +101,7 @@ class TwelveFailureCasesTests(FailureCase):
 
         result, patched_fill = self.fill_one(SOURCE, reply=call)
         self.assertEqual(patched_fill.call_count, 1)
-        self.assertEqual(result["results"]["card:method:0"]["status"], "timeout")
+        self.assertEqual(result["results"]["card:P1:method:0"]["status"], "timeout")
 
     def test_case_03_unauthorized(self):
         self.enable()
@@ -137,7 +137,7 @@ class TwelveFailureCasesTests(FailureCase):
             "results": {0: "This stays in English and never becomes a Chinese translation at all."},
         }
         result, _patched = self.fill_one(SOURCE, reply=reply)
-        item = result["results"]["card:method:0"]
+        item = result["results"]["card:P1:method:0"]
         self.assertEqual(item["status"], "failed")
         self.assertEqual(item["fail_reason"], "lang_mismatch")
 
@@ -145,7 +145,7 @@ class TwelveFailureCasesTests(FailureCase):
         self.enable()
         reply = {"status": "ok", "results": {0: "该方法使用 13 层结构，准确率为 92.5%。"}}
         result, _patched = self.fill_one(SOURCE, reply=reply)
-        item = result["results"]["card:method:0"]
+        item = result["results"]["card:P1:method:0"]
         self.assertEqual(item["status"], "failed")
         self.assertEqual(item["fail_reason"], "numeric_mismatch")
 
@@ -178,7 +178,7 @@ class TwelveFailureCasesTests(FailureCase):
 
     def test_case_08_offline_switched_during_use(self):
         self.enable(offline=False)
-        slot = translate_service.make_slot("card", "method", "text", SOURCE, 0, index=0)
+        slot = translate_service.make_slot("card", "P1", "method", SOURCE, 0, index=0)
         translate_service.plan("card", [slot], batch_id=BATCH_ID)
         write_service(offline=True, translation_enabled=True)
         items = [
@@ -208,7 +208,7 @@ class TwelveFailureCasesTests(FailureCase):
             for index in range(14)
         ]
         slots = [
-            translate_service.make_slot("card", "method", "text", source, index, index=index)
+            translate_service.make_slot("card", "P1", "method", source, index, index=index)
             for index, source in enumerate(sources)
         ]
         translate_service.plan("card", slots, batch_id=BATCH_ID)
@@ -246,10 +246,10 @@ class TwelveFailureCasesTests(FailureCase):
     def test_case_10_chinese_text_not_triggered(self):
         self.enable()
         slot = translate_service.make_slot(
-            "card", "method", "text", "该方法在数据集上取得了稳定的准确率并给出结论。", 0, index=0
+            "card", "P1", "method", "该方法在数据集上取得了稳定的准确率并给出结论。", 0, index=0
         )
         planned = translate_service.plan("card", [slot], batch_id=BATCH_ID)
-        self.assertEqual(planned["hits"]["card:method:0"]["status"], "skipped")
+        self.assertEqual(planned["hits"]["card:P1:method:0"]["status"], "skipped")
         self.assertEqual(planned["summary"]["skipped"], 1)
         items = [
             {
@@ -261,7 +261,7 @@ class TwelveFailureCasesTests(FailureCase):
         with mock.patch("infra.llm_client.translate") as patched:
             result = translate_service.fill(BATCH_ID, None, items)
         self.assertEqual(patched.call_count, 0)
-        self.assertEqual(result["results"]["card:method:0"]["status"], "skipped")
+        self.assertEqual(result["results"]["card:P1:method:0"]["status"], "skipped")
 
     def test_case_11_corrupt_cache_recovers(self):
         self.enable()
@@ -270,9 +270,9 @@ class TwelveFailureCasesTests(FailureCase):
         target = repo.translation_shard_path(BATCH_ID, bucket)
         with open(target, "w", encoding="utf-8") as handle:
             handle.write("{broken")
-        slot = translate_service.make_slot("card", "method", "text", SOURCE, 0, index=0)
+        slot = translate_service.make_slot("card", "P1", "method", SOURCE, 0, index=0)
         planned = translate_service.plan("card", [slot], batch_id=BATCH_ID)
-        self.assertEqual(planned["hits"]["card:method:0"]["status"], "pending")
+        self.assertEqual(planned["hits"]["card:P1:method:0"]["status"], "pending")
 
         items = [
             {
@@ -285,7 +285,7 @@ class TwelveFailureCasesTests(FailureCase):
         with mock.patch("infra.llm_client.translate", return_value=reply) as patched:
             result = translate_service.fill(BATCH_ID, None, items)
         self.assertEqual(patched.call_count, 1)
-        self.assertEqual(result["results"]["card:method:0"]["status"], "ok")
+        self.assertEqual(result["results"]["card:P1:method:0"]["status"], "ok")
         shard = repo.load_translation_shard(BATCH_ID, bucket)
         self.assertIn(value, shard["entries"])
 
@@ -323,7 +323,7 @@ class RetryAndRecordTests(FailureCase):
             for index in range(6)
         ]
         slots = [
-            translate_service.make_slot("card", "method", "text", source, index, index=index)
+            translate_service.make_slot("card", "P1", "method", source, index, index=index)
             for index, source in enumerate(sources)
         ]
         translate_service.plan("card", slots, batch_id=BATCH_ID)
@@ -351,7 +351,7 @@ class RetryAndRecordTests(FailureCase):
         result, _patched = self.fill_one(
             SOURCE, reply={"status": "ok", "results": {0: translated_text(SOURCE, 40)}}
         )
-        self.assertEqual(result["results"]["card:method:0"]["status"], "ok")
+        self.assertEqual(result["results"]["card:P1:method:0"]["status"], "ok")
         records = repo.read_records(BATCH_ID, "translation")
         self.assertTrue(records)
         for record in records:

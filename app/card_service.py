@@ -13,6 +13,9 @@ from . import config_service, repo, tasks, translate_service
 MAX_ITEMS_PER_SECTION = 3
 MAX_CARD_ITEMS = 10
 
+# r10 回滚开关：False 时 get_card 不重建翻译条目注册（故障一现象复现）
+_REGISTER_ON_READ = True
+
 
 def _find_valid_card(batch_id, paper_id):
     for card in repo.list_cards(batch_id):
@@ -65,22 +68,34 @@ def _paper_title(batch, paper_id):
     return None
 
 
-def _plan_card(batch_id, sections):
+def _card_slots(card):
+    """卡片翻译条目构造（r10 纯函数：生成时注册与读取时重建共用）。
+
+    owner=paper_id、field=栏目名、index=条目序号（4 段文法，DC-1/DC-3）；
+    零副作用（不触碰 _REGISTRY、零 IO），遍历顺序与既有口径逐行一致。
+    """
     slots = []
     order = 0
-    for section in sections:
-        for index, item in enumerate(section.get("items", [])):
+    paper_id = (card.get("header") or {}).get("paper_id")
+    for section in card.get("sections") or []:
+        section_name = section.get("name")
+        for index, item in enumerate(section.get("items") or []):
             slots.append(
                 translate_service.make_slot(
                     "card",
-                    section.get("name"),
-                    "text",
+                    paper_id,
+                    section_name,
                     item.get("text", ""),
                     order,
                     index=index,
                 )
             )
             order += 1
+    return slots
+
+
+def _plan_card(batch_id, card):
+    slots = _card_slots(card)
     if not slots:
         return None
     return translate_service.plan("card", slots, batch_id=batch_id)
@@ -122,7 +137,7 @@ def generate_card(batch, paper_id, force_regenerate=False):
                 old["status"] = "superseded"
                 repo.save_card(batch_id, old)
         repo.save_card(batch_id, card)
-        planned = _plan_card(batch_id, sections)
+        planned = _plan_card(batch_id, card)
         if planned is not None and translate_service.has_translation(planned.get("summary")):
             card = translate_service.apply_to_card(card, planned)
             repo.save_card(batch_id, card)
@@ -167,6 +182,11 @@ def get_card(batch_id, paper_id):
         raise AppError("E_NOT_FOUND", detail="该论文尚无有效速读卡")
     if not config_service.translation_gate().get("enabled"):
         return _strip_translation(card)
+    # r10：读取时重建翻译条目注册（服务重启后历史卡片仍可请求补译，
+    # TR-1/TR-6）。复用生成时同一纯函数 _card_slots（口径等价，DC-3），
+    # 单临界区整批写入、同键覆盖幂等、纯本地零外发零落盘（TR-7）。
+    if _REGISTER_ON_READ:
+        translate_service.register_slots(batch_id, _card_slots(card))
     return card
 
 

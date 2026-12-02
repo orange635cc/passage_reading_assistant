@@ -517,10 +517,11 @@ def _apply(item, hit):
 
 def apply_to_card(card, planned):
     hits = planned.get("hits") or {}
+    paper_id = (card.get("header") or {}).get("paper_id")
     for section in card.get("sections", []):
         name = section.get("name")
         for index, item in enumerate(section.get("items", [])):
-            _apply(item, hits.get("card:{}:{}".format(name, index)))
+            _apply(item, hits.get("card:{}:{}:{}".format(paper_id, name, index)))
     card["translation_summary"] = planned.get("summary")
     card["translation_enabled_at_gen"] = bool(
         (planned.get("summary") or {}).get("enabled", True)
@@ -530,11 +531,15 @@ def apply_to_card(card, planned):
 
 def apply_to_table(table, planned):
     hits = planned.get("hits") or {}
+    table_id = table.get("table_id")
     for dimension, columns in (table.get("cells") or {}).items():
         for paper_id, cell in columns.items():
-            _apply(cell, hits.get("table:{}:{}".format(dimension, paper_id)))
+            _apply(
+                cell,
+                hits.get("table:{}:{}:{}".format(table_id, dimension, paper_id)),
+            )
     for index, caveat in enumerate(table.get("caveats") or []):
-        _apply(caveat, hits.get("table:caveat:{}".format(index)))
+        _apply(caveat, hits.get("table:{}:caveat:{}".format(table_id, index)))
     table["translation_summary"] = planned.get("summary")
     return table
 

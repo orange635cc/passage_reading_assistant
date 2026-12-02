@@ -6,9 +6,11 @@ import re
 from ..errors import AppError
 
 _DATA_DIR = None
+_TRACES_DIR = None
 _DRIVE_RE = re.compile(r"^[A-Za-z]:")
 _BATCH_RE = re.compile(r"^b_[0-9]{14}_[A-Za-z0-9]{4}$")
 _PAPER_RE = re.compile(r"^P[1-5]$")
+_TRACE_ID_RE = re.compile(r"^tr_[0-9a-f]{12}$")
 
 
 def set_data_dir(data_dir):
@@ -20,6 +22,29 @@ def data_dir():
     if _DATA_DIR is None:
         raise AppError("E_DIR_NOT_WRITABLE", detail="数据目录未初始化")
     return _DATA_DIR
+
+
+def set_traces_dir(traces_dir):
+    global _TRACES_DIR
+    _TRACES_DIR = os.path.abspath(os.fspath(traces_dir))
+
+
+def traces_dir():
+    if _TRACES_DIR is None:
+        return os.path.join(data_dir(), "traces")
+    return _TRACES_DIR
+
+
+def trace_file(trace_id_value):
+    if not isinstance(trace_id_value, str) or not _TRACE_ID_RE.match(trace_id_value):
+        raise AppError("E_PATH_FORBIDDEN", detail=str(trace_id_value))
+    return os.path.join(traces_dir(), trace_id_value + ".json")
+
+
+def check_trace_id(trace_id_value):
+    if not isinstance(trace_id_value, str) or not _TRACE_ID_RE.match(trace_id_value):
+        raise AppError("E_PATH_FORBIDDEN", detail=str(trace_id_value))
+    return trace_id_value
 
 
 def resolve_in(base, rel):

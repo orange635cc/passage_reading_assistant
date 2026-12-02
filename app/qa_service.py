@@ -2,7 +2,7 @@
 
 from core import anchor, naming
 from core.lang import detect_lang
-from core.retrieval import excerpt, rank, thresholds
+from core.retrieval import excerpt, overview, rank, thresholds
 from core.retrieval.tokenize import expand_terms
 from infra import clock, llm_client
 from infra.errors import AppError
@@ -197,7 +197,18 @@ def ask(batch, question, paper_ids=None, session_id=None, mode="auto", max_quote
     pages_searched = 0
     total_chars = 0
     total_quotes = 0
+    # r10 概览分派（OV-1）：本地规则识别概览问题 → 概览证据检索路径；
+    # 普通问题走下方既有词面循环（原逻辑零位移，仅加 guard）。
+    overview_mode = (
+        overview.OVERVIEW_ENABLED and overview.is_overview_question(question)
+    )
+    if overview_mode:
+        groups, citations, pages_searched, total_quotes, total_chars = (
+            _overview_retrieve(batch, scope, context, query_terms, limit)
+        )
     for paper_id in scope:
+        if overview_mode:
+            break
         pages_searched += context.page_count(paper_id)
         paragraphs = context.paragraphs(paper_id)
         ranked = rank.rank(paragraphs, query_terms)
@@ -237,6 +248,7 @@ def ask(batch, question, paper_ids=None, session_id=None, mode="auto", max_quote
         notice = "未在已入库论文中找到依据（已检索 {} 篇论文，共 {} 页）。".format(len(scope), pages_searched)
     result = {
         "mode": "retrieval",
+        "retrieval_strategy": "overview" if overview_mode else "lexical",
         "degraded": False,
         "scope": {"papers": scope, "pages_searched": pages_searched, "determination": determination},
         "groups": groups,
@@ -261,6 +273,7 @@ def ask(batch, question, paper_ids=None, session_id=None, mode="auto", max_quote
         "scope_papers": scope,
         "determination": determination,
         "mode": result["mode"],
+        "strategy": "overview" if overview_mode else "lexical",
         "occurred_at": clock.now_iso(),
         "prompt_chars": 0,
         "citation_count": len(citations),
@@ -270,6 +283,81 @@ def ask(batch, question, paper_ids=None, session_id=None, mode="auto", max_quote
     repo.append_record(batch["batch_id"], record)
     result["record_id"] = record_id
     return result
+
+
+def _overview_retrieve(batch, scope, context, query_terms, limit):
+    """概览证据检索（r10 组5：OV-2/OV-4/OV-10）。
+
+    - 候选池 = overview.overview_candidates 定向区段（摘要/引言/贡献/
+      结论/front），不要求问题原词出现在正文（OV-2）；
+    - 检索词 = OVERVIEW_SEED_TERMS ∪ query_terms 复合（处理概览+主题
+      边界）；rank/excerpt/anchor 全部复用既有实现，打分公式与阈值
+      常量零改动（OV-10），相关性判定不得低于既有阈值（RELATIVE_
+      THRESHOLD 原值）；
+    - 逐篇预算均分（OV-4）：per_paper 配额保证每篇都有输出机会，
+      单篇不能独占全量；同时保留既有全局封顶（MAX_QUOTES /
+      MAX_TOTAL_QUOTE_CHARS 语义不变，RB-2）。
+    无命中的篇目按证据不足跳过（不影响其他篇）；全篇无命中时返回
+    空集合（由 ask 按既有无依据口径处理，不调模型，OV-6/OV-7）。
+    """
+    groups = []
+    citations = []
+    pages_searched = 0
+    total_quotes = 0
+    total_chars = 0
+    paper_count = max(1, len(scope))
+    per_paper_quotes = min(max(1, thresholds.MAX_QUOTES // paper_count), limit)
+    per_paper_chars = max(1, thresholds.MAX_TOTAL_QUOTE_CHARS // paper_count)
+    combined_terms = [term for term in (query_terms or []) if term]
+    for term in overview.OVERVIEW_SEED_TERMS:
+        if term not in combined_terms:
+            combined_terms.append(term)
+    for paper_id in scope:
+        pages_searched += context.page_count(paper_id)
+        paragraphs = overview.overview_candidates(context.paragraphs(paper_id))
+        if not paragraphs:
+            continue
+        ranked = rank.rank(paragraphs, combined_terms)
+        if not ranked or ranked[0]["score"] < thresholds.RELATIVE_THRESHOLD:
+            continue
+        points = []
+        paper_quotes = 0
+        paper_chars = 0
+        for candidate in ranked:
+            if paper_quotes >= per_paper_quotes:
+                break
+            if total_quotes >= thresholds.MAX_QUOTES:
+                break
+            paragraph = paragraphs[candidate["index"]]
+            quote = excerpt.clip(
+                paragraph.get("text", ""), "", thresholds.MAX_QUOTE_CHARS
+            )
+            if not quote:
+                continue
+            if paper_chars + len(quote) > per_paper_chars:
+                continue
+            if total_chars + len(quote) > thresholds.MAX_TOTAL_QUOTE_CHARS:
+                break
+            anchor_obj = {
+                "paper_id": paper_id,
+                "page": paragraph["page"],
+                "para": paragraph["para"],
+                "quote": quote,
+            }
+            valid, _rejected = anchor.verify_all([anchor_obj], context)
+            if not valid:
+                continue
+            points.append({"kind": "quote", "text": quote, "citations": valid})
+            citations.extend(valid)
+            paper_quotes += 1
+            paper_chars += len(quote)
+            total_quotes += 1
+            total_chars += len(quote)
+        if points:
+            groups.append(
+                {"paper_id": paper_id, "title": _paper_title(batch, paper_id), "points": points}
+            )
+    return groups, citations, pages_searched, total_quotes, total_chars
 
 
 def get_passage(batch, paper_id, page, para):

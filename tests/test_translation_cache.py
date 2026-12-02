@@ -218,17 +218,17 @@ class StatsTests(CacheTestCase):
 
     def test_engine_mismatch_marks_stale(self):
         seed_translation(BATCH_ID, SOURCE, engine="legacy-engine")
-        slot = translate_service.make_slot("card", "method", "text", SOURCE, 0, index=0)
+        slot = translate_service.make_slot("card", "P1", "method", SOURCE, 0, index=0)
         planned = translate_service.plan("card", [slot], batch_id=BATCH_ID)
-        self.assertEqual(planned["hits"]["card:method:0"]["status"], "pending")
+        self.assertEqual(planned["hits"]["card:P1:method:0"]["status"], "pending")
         self.assertEqual(planned["summary"]["ok"], 0)
         self.assertEqual(planned["summary"]["pending"], 1)
 
     def test_engine_match_hits_cache(self):
         seed_translation(BATCH_ID, SOURCE)
-        slot = translate_service.make_slot("card", "method", "text", SOURCE, 0, index=0)
+        slot = translate_service.make_slot("card", "P1", "method", SOURCE, 0, index=0)
         planned = translate_service.plan("card", [slot], batch_id=BATCH_ID)
-        hit = planned["hits"]["card:method:0"]
+        hit = planned["hits"]["card:P1:method:0"]
         self.assertEqual(hit["status"], "ok")
         self.assertEqual(hit["engine"], ENGINE)
         self.assertFalse(hit["truncated"])

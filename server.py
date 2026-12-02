@@ -30,6 +30,11 @@ def parse_args(argv=None):
     parser.add_argument("--port", type=int, default=None, help="监听端口，默认 8765")
     parser.add_argument("--data-dir", default=DEFAULT_DATA_DIR, help="数据目录，默认 ./data")
     parser.add_argument(
+        "--traces-dir",
+        default=None,
+        help="Agent 调用链（trace）存储目录，默认 <数据目录>/traces",
+    )
+    parser.add_argument(
         "--log-level", default="INFO", choices=LOG_LEVELS, help="日志级别，默认 INFO"
     )
     return parser.parse_args(argv)
@@ -84,6 +89,11 @@ def main(argv=None):
             )
         )
     logger.setup_logger(data_dir, args.log_level)
+    if args.traces_dir:
+        from infra.store import paths
+
+        paths.set_traces_dir(os.path.abspath(os.path.expanduser(args.traces_dir)))
+        print("trace 目录：{}".format(paths.traces_dir()))
     try:
         recover(data_dir)
     except Exception as exc:  # noqa: BLE001

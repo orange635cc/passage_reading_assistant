@@ -188,8 +188,9 @@ def translate(cfg, items, src_lang, dst_lang):
                 connect_timeout=min(TRANSLATE_CONNECT_TIMEOUT, remaining),
                 read_timeout=min(TRANSLATE_READ_TIMEOUT, remaining),
             )
+            content = _parse_response(raw)
             result["results"] = parse_batch(
-                raw, [item["id"] for item in payload_items]
+                content, [item["id"] for item in payload_items]
             )
             result["status"] = "ok"
         except (socket.timeout, TimeoutError):

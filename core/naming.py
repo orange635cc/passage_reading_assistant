@@ -36,5 +36,9 @@ def record_id():
     return "q_" + _ulid_like()
 
 
+def trace_id():
+    return "tr_" + _ulid_like()
+
+
 def anchor_label(paper_id_value, page, para):
     return "{} · 第 {} 页 · 第 {} 段".format(paper_id_value, page, para)

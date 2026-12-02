@@ -125,7 +125,7 @@ class OutboundBudgetTests(unittest.TestCase):
         slots = []
         for index, source in enumerate(sources):
             slots.append(
-                translate_service.make_slot("card", "method", "text", source, index, index=index)
+                translate_service.make_slot("card", "P1", "method", source, index, index=index)
             )
         translate_service.plan("card", slots, batch_id=BATCH_ID)
         return slots
@@ -190,7 +190,7 @@ class OutboundBudgetTests(unittest.TestCase):
         with mock.patch("infra.llm_client.translate") as patched:
             result = translate_service.fill(BATCH_ID, None, items)
         self.assertEqual(patched.call_count, 0)
-        value = result["results"]["card:method:0"]
+        value = result["results"]["card:P1:method:0"]
         self.assertEqual(value["status"], STATUS_QUOTA_EXCEEDED)
         self.assertEqual(value["quota_hit"], "item")
         self.assertEqual(result["budget"]["used_calls"], 0)

@@ -25,16 +25,16 @@ const SECTION_LABELS = {
   limitation: "局限",
 };
 
-function cardSlotId(sectionName, index) {
-  return "card:" + sectionName + ":" + index;
+function cardSlotId(paperId, sectionName, index) {
+  return "card:" + paperId + ":" + sectionName + ":" + index;
 }
 
 function sectionHasTranslation(items) {
   return (items || []).some((item) => translationOf(item).status !== "absent");
 }
 
-function renderCardItem(item, sectionName, index, batchId) {
-  const slotId = cardSlotId(sectionName, index);
+function renderCardItem(item, paperId, sectionName, index, batchId) {
+  const slotId = cardSlotId(paperId, sectionName, index);
   let node = null;
 
   const request = async (button) => {
@@ -144,7 +144,7 @@ function renderCard(card, batchId) {
       block.appendChild(
         el("div", { class: "card-item" }, [
           el("div", { class: "grow stack" }, [
-            renderCardItem(item, section.name, index, batchId),
+            renderCardItem(item, header.paper_id || "", section.name, index, batchId),
             citationList(item.citations, batchId),
             citationDetails(item.citations, batchId),
           ]),
@@ -266,6 +266,38 @@ export async function mount(container) {
     }
   };
 
+  const generateViaAgent = async (paperId, force) => {
+    // 结构化意图经统一编排入口（与自然语言同流程），停用或失败时回退直连
+    const data = await post("/api/v1/agent", {
+      batch_id: batchId,
+      text: "",
+      action: "speed_read",
+      paper_ids: [paperId],
+      force_regenerate: Boolean(force),
+      trigger_source: "button",
+    });
+    if (!data.task_id || data.status === "failed" || data.status === "rejected") {
+      throw new Error(
+        (data.error && data.error.message) ||
+          (data.rejection && data.rejection.message) ||
+          "编排未返回任务"
+      );
+    }
+    return data.task_id;
+  };
+
+  const generateDirect = async (paperId, force) => {
+    const data = await post(
+      "/api/v1/batches/" +
+        encodeURIComponent(batchId) +
+        "/papers/" +
+        encodeURIComponent(paperId) +
+        "/card",
+      { mode: "auto", force_regenerate: Boolean(force) }
+    );
+    return data.task_id;
+  };
+
   const generate = async () => {
     const paperId = select.value;
     if (!paperId) return;
@@ -279,16 +311,22 @@ export async function mount(container) {
     }
     generateBtn.disabled = true;
     status.textContent = "正在生成…";
+    const force = Boolean(currentCard);
+    let taskId;
     try {
-      const data = await post(
-        "/api/v1/batches/" +
-          encodeURIComponent(batchId) +
-          "/papers/" +
-          encodeURIComponent(paperId) +
-          "/card",
-        { mode: "auto", force_regenerate: Boolean(currentCard) }
-      );
-      const handle = pollTask(data.task_id, {
+      taskId = await generateViaAgent(paperId, force);
+    } catch (agentError) {
+      try {
+        taskId = await generateDirect(paperId, force);
+      } catch (error) {
+        status.textContent = "";
+        toastError(error);
+        generateBtn.disabled = false;
+        return;
+      }
+    }
+    try {
+      const handle = pollTask(taskId, {
         onUpdate: (task) => {
           status.textContent = "生成中 · " + (task.progress && task.progress.stage ? task.progress.stage : "处理中");
         },

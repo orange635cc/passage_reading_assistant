@@ -29,9 +29,36 @@ export async function mount(container) {
   const runtimePanel = el("div", { class: "panel" });
   const modelPanel = el("div", { class: "panel" });
   const translationPanel = el("div", { class: "panel" });
+  const agentPanel = el("div", { class: "panel" });
   page.appendChild(runtimePanel);
   page.appendChild(translationPanel);
   page.appendChild(modelPanel);
+  page.appendChild(agentPanel);
+
+  const renderAgentPanel = async () => {
+    agentPanel.replaceChildren();
+    agentPanel.appendChild(el("h2", { text: "阅读助手 Agent（统一编排）" }));
+    try {
+      const info = await get("/api/v1/agent");
+      const judge = info.intent_judge || {};
+      const limitations = (judge.limitations || []).map((item) =>
+        el("li", { text: item })
+      );
+      agentPanel.appendChild(
+        el("div", { class: "stack" }, [
+          el("p", { text: (judge.note || "意图判断：规则模式") + (info.enabled ? "" : "（Agent 已停用，前端自动回退直连接口）") }),
+          limitations.length
+            ? el("ul", { class: "small muted" }, limitations)
+            : null,
+        ])
+      );
+    } catch (error) {
+      agentPanel.appendChild(
+        el("p", { class: "small muted", text: "Agent 元信息不可用：" + describeError(error) })
+      );
+    }
+  };
+  renderAgentPanel();
 
   let settings = null;
   let capability = null;

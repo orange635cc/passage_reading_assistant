@@ -1,8 +1,16 @@
 """翻译槽位、外发预算与展示配额。"""
 
+import re
+
 from . import LIMITS
 
 KINDS = ("card", "qa", "table", "citation")
+
+# slot 文法 4 段（r10 增量）：card/table 条目标识在批次内唯一定位来源对象
+# （对象类型 × 论文/表格 × 栏目/维度 × 条目序号/论文），同批次不同论文的
+# 卡片条目与不同表格的条目不再共用标识（DC-1/TR-3）。
+_PAPER_RE = re.compile(r"^P[0-9]+$")
+_TABLE_RE = re.compile(r"^t_[0-9a-z]+$")
 
 
 def build_slot_id(kind, owner, field, index=None):
@@ -15,10 +23,10 @@ def build_slot_id(kind, owner, field, index=None):
     if index is None:
         index = 0
     if kind == "card":
-        return "card:{}:{}".format(owner, int(index))
+        return "card:{}:{}:{}".format(owner, field, int(index))
     if kind == "qa":
         return "qa:{}:{}".format(owner, int(index))
-    return "table:{}:{}".format(owner, field)
+    return "table:{}:{}:{}".format(owner, field, index)
 
 
 def parse_slot_id(slot_id):
@@ -30,15 +38,26 @@ def parse_slot_id(slot_id):
         return {"kind": kind, "owner": parts[1], "field": "quote", "index": None}
     if kind == "qa" and parts[1] == "result":
         return {"kind": kind, "owner": "result", "field": "result", "index": None}
-    if len(parts) != 3:
+    if kind == "qa":
+        if len(parts) != 3 or not parts[2].isdigit():
+            raise ValueError("invalid slot_id: " + str(slot_id))
+        return {"kind": kind, "owner": parts[1], "field": "text", "index": int(parts[2])}
+    # card / table：4 段文法（结构校验收紧——旧 3 段标识一律拒绝）
+    if len(parts) != 4:
         raise ValueError("invalid slot_id: " + str(slot_id))
-    field = parts[2] if kind == "table" else "text"
-    return {
-        "kind": kind,
-        "owner": parts[1],
-        "field": field,
-        "index": int(parts[2]) if parts[2].isdigit() else None,
-    }
+    if kind == "card":
+        if not _PAPER_RE.match(parts[1]) or not parts[3].isdigit():
+            raise ValueError("invalid slot_id: " + str(slot_id))
+        return {"kind": kind, "owner": parts[1], "field": parts[2], "index": int(parts[3])}
+    if not _TABLE_RE.match(parts[1]):
+        raise ValueError("invalid slot_id: " + str(slot_id))
+    if parts[2] == "caveat":
+        if not parts[3].isdigit():
+            raise ValueError("invalid slot_id: " + str(slot_id))
+        return {"kind": kind, "owner": parts[1], "field": "caveat", "index": int(parts[3])}
+    if not _PAPER_RE.match(parts[3]):
+        raise ValueError("invalid slot_id: " + str(slot_id))
+    return {"kind": kind, "owner": parts[1], "field": parts[2], "index": parts[3]}
 
 
 def plan_order(slots):

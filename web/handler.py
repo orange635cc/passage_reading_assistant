@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, unquote, urlparse
 
 from app import (
+    agent_service,
     batch_service,
     capability_service,
     card_service,
@@ -19,6 +20,7 @@ from app import (
     qa_service,
     repo,
     tasks,
+    trace_store,
     translate_service,
     workspace_service,
 )
@@ -548,6 +550,90 @@ class ApiHandler(BaseHTTPRequestHandler):
     def api_diagnostics(self, params, body, query):
         return config_service.build_diagnostics()
 
+    def api_agent(self, params, body, query):
+        """Agent 统一编排入口（r9：五路路由 + trace 留痕）。"""
+        batch_id = body.get("batch_id")
+        if not isinstance(batch_id, str) or not batch_id:
+            raise AppError("E_FIELD_INVALID", detail="batch_id 必填")
+        text = body.get("text") or ""
+        if not isinstance(text, str) or len(text) > 500:
+            raise AppError("E_QA_INPUT", detail="text 需为 1-500 字")
+        action = body.get("action")
+        if action not in (
+            None,
+            "speed_read",
+            "compare",
+            "comparison",
+            "metadata_query",
+            "ask",
+        ):
+            raise AppError("E_FIELD_INVALID", detail="action 取值非法")
+        paper_ids = body.get("paper_ids")
+        if paper_ids is not None and not isinstance(paper_ids, list):
+            raise AppError("E_FIELD_INVALID", detail="paper_ids 需为数组")
+        if paper_ids is not None:
+            for pid in paper_ids:
+                paths.check_paper_id(pid)
+        trigger_source = body.get("trigger_source") or "api"
+        if trigger_source not in ("button", "natural_language", "test_script", "api"):
+            raise AppError("E_FIELD_INVALID", detail="trigger_source 取值非法")
+        environment = body.get("environment") or "production"
+        if environment not in ("production", "test"):
+            raise AppError("E_FIELD_INVALID", detail="environment 取值非法")
+        filters = body.get("filters")
+        if filters is not None and not isinstance(filters, dict):
+            raise AppError("E_FIELD_INVALID", detail="filters 需为对象")
+        result = agent_service.dispatch_agent(
+            batch_id,
+            text=text,
+            action=action,
+            paper_ids=paper_ids,
+            trigger_source=trigger_source,
+            force_regenerate=bool(body.get("force_regenerate")),
+            filters=filters,
+            environment=environment,
+        )
+        status = 200
+        if result.get("status") == "running" and result.get("task_id"):
+            status = 202
+        return status, result
+
+    def api_agent_info(self, params, body, query):
+        return agent_service.agent_info()
+
+    def api_traces(self, params, body, query):
+        trace_id = _q(query, "trace_id")
+        status = _q(query, "status")
+        skill_name = _q(query, "skill")
+        batch_id = _q(query, "batch_id")
+        environment = _q(query, "environment")
+        for value, label in (
+            (status, "status"),
+            (skill_name, "skill"),
+            (batch_id, "batch_id"),
+            (environment, "environment"),
+        ):
+            if value is not None and not isinstance(value, str):
+                raise AppError("E_FIELD_INVALID", detail=label + " 需为字符串")
+        if environment is not None and environment not in ("production", "test"):
+            raise AppError("E_FIELD_INVALID", detail="environment 取值非法")
+        return trace_store.list_traces(
+            trace_id_value=trace_id,
+            status=status,
+            skill_name=skill_name,
+            batch_id=batch_id,
+            environment=environment,
+            limit=_qi(query, "limit", 50),
+            offset=_qi(query, "offset", 0),
+        )
+
+    def api_trace_detail(self, params, body, query):
+        trace_id = params["trace_id"]
+        data = trace_store.load_trace(trace_id)
+        if data is None:
+            raise AppError("E_NOT_FOUND", detail="调用链不存在")
+        return data
+
 
 def _register(method, path, handler, name, internal=False):
     ROUTER.add(method, path, handler, name=name, internal=internal)
@@ -634,6 +720,11 @@ _register("POST", "/api/v1/settings/lexicon/entries", "lexicon_create", "新增�
 _register("PATCH", "/api/v1/settings/lexicon/entries/{eid}", "lexicon_patch", "修改词条")
 _register("DELETE", "/api/v1/settings/lexicon/entries/{eid}", "lexicon_delete", "删除词条")
 _register("GET", "/api/v1/diagnostics", "diagnostics", "诊断信息")
+
+_register("POST", "/api/v1/agent", "agent", "Agent 统一编排入口")
+_register("GET", "/api/v1/agent", "agent_info", "Agent 元信息")
+_register("GET", "/api/v1/traces", "traces", "Agent 调用链检索")
+_register("GET", "/api/v1/traces/{trace_id}", "trace_detail", "Agent 调用链详情")
 
 
 def route_table(include_internal=False):

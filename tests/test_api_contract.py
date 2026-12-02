@@ -62,6 +62,10 @@ EXPECTED_ROUTES = {
     ("GET", "/api/v1/settings/translation"),
     ("PATCH", "/api/v1/settings/translation"),
     ("POST", "/api/v1/translation/fill"),
+    ("POST", "/api/v1/agent"),
+    ("GET", "/api/v1/agent"),
+    ("GET", "/api/v1/traces"),
+    ("GET", "/api/v1/traces/{trace_id}"),
 }
 
 STATE = {}
