@@ -64,6 +64,15 @@ COMPARISON_PATTERNS = [
     "对比一下",
     "生成对比表",
     "compare",
+    # r11 用户实测补充：异同/差别/差异类比较表达（不含「比较」字样时的路由覆盖）
+    "异同",
+    "差别",
+    "差异",
+    "不同点",
+    "相同点",
+    "不同之处",
+    "相同之处",
+    "共同点",
 ]
 
 SPEED_READ_PATTERNS = [
@@ -125,7 +134,14 @@ _RANKING_PATTERNS = [
     "排个先后",
 ]
 
-_PAPER_REF_RE = re.compile(r"\bP([1-5])\b|第([一二三四五1-5])篇", re.IGNORECASE)
+# r11 用户实测修复：\b 在 Unicode 下把中文也算 \w，导致「整理P1」的 P1
+# 因前邻中文而无词边界、提取失败（2/3 句被误澄清的直接根因）；
+# 改用 ASCII 环视——P 前不得是 ASCII 字母数字（排除 HELP1 误配），
+# 但允许中文前缀。
+_PAPER_REF_RE = re.compile(
+    r"(?<![A-Za-z0-9])P([1-5])(?![A-Za-z0-9])|第([一二三四五1-5])篇",
+    re.IGNORECASE,
+)
 
 _ORDINAL_MAP = {
     "一": "P1", "1": "P1",
@@ -180,6 +196,13 @@ def _extract_paper_refs(text):
             if pid not in found:
                 found.append(pid)
     return found
+
+
+def extract_paper_refs(text):
+    """公开包装（r12）：文本显式论文引用提取，供编排层与 intent_model
+    reconcile 作为显式指向数据源。零逻辑复制——直接转发私有实现，
+    judge 主链行为零变化。"""
+    return _extract_paper_refs(text)
 
 
 def _has_deictic(text):

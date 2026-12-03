@@ -198,7 +198,13 @@ function renderAgentResponse(data, batchId, resultSlot, callbacks) {
       );
     }
   }
-  resultSlot.replaceChildren(...nodes);
+  // r11 修复（用户实测缺陷）：响应以「追加」进入聊天流——此前对整个
+  // logSlot 做 replaceChildren 会清空历史消息（第 2、3 条消息被吞的直接
+  // 根因）；现每次响应渲染为独立的 agent-response 容器追加到末尾。
+  const wrapper = el("div", { class: "agent-response stack" }, nodes.filter(Boolean));
+  resultSlot.appendChild(wrapper);
+  resultSlot.scrollTop = resultSlot.scrollHeight;
+  return wrapper;
 }
 
 export function createAgentPanel({ onNavigateTab, onOpenResult, getRoute, goHome }) {
@@ -211,15 +217,23 @@ export function createAgentPanel({ onNavigateTab, onOpenResult, getRoute, goHome
   let sendBtn = null;
 
   const paperScope = () => {
-    // AP-05：viewing 单篇→[该篇]；勾选集合→集合；不可确定→null（省略 paper_ids）
+    // AP-05：viewing 单篇→[该篇]；勾选集合（compare 优先，其次 qa 提问域）
+    // →集合；不可确定→null（省略 paper_ids，由后端口径请求澄清）
     if (context.viewing && context.viewing.card) {
       return [context.viewing.card];
     }
-    if (context.selections && Array.isArray(context.selections) && context.selections.length) {
-      return context.selections.slice();
+    if (context.selections && typeof context.selections === "object") {
+      const compare = context.selections.compare;
+      if (Array.isArray(compare) && compare.length) {
+        return compare.slice();
+      }
+      const qa = context.selections.qa;
+      if (Array.isArray(qa) && qa.length) {
+        return qa.slice();
+      }
     }
-    if (context.selections && Array.isArray(context.selections.compare) && context.selections.compare.length) {
-      return context.selections.compare.slice();
+    if (Array.isArray(context.selections) && context.selections.length) {
+      return context.selections.slice();
     }
     return null;
   };

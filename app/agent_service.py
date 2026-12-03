@@ -34,13 +34,17 @@ import threading
 import time
 
 from core import anchor, naming
-from core.agent import intent
+from core.agent import intent, intent_model
 from infra import clock, llm_client
 from infra.errors import AppError
 
 from . import agent_tools, card_service, compare_service, config_service, qa_service, repo, tasks, trace_store
 
 AGENT_ENABLED = True
+# r12 子闸：模型优先意图判断开关（与总闸两级嵌套；False 时意图判断
+# 整体退回 r11 单级规则链——模型调用 0 次、steps 零追加、judge_method
+# 恒 "rule"。不进 service.json / 设置页，代码级回滚口径）
+INTENT_MODEL_ENABLED = True
 MAX_STEPS = 50
 POLL_INTERVAL_MS = 200
 INLINE_POLL_LIMIT_MS = 5000
@@ -175,6 +179,117 @@ class AgentSession:
                 versions[paper["paper_id"]] = paper.get("version", 1)
         return versions
 
+    # ---- r12 意图判断两级链（模型优先、规则兜底）----
+
+    def _judge_intent(self, batch, readable):
+        """两级意图判断（AR-33~AR-44 / design 2.6）。
+
+        四道前置门（顺序即优先级）→ 模型优先 → 失败四值降级（不重试）→
+        采纳三分支（合成输入回喂 intent.judge 复用既有后置校验）。
+        judge_method 单点标注：前置门跳过/降级 → "rule"（steps 零追加或
+        失败分类记录）；模型成功 → "model" + ok step。
+        """
+        # 门 1 越界词表前置（AR-36：命中直接拒、模型调用 0 次）
+        for pattern in intent.OUT_OF_SCOPE_PATTERNS:
+            if pattern in self.text:
+                return intent.IntentDecision(
+                    category=intent.INTENT_CATEGORY_OUT_OF_SCOPE,
+                    route=intent.ROUTE_REJECT,
+                    reason="rule:out_of_scope:" + pattern,
+                )
+        # 门 2 多任务信号（避免模型被多任务请求污染，judge 原链给出澄清）
+        if not self.action and intent._multi_task_count(self.text) >= 2:
+            return self._rule_judge(readable)
+        # 门 3 action 结构化（AR-03：用户显式表达的结构化意图模型不重裁）
+        if self.action:
+            return self._rule_judge(readable)
+        # 门 4 模型可用门（在调用之前——AR-35 禁止「先调后回退」）
+        cfg = config_service.model_config_internal()
+        if not (cfg.get("enabled") and INTENT_MODEL_ENABLED):
+            return self._rule_judge(readable)
+
+        # --- 模型路径（门全过）---
+        readable_entries = [
+            (paper.get("paper_id"), paper.get("title"))
+            for paper in batch.get("papers", [])
+            if paper.get("status") == "readable"
+        ]
+        panel_pids = [pid for pid in (self.paper_ids or []) if pid in readable]
+        try:
+            message = intent_model.build_user_message(
+                self.text, readable_entries, panel_pids
+            )
+            raw = llm_client.complete(cfg, message, [])
+            outcome = intent_model.parse_model_intent(raw, readable)
+            text_refs = intent.extract_paper_refs(self.text)
+            outcome = intent_model.reconcile(outcome, text_refs, panel_pids, readable)
+        except intent_model.IntentModelParseError as exc:
+            self._step("intent_model", exc.reason + ":" + exc.detail)
+            return self._rule_judge(readable)
+        except AppError as exc:
+            detail_text = str(exc.detail or "") + str(exc.message or "")
+            if "timed out" in detail_text or "timeout" in detail_text.lower():
+                self._step("intent_model", "timeout")
+            else:
+                code = (exc.code or "").lower()
+                self._step("intent_model", "error:" + (code or "unknown"))
+            return self._rule_judge(readable)
+        except TimeoutError:
+            self._step("intent_model", "timeout")
+            return self._rule_judge(readable)
+
+        # --- 采纳三分支 ---
+        if outcome.category == intent.INTENT_CATEGORY_OUT_OF_SCOPE:
+            self._step("intent_model", "ok:out_of_scope")
+            return intent.IntentDecision(
+                category=intent.INTENT_CATEGORY_OUT_OF_SCOPE,
+                route=intent.ROUTE_REJECT,
+                judge_method="model",
+                reason="model:out_of_scope",
+            )
+        if outcome.category == intent.INTENT_CATEGORY_UNCLEAR:
+            self._step("intent_model", "ok:unclear")
+            candidates = [p for p in outcome.candidates if p in readable]
+            return intent.IntentDecision(
+                category=intent.INTENT_CATEGORY_UNCLEAR,
+                route=intent.ROUTE_CLARIFY,
+                judge_method="model",
+                reason="model:unclear",
+                needs_clarification=True,
+                clarification={
+                    "message": "论文指向或意图不明确，请选择或说明。",
+                    "candidate_papers": candidates,
+                },
+            )
+        # 可执行意图：合成输入回喂（AR-39 模型理解、规则约束——后置校验
+        # 比较篇数/速读单篇/冲突/ranking 全部复用既有实现）
+        action_map = {
+            intent.INTENT_CATEGORY_SPEED_READ: "speed_read",
+            intent.INTENT_CATEGORY_COMPARISON: "compare",
+            intent.INTENT_CATEGORY_METADATA: "metadata_query",
+            intent.INTENT_CATEGORY_RAG_QA: "ask",
+        }
+        decision = intent.judge(
+            self.text,
+            action=action_map.get(outcome.category),
+            paper_ids=outcome.paper_ids,
+            readable_papers=readable,
+        )
+        decision.judge_method = "model"
+        if decision.reason.startswith("rule:"):
+            decision.reason = "model:" + decision.reason[len("rule:"):]
+        self._step("intent_model", "ok:" + outcome.category)
+        return decision
+
+    def _rule_judge(self, readable):
+        """规则兜底链（r11 原链原样，judge_method=rule）。"""
+        return intent.judge(
+            self.text,
+            action=self.action,
+            paper_ids=self.paper_ids,
+            readable_papers=readable,
+        )
+
     # ---- 主流程 ----
 
     def dispatch(self):
@@ -182,12 +297,7 @@ class AgentSession:
             raise AppError("E_SERVICE_DOWN", detail="Agent 编排已停用")
         batch = self._load_batch()
         readable = self._readable_papers(batch)
-        decision = intent.judge(
-            self.text,
-            action=self.action,
-            paper_ids=self.paper_ids,
-            readable_papers=readable,
-        )
+        decision = self._judge_intent(batch, readable)
         intent_payload = decision.to_payload()
         papers = decision.paper_ids or self.paper_ids
         versions = self._source_versions(batch, papers)
@@ -619,17 +729,31 @@ def dispatch_agent(
 
 
 def agent_info():
-    """GET /api/v1/agent 元信息（AR-05：判断方式与局限声明）。"""
+    """GET /api/v1/agent 元信息（AR-05/AR-43：判断方式两级动态如实声明）。"""
+    cfg = config_service.model_config_internal()
+    model_available = bool(cfg.get("enabled")) and INTENT_MODEL_ENABLED
+    if model_available:
+        note = "意图判断：模型优先（自然语言语义理解）+ 规则兜底（模型失败降级，失败不重试）"
+        limitations = [
+            "在线模型判断受 3 秒超时预算约束，失败自动降级规则模式",
+            "规则兜底依赖关键词与结构化信号，无法理解深层语义",
+            "未命中且模型失败时返回澄清而非猜测",
+        ]
+    else:
+        note = "意图判断：规则模式（离线零外发，关键词与结构化信号）"
+        limitations = [
+            "关键词与模式匹配，无法理解深层语义",
+            "依赖结构化选择消解论文指向",
+            "未命中规则时返回澄清而非猜测",
+        ]
     return {
         "enabled": AGENT_ENABLED,
         "intent_judge": {
-            "method": "rule",
-            "note": "意图判断：规则模式（依赖关键词与结构化信号，无法理解深层语义）",
-            "limitations": [
-                "关键词与模式匹配，无法理解深层语义",
-                "依赖结构化选择消解论文指向",
-                "未命中规则时返回澄清而非猜测",
-            ],
+            "method": "model" if model_available else "rule",
+            "mode": "model_first_rule_fallback" if model_available else "rule_only",
+            "model_available": model_available,
+            "note": note,
+            "limitations": limitations,
         },
         "skills": skills_overview(),
         "tools": agent_tools.list_tools(),
