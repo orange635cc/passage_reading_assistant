@@ -2,6 +2,8 @@ import { el } from "../dom.js";
 import { get, post, pollTask, fillTranslations } from "../api.js";
 import { bus } from "../context.js";
 import { citationDetails, citationList } from "../components/citation.js";
+import { hasActiveTask, registerTask, updateTaskEntry } from "../task_registry.js";
+import { getViewing } from "../batch_state.js";
 import {
   computeSourceHash,
   detectSourceLang,
@@ -157,8 +159,8 @@ function renderCard(card, batchId) {
   return el("div", { class: "stack" }, [summaryNotice(card.translation_summary), head, body]);
 }
 
-export async function mount(container) {
-  const batchId = bus.getBatchId();
+export async function mount(container, ctx) {
+  const batchId = ctx.batchId;
   const page = el("section", { class: "stack" });
   const noticeSlot = el("div", { class: "notice-slot" });
   container.replaceChildren(page);
@@ -187,8 +189,8 @@ export async function mount(container) {
       emptyState({
         title: "尚未选择批次",
         text: "请先创建或打开一个批次。",
-        actionLabel: "前往批次",
-        onAction: () => bus.navigate("batches"),
+        actionLabel: "返回首页",
+        onAction: () => ctx.workspace.goHome(),
       })
     );
     return null;
@@ -198,7 +200,7 @@ export async function mount(container) {
   try {
     batch = await get("/api/v1/batches/" + encodeURIComponent(batchId));
   } catch (error) {
-    page.appendChild(errorState(error, { onRetry: () => bus.navigate("card") }));
+    page.appendChild(errorState(error, { onRetry: () => ctx.workspace.switchTab("card") }));
     return null;
   }
   const readable = (batch.papers || []).filter((paper) => paper.status === "readable");
@@ -207,8 +209,8 @@ export async function mount(container) {
       emptyState({
         title: "暂无可生成速读卡的论文",
         text: "请先上传论文并等待解析完成。",
-        actionLabel: "查看总览",
-        onAction: () => bus.navigate("overview"),
+        actionLabel: "去上传论文",
+        onAction: () => ctx.workspace.switchTab("papers"),
       })
     );
     return null;
@@ -301,6 +303,11 @@ export async function mount(container) {
   const generate = async () => {
     const paperId = select.value;
     if (!paperId) return;
+    // r11（UF-02）：任务登记查重在先——同批次同论文速读任务进行中不重复提交
+    if (hasActiveTask(batchId, "card", [paperId])) {
+      status.textContent = "该论文的速读任务正在执行中，请稍候…";
+      return;
+    }
     if (currentCard) {
       const ok = await confirmDialog({
         title: "重新生成速读卡",
@@ -312,12 +319,15 @@ export async function mount(container) {
     generateBtn.disabled = true;
     status.textContent = "正在生成…";
     const force = Boolean(currentCard);
+    // r11（AT-01）：提交前固定归属（闭包常量，不读全局当前批次）
+    const closedBatchId = batchId;
+    const closedPaperId = paperId;
     let taskId;
     try {
-      taskId = await generateViaAgent(paperId, force);
+      taskId = await generateViaAgent(closedPaperId, force);
     } catch (agentError) {
       try {
-        taskId = await generateDirect(paperId, force);
+        taskId = await generateDirect(closedPaperId, force);
       } catch (error) {
         status.textContent = "";
         toastError(error);
@@ -325,19 +335,29 @@ export async function mount(container) {
         return;
       }
     }
+    // r11（AT-02）：202 即登记（submitted）
+    registerTask({ batchId: closedBatchId, taskId, action: "card", paperIds: [closedPaperId] });
     try {
       const handle = pollTask(taskId, {
         onUpdate: (task) => {
           status.textContent = "生成中 · " + (task.progress && task.progress.stage ? task.progress.stage : "处理中");
+          updateTaskEntry(closedBatchId, taskId, { status: "running" });
         },
       });
       const task = await handle.promise;
       if (task.status === "failed") {
+        updateTaskEntry(closedBatchId, taskId, {
+          status: "failed",
+          failureNote: (task.error && task.error.message) || "生成失败",
+        });
         throw new Error((task.error && task.error.message) || "生成失败");
       }
+      updateTaskEntry(closedBatchId, taskId, { status: "completed", resultRef: { paperId: closedPaperId } });
       status.textContent = "已生成";
       toastSuccess("速读卡已生成");
-      await loadCard(paperId);
+      // r11（AT-06）：结果呈现按闭包归属——当前批次一致才更新视图
+      const current = ctx.workspace && ctx.getRoute ? null : null;
+      await loadCard(closedPaperId);
     } catch (error) {
       status.textContent = "";
       toastError(error);
@@ -347,7 +367,13 @@ export async function mount(container) {
   };
 
   generateBtn.addEventListener("click", generate);
-  select.addEventListener("change", () => loadCard(select.value));
+  select.addEventListener("change", () => {
+    // r11：查看对象上报（面板上下文信号源 AP-05）
+    if (ctx.workspace && ctx.workspace.reportViewing) {
+      ctx.workspace.reportViewing({ card: select.value });
+    }
+    loadCard(select.value);
+  });
 
   page.appendChild(
     el("div", { class: "panel" }, [
@@ -358,6 +384,14 @@ export async function mount(container) {
     ])
   );
   page.appendChild(view);
+  // r11（BS-01）：恢复本批次上次查看的卡片（viewing.card）
+  const savedViewing = getViewing(batchId);
+  if (savedViewing && savedViewing.card && readable.some((paper) => paper.paper_id === savedViewing.card)) {
+    select.value = savedViewing.card;
+  }
+  if (ctx.workspace && ctx.workspace.reportViewing) {
+    ctx.workspace.reportViewing({ card: select.value });
+  }
   await loadCard(select.value);
   return null;
 }

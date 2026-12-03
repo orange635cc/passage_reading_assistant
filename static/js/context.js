@@ -3,6 +3,12 @@ export const bus = {
   refreshStatus: async () => {},
   setBatch: () => {},
   getBatchId: () => null,
+  // r11：两层路由扩展键（configureBindings 白名单同步受控注入）
+  goHome: () => {},
+  openBatch: () => {},
+  switchTab: () => {},
+  openSettings: () => {},
+  getRoute: () => ({}),
 };
 
 export function configureBindings(bindings) {

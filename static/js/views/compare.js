@@ -2,6 +2,8 @@ import { el } from "../dom.js";
 import { get, post, pollTask, fillTranslations } from "../api.js";
 import { bus } from "../context.js";
 import { citationBadge } from "../components/citation.js";
+import { hasActiveTask, registerTask, updateTaskEntry } from "../task_registry.js";
+import { bindChecks, getViewing } from "../batch_state.js";
 import {
   computeSourceHash,
   detectSourceLang,
@@ -148,8 +150,8 @@ function renderTable(table, batchId) {
   ]);
 }
 
-export async function mount(container) {
-  const batchId = bus.getBatchId();
+export async function mount(container, ctx) {
+  const batchId = ctx.batchId;
   const page = el("section", { class: "stack" });
   const noticeSlot = el("div", { class: "notice-slot" });
   container.replaceChildren(page);
@@ -178,8 +180,8 @@ export async function mount(container) {
       emptyState({
         title: "尚未选择批次",
         text: "请先创建或打开一个批次。",
-        actionLabel: "前往批次",
-        onAction: () => bus.navigate("batches"),
+        actionLabel: "返回首页",
+        onAction: () => ctx.workspace.goHome(),
       })
     );
     return null;
@@ -189,7 +191,7 @@ export async function mount(container) {
   try {
     batch = await get("/api/v1/batches/" + encodeURIComponent(batchId));
   } catch (error) {
-    page.appendChild(errorState(error, { onRetry: () => bus.navigate("compare") }));
+    page.appendChild(errorState(error, { onRetry: () => ctx.workspace.switchTab("compare") }));
     return null;
   }
   const readable = (batch.papers || []).filter((paper) => paper.status === "readable");
@@ -198,8 +200,8 @@ export async function mount(container) {
       emptyState({
         title: "可对比论文不足 2 篇",
         text: "请先入库并解析完成至少 2 篇论文。",
-        actionLabel: "查看总览",
-        onAction: () => bus.navigate("overview"),
+        actionLabel: "去上传论文",
+        onAction: () => ctx.workspace.switchTab("papers"),
       })
     );
     return null;
@@ -239,6 +241,22 @@ export async function mount(container) {
     }
   };
   checks.forEach((item) => item.box.addEventListener("change", updateState));
+
+  // r11：批次级勾选状态（BS-01）+ 面板上下文上报（AP-05）
+  const unbindChecks = bindChecks(
+    batchId,
+    "compare",
+    checks.map((item) => item.box),
+    readable.map((paper) => paper.paper_id)
+  );
+  const reportSelection = () => {
+    if (ctx.workspace && ctx.workspace.reportSelections) {
+      ctx.workspace.reportSelections({ compare: selected() });
+    }
+  };
+  checks.forEach((item) => item.box.addEventListener("change", reportSelection));
+  reportSelection();
+  updateState();
 
   const showTable = (table) => {
     if (table.status === "invalidated") {
@@ -292,14 +310,22 @@ export async function mount(container) {
   const generate = async () => {
     const ids = selected();
     if (ids.length < 2) return;
+    // r11（UF-02）：查重在先——同批次同集合对比任务进行中不重复提交
+    if (hasActiveTask(batchId, "compare", ids)) {
+      hint.textContent = "同论文集合的对比任务正在执行中，请稍候…";
+      return;
+    }
     generateBtn.disabled = true;
     hint.textContent = "正在逐篇检索，请稍候…";
+    // r11（AT-01）：提交前固定归属
+    const closedBatchId = batchId;
+    const closedIds = ids.slice();
     let taskId;
     try {
-      taskId = await generateViaAgent(ids);
+      taskId = await generateViaAgent(closedIds);
     } catch (agentError) {
       try {
-        taskId = await generateDirect(ids);
+        taskId = await generateDirect(closedIds);
       } catch (error) {
         toastError(error);
         hint.textContent = "生成失败，可重试";
@@ -308,25 +334,36 @@ export async function mount(container) {
         return;
       }
     }
+    // r11（AT-02）：202 即登记
+    registerTask({ batchId: closedBatchId, taskId, action: "compare", paperIds: closedIds });
     try {
       const handle = pollTask(taskId, {
         onUpdate: (task) => {
           hint.textContent = "生成中 · " + (task.progress && task.progress.stage ? task.progress.stage : "处理中");
+          updateTaskEntry(closedBatchId, taskId, { status: "running" });
         },
       });
       const task = await handle.promise;
       if (task.status === "failed") {
         const code = (task.error && task.error.code) || "E_WRITE_FAILED";
+        updateTaskEntry(closedBatchId, taskId, {
+          status: "failed",
+          failureNote: (task.error && task.error.message) || "生成失败",
+        });
         throw { code, message: (task.error && task.error.message) || "生成失败" };
       }
       const tableId = task.result && task.result.table_id;
       if (!tableId) throw { code: "E_WRITE_FAILED", message: "任务未返回对比表标识" };
+      updateTaskEntry(closedBatchId, taskId, { status: "completed", resultRef: { tableId } });
       const table = await get(
-        "/api/v1/batches/" + encodeURIComponent(batchId) + "/comparisons/" + encodeURIComponent(tableId)
+        "/api/v1/batches/" + encodeURIComponent(closedBatchId) + "/comparisons/" + encodeURIComponent(tableId)
       );
       toastSuccess("对比表已生成");
-      hint.textContent = "已选择 " + ids.length + " 篇论文";
+      hint.textContent = "已选择 " + closedIds.length + " 篇论文";
       showTable(table);
+      if (ctx.workspace && ctx.workspace.reportViewing) {
+        ctx.workspace.reportViewing({ table: tableId });
+      }
     } catch (error) {
       toastError(error);
       hint.textContent = "生成失败，可重试";
@@ -347,6 +384,22 @@ export async function mount(container) {
     ])
   );
   page.appendChild(view);
+  // r11（BS-01）：恢复本批次上次查看的对比表（viewing.table）
+  const savedViewing = getViewing(batchId);
+  if (savedViewing && savedViewing.table) {
+    get(
+      "/api/v1/batches/" + encodeURIComponent(batchId) + "/comparisons/" + encodeURIComponent(savedViewing.table)
+    )
+      .then((table) => {
+        showTable(table);
+        if (ctx.workspace && ctx.workspace.reportViewing) {
+          ctx.workspace.reportViewing({ table: savedViewing.table });
+        }
+      })
+      .catch(() => {});
+  }
   updateState();
-  return null;
+  return () => {
+    if (typeof unbindChecks === "function") unbindChecks();
+  };
 }

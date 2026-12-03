@@ -1,9 +1,10 @@
 {
+  "app/batch_service.py": "640daaae45d1f925c86fe88696143c8ae0c6b8f853cc6406134ed1e8fb4ac892",
   "app/card_service.py": "82ffdd22f2d980ea3ae481d89a20133b23e682f315cedeadcd899e5b8132e18b",
   "app/compare_service.py": "1f018bd9955d73d04227f3d87394f96482c372d688cc86c203c6335bf522e315",
   "app/meta_service.py": "103b89846657145e0746d9a7d05d20fc258296666a0ccd33d2097e5fe077a1b0",
   "app/qa_service.py": "feaed5f9b6c082532ffebccdf01e9dadcdb44908cc591b86def9124f96879be0",
-  "app/repo.py": "19c85d531f85da0b08f0c4eb53e53098490e11d8cacab678f3c48c43879d9cef",
+  "app/repo.py": "721a0af785df59b3ee11eeaa506ab09f3312538b051cdf35cd397d472281c79e",
   "app/translate_service.py": "55efbde49d39e29ad1facd03d0704e450f276b5fcb215a308137aeb9a8f572fb",
   "core/anchor.py": "1242e165b7369c0301d78b430b121b99ae169f04db87877fa34e64467158690d",
   "core/columns.py": "87bc039b4477d6704b917609f8c1ab1c0456a39919a5447761dc66bc01d5c695",

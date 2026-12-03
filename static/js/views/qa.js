@@ -2,6 +2,7 @@ import { el } from "../dom.js";
 import { get, post, describeError, fillTranslations } from "../api.js";
 import { bus } from "../context.js";
 import { citationDetails, citationList } from "../components/citation.js";
+import { bindDraft, bindChecks } from "../batch_state.js";
 import {
   computeSourceHash,
   detectSourceLang,
@@ -135,8 +136,8 @@ function renderResult(result, batchId) {
   return notice ? el("div", { class: "stack" }, [notice, panel]) : panel;
 }
 
-export async function mount(container) {
-  const batchId = bus.getBatchId();
+export async function mount(container, ctx) {
+  const batchId = ctx.batchId;
   const page = el("section", { class: "stack" });
   const capRow = el("div", { class: "row" });
   const noticeSlot = el("div", { class: "notice-slot" });
@@ -160,8 +161,8 @@ export async function mount(container) {
       emptyState({
         title: "尚未选择批次",
         text: "请先创建或打开一个批次。",
-        actionLabel: "前往批次",
-        onAction: () => bus.navigate("batches"),
+        actionLabel: "返回首页",
+        onAction: () => ctx.workspace.goHome(),
       })
     );
     return null;
@@ -173,7 +174,7 @@ export async function mount(container) {
   } catch (error) {
     page.appendChild(
       errorState(error, {
-        onRetry: () => bus.navigate("qa"),
+        onRetry: () => ctx.workspace.switchTab("qa"),
       })
     );
     return null;
@@ -185,8 +186,8 @@ export async function mount(container) {
       emptyState({
         title: "暂无「可提问」论文",
         text: "请先上传论文并等待解析完成。",
-        actionLabel: "查看总览",
-        onAction: () => bus.navigate("overview"),
+        actionLabel: "去上传论文",
+        onAction: () => ctx.workspace.switchTab("papers"),
       })
     );
     return null;
@@ -250,6 +251,22 @@ export async function mount(container) {
   const recordsBtn = el("button", { class: "btn", type: "button", text: "问答记录" });
   const resultArea = el("div", { class: "stack" });
   const selectedIds = () => checks.filter((item) => item.box.checked).map((item) => item.paper.paper_id);
+
+  // r11：批次级状态接入（BS-01——草稿与勾选随批次保存/恢复）
+  const unbindDraft = bindDraft(batchId, "qa", textarea);
+  const unbindChecks = bindChecks(
+    batchId,
+    "qa",
+    checks.map((item) => item.box),
+    readable.map((paper) => paper.paper_id)
+  );
+  const reportSelection = () => {
+    if (ctx.workspace && ctx.workspace.reportSelections) {
+      ctx.workspace.reportSelections({ qa: selectedIds() });
+    }
+  };
+  checks.forEach((item) => item.box.addEventListener("change", reportSelection));
+  reportSelection();
 
   textarea.addEventListener("input", () => {
     counter.textContent = textarea.value.length + " / " + MAX_QUESTION;
@@ -366,5 +383,9 @@ export async function mount(container) {
     ])
   );
   page.appendChild(resultArea);
-  return null;
+  return () => {
+    // r11：解绑批次级状态监听（视图销毁时停止写入）
+    if (typeof unbindDraft === "function") unbindDraft();
+    if (typeof unbindChecks === "function") unbindChecks();
+  };
 }

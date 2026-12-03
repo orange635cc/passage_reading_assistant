@@ -55,6 +55,7 @@ def list_batches():
                 "topic": batch.get("topic"),
                 "status": batch.get("status"),
                 "created_at": batch.get("created_at"),
+                "updated_at": batch.get("updated_at") or batch.get("created_at"),
                 "paper_count": len(batch.get("papers", [])),
             }
         )

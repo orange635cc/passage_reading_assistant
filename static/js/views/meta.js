@@ -134,8 +134,8 @@ function openEditor(batchId, item, onDone) {
   });
 }
 
-export async function mount(container) {
-  const batchId = bus.getBatchId();
+export async function mount(container, ctx) {
+  const batchId = ctx.batchId;
   const page = el("section", { class: "stack" });
   container.replaceChildren(page);
   page.appendChild(
@@ -152,8 +152,8 @@ export async function mount(container) {
       emptyState({
         title: "尚未选择批次",
         text: "请先创建或打开一个批次。",
-        actionLabel: "前往批次",
-        onAction: () => bus.navigate("batches"),
+        actionLabel: "返回首页",
+        onAction: () => ctx.workspace.goHome(),
       })
     );
     return null;

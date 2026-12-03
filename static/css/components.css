@@ -634,3 +634,107 @@
   accent-color: var(--accent);
   cursor: pointer;
 }
+/* --- r11：批次首页卡片与工作空间选项卡（spec HP/WS / tasks 5.3）--- */
+.batch-card {
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+.batch-card:hover,
+.batch-card:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 2px 10px rgba(19, 77, 184, 0.12);
+}
+
+.batch-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ws-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 0 var(--sp-5);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.ws-tab {
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: transparent;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.ws-tab:hover { background: var(--surface-soft); color: var(--ink); }
+
+.ws-tab.is-active {
+  color: #134db8;
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* --- r11：Agent 面板组件（AP-02/03）--- */
+.agent-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.agent-title { margin: 0; font-size: var(--fs-md); }
+
+.agent-context {
+  padding: 0 var(--sp-3) var(--sp-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.agent-msg {
+  display: flex;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  border-radius: var(--radius-sm);
+}
+
+.agent-msg-user { background: var(--accent-soft); }
+
+.agent-msg-assistant { background: var(--surface-soft); }
+
+.agent-msg-role {
+  flex: 0 0 auto;
+  font-weight: 600;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.agent-msg-body { min-width: 0; overflow-wrap: break-word; }
+
+.agent-input-row {
+  padding: var(--sp-3);
+  border-top: 1px solid var(--line);
+  gap: var(--sp-2);
+}
+
+.agent-input-row .input {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  min-height: 64px;
+}
+
+.agent-input-row .btn { align-self: flex-end; }
+
+.settings-body { padding: var(--sp-3) 0; }

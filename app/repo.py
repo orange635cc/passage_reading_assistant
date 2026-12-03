@@ -46,7 +46,14 @@ def load_batch(bid):
 
 
 def save_batch(batch):
-    return WRITER.run_sync(lambda: write_json_abs(batch_file(batch["batch_id"]), batch))
+    def _write():
+        # r11：批次内容结构最近变化时间（论文增删/解析状态推进等，凡经
+        # 本函数落盘的写入点统一维护；卡片/对比表生成写独立目录不触碰
+        # batch.json、不刷新该字段——语义边界见 tasks.md 1.1 登记）
+        batch["updated_at"] = clock.now_iso()
+        return write_json_abs(batch_file(batch["batch_id"]), batch)
+
+    return WRITER.run_sync(_write)
 
 
 def list_batches():

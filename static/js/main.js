@@ -1,3 +1,6 @@
+// r11 两层路由（spec 增量 r11 / design 2.4）：
+// 首页（home）→ 批次工作空间（workspace，绑定 batch_id）→ 全局设置（settings）。
+// route = {page, batchId, tab, sub}；旧 pr.view 显式迁移（保留旧键支持回滚）。
 import { el } from "./dom.js";
 import { configureBindings } from "./context.js";
 import { appState, pref, setState } from "./store.js";
@@ -5,73 +8,43 @@ import { get, health, describeError } from "./api.js";
 import { errorState, startupGuide } from "./components/empty.js";
 import { toastError } from "./components/toast.js";
 import { fmtBytes, fmtMode, fmtRatio } from "./fmt.js";
-import * as batches from "./views/batches.js";
-import * as overview from "./views/overview.js";
-import * as upload from "./views/upload.js";
-import * as agent from "./views/agent.js";
-import * as qa from "./views/qa.js";
-import * as card from "./views/card.js";
-import * as compare from "./views/compare.js";
-import * as meta from "./views/meta.js";
+import {
+  createRoute,
+  normalizeRoute,
+  migrateLegacyPrefs,
+  legacyNavigateTarget,
+  TABS,
+  SETTINGS_SUBS,
+} from "./route_core.js";
+import * as home from "./views/home.js";
+import * as workspace from "./views/workspace.js";
 import * as storage from "./views/storage.js";
 import * as settings from "./views/settings.js";
 import * as lexicon from "./views/lexicon.js";
 
-const VIEWS = {
-  batches,
-  overview,
-  upload,
-  agent,
-  qa,
-  card,
-  compare,
-  meta,
-  storage,
-  settings,
-  lexicon,
-};
-
-const NAV = [
-  { label: "阅读与整理" },
-  { id: "batches", label: "批次" },
-  { id: "overview", label: "总览" },
-  { id: "upload", label: "上传" },
-  { id: "agent", label: "阅读助手" },
-  { id: "qa", label: "概念问答" },
-  { id: "card", label: "速读卡" },
-  { id: "compare", label: "对比表" },
-  { id: "meta", label: "元数据" },
-  { label: "工作区" },
-  { id: "storage", label: "存储与备份" },
-  { id: "settings", label: "运行设置" },
-  { id: "lexicon", label: "术语表" },
-];
-
-const PERSISTED_VIEWS = ["overview", "agent", "qa", "card", "compare", "meta", "storage", "lexicon"];
-const DEFAULT_VIEW = "overview";
+const SETTINGS_VIEWS = { storage, settings, lexicon };
 const STATUS_INTERVAL_MS = 30000;
+const AGENT_W_MIN = 280;
+const AGENT_W_MAX = 560;
 
-let currentView = DEFAULT_VIEW;
+let route = createRoute("home");
+let returnRoute = null; // 设置页来源记忆（内存态，HP-06）
 let cleanup = null;
 let navToken = 0;
 let statusTimer = null;
 let statusSignature = "";
 let booting = false;
 
-function mainNode() {
-  return document.getElementById("main");
-}
-
-function restoreView() {
-  const stored = pref.get("pr.view", DEFAULT_VIEW);
-  return PERSISTED_VIEWS.includes(stored) ? stored : DEFAULT_VIEW;
+function appNode() {
+  return document.getElementById("app");
 }
 
 function getBatchId() {
-  return appState.getState().batchId;
+  return route.page === "workspace" ? route.batchId : null;
 }
 
 function setBatch(batchId) {
+  // 兼容存量调用：设置全局当前批次（工作空间激活时有效）
   const next = batchId || null;
   setState({ batchId: next });
   if (next) {
@@ -81,28 +54,212 @@ function setBatch(batchId) {
   }
 }
 
-function renderNav(activeView) {
-  const nav = document.getElementById("nav");
-  if (!nav) return;
-  nav.replaceChildren();
-  NAV.forEach((item) => {
-    if (!item.id) {
-      nav.appendChild(el("div", { class: "nav-group", text: item.label }));
-      return;
-    }
-    const button = el("button", {
-      class: "nav-btn",
-      type: "button",
-      text: item.label,
-      onClick: () => navigate(item.id),
-    });
-    if (item.id === activeView) {
-      button.setAttribute("aria-current", "page");
-    }
-    nav.appendChild(button);
-  });
+// --- 面板偏好（全局，非批次级）---
+function loadPanelPrefs() {
+  const saved = pref.get("pr.agentPanel", null);
+  return {
+    collapsed: saved && typeof saved.collapsed === "boolean" ? saved.collapsed : false,
+    width:
+      saved && Number.isFinite(saved.width)
+        ? Math.min(AGENT_W_MAX, Math.max(AGENT_W_MIN, saved.width))
+        : 340,
+  };
 }
 
+function savePanelPrefs(patch) {
+  const current = loadPanelPrefs();
+  pref.set("pr.agentPanel", Object.assign({}, current, patch));
+}
+
+function applyPanelWidth(width) {
+  document.documentElement.style.setProperty(
+    "--agent-w",
+    Math.min(AGENT_W_MAX, Math.max(AGENT_W_MIN, width)) + "px"
+  );
+}
+
+// --- 导航（route 对象或旧视图字符串兼容）---
+async function navigate(target) {
+  let next;
+  if (typeof target === "string") {
+    const mapped = legacyNavigateTarget(target);
+    next = normalizeRoute(
+      mapped.page === "workspace"
+        ? Object.assign({}, mapped, { batchId: route.batchId || appState.getState().batchId })
+        : mapped
+    );
+    // 无批次上下文的 workspace 目标落 home（不猜测批次）
+    if (mapped.page === "workspace" && !next.batchId) {
+      next = createRoute("home");
+    }
+  } else {
+    next = normalizeRoute(target);
+  }
+  await render(next, true);
+}
+
+function goHome() {
+  return navigate(createRoute("home"));
+}
+
+function openBatch(batchId, tab) {
+  setBatch(batchId);
+  return navigate(
+    normalizeRoute({ page: "workspace", batchId, tab: tab || null })
+  );
+}
+
+function switchTab(tab) {
+  if (route.page !== "workspace" || !TABS.includes(tab)) return Promise.resolve();
+  return navigate(Object.assign({}, route, { tab }));
+}
+
+function openSettings(sub) {
+  returnRoute = route;
+  const target = { page: "settings", sub: sub || null };
+  return navigate(target);
+}
+
+function closeSettings() {
+  const target = returnRoute || createRoute("home");
+  returnRoute = null;
+  return navigate(target);
+}
+
+function getRoute() {
+  return Object.assign({}, route);
+}
+
+// --- 渲染循环（navToken 令牌防过期挂载，cleanup 串行回收）---
+async function render(next, persist) {
+  route = next;
+  if (persist) {
+    pref.set("pr.route", next);
+  }
+  setState({
+    view: next.page === "workspace" ? next.tab || "papers" : next.page,
+    batchId: getBatchId(),
+    error: null,
+  });
+
+  const token = ++navToken;
+  if (typeof cleanup === "function") {
+    const previous = cleanup;
+    cleanup = null;
+    try {
+      previous();
+    } catch (error) {
+      console.error("view cleanup failed", error);
+    }
+  }
+
+  const app = appNode();
+  if (!app) return;
+  app.className = "app " + (next.page === "workspace" ? "app-workspace-host" : "app-" + next.page);
+  app.replaceChildren(el("div", { class: "loading", text: "加载中…" }));
+
+  try {
+    let result;
+    if (next.page === "home") {
+      result = await home.mount(app);
+    } else if (next.page === "workspace") {
+      result = await workspace.mount(app, {
+        route: next,
+        navigate,
+        switchTab,
+        goHome,
+        openSettings,
+        panelPrefs: loadPanelPrefs,
+        savePanelPrefs,
+        getRoute,
+      });
+    } else {
+      result = await mountSettings(app, next);
+    }
+    if (token !== navToken) {
+      if (typeof result === "function") {
+        try {
+          result();
+        } catch (error) {
+          console.error("stale view cleanup failed", error);
+        }
+      }
+      return;
+    }
+    cleanup = typeof result === "function" ? result : null;
+    const heading = app.querySelector("h1");
+    document.title = heading
+      ? heading.textContent + " · 文献阅读与整理助手"
+      : "文献阅读与整理助手";
+  } catch (error) {
+    if (token !== navToken) return;
+    console.error("view mount failed", error);
+    app.replaceChildren(
+      errorState(error, {
+        onRetry: () => render(next, false),
+      })
+    );
+    toastError(error);
+  }
+}
+
+// --- 设置页（三子页 + 来源返回，HP-06 / tasks 4.3）---
+async function mountSettings(app, next) {
+  const cleanups = [];
+  const page = el("section", { class: "stack" });
+  app.replaceChildren(page);
+
+  const currentSub = next.sub || "settings";
+  const subNav = el("div", { class: "ws-tabs", role: "tablist", "aria-label": "设置子页" });
+  SETTINGS_SUBS.forEach((sub) => {
+    const label = { storage: "存储与备份", settings: "运行设置", lexicon: "术语表" }[sub];
+    const button = el("button", {
+      class: "ws-tab" + (sub === currentSub ? " is-active" : ""),
+      type: "button",
+      role: "tab",
+      text: label,
+      "aria-selected": sub === currentSub ? "true" : "false",
+      onClick: () => navigate({ page: "settings", sub }),
+    });
+    subNav.appendChild(button);
+  });
+  const backButton = el("button", {
+    class: "btn",
+    type: "button",
+    text: "← 返回",
+    onClick: () => closeSettings(),
+  });
+
+  page.appendChild(
+    el("div", { class: "page-head" }, [
+      el("div", { class: "grow" }, [
+        el("h1", { text: "全局设置" }),
+        el("p", { class: "page-sub", text: "运行设置、存储与备份与术语表（不属于任何批次）" }),
+      ]),
+      backButton,
+    ])
+  );
+  page.appendChild(subNav);
+
+  const panel = el("div", { class: "settings-body stack" });
+  page.appendChild(panel);
+  const view = SETTINGS_VIEWS[currentSub] || settings;
+  const result = await view.mount(panel);
+  if (typeof result === "function") {
+    cleanups.push(result);
+  }
+  return () => {
+    for (const fn of cleanups) {
+      try {
+        fn();
+      } catch (error) {
+        console.error("settings cleanup failed", error);
+      }
+    }
+  };
+}
+
+// --- 状态区（沿用，导航目标改为 route 分发）---
 function renderStatus(data) {
   const signature = data
     ? [data.mode, data.offline, data.storage && data.storage.level, data.version].join("|")
@@ -134,14 +291,14 @@ function renderStatus(data) {
       type: "button",
       text: data.offline ? "离线开启" : "离线关闭",
       title: data.offline ? "不发起任何外网请求" : "可能外发问题文本，点击查看设置",
-      onClick: () => navigate("settings"),
+      onClick: () => openSettings("settings"),
     }),
     el("button", {
       class: usageClass + " status-optional",
       type: "button",
       text: "容量 " + fmtRatio(usage.ratio),
       title: fmtBytes(usage.used_bytes) + " / " + fmtBytes(usage.limit_bytes),
-      onClick: () => navigate("storage"),
+      onClick: () => openSettings("storage"),
     }),
     el("button", {
       class: "status-btn status-optional mono",
@@ -152,15 +309,15 @@ function renderStatus(data) {
         (data.static_version || "—") +
         " · 监听 " +
         (data.listen || "—"),
-      onClick: () => navigate("settings"),
+      onClick: () => openSettings("settings"),
     })
   );
 }
 
 function showStartup() {
-  const main = mainNode();
-  if (!main) return;
-  main.replaceChildren(startupGuide(() => bootstrap()));
+  const app = appNode();
+  if (!app) return;
+  app.replaceChildren(startupGuide(() => bootstrap()));
   document.title = "本地服务未启动 · 文献阅读与整理助手";
 }
 
@@ -181,82 +338,12 @@ async function refreshStatus(options) {
   }
 }
 
-async function restoreBatch() {
-  const stored = pref.get("pr.currentBatch", null);
-  if (!stored) {
-    setBatch(null);
-    return true;
-  }
-  try {
-    await get("/api/v1/batches/" + encodeURIComponent(stored));
-    setBatch(stored);
-    return true;
-  } catch (error) {
-    setBatch(null);
-    currentView = "batches";
-    return false;
-  }
-}
-
-async function navigate(view) {
-  const target = VIEWS[view] ? view : DEFAULT_VIEW;
-  currentView = target;
-  if (PERSISTED_VIEWS.includes(target)) {
-    pref.set("pr.view", target);
-  }
-  setState({ view: target, batchId: getBatchId(), error: null });
-  renderNav(target);
-
-  const token = ++navToken;
-  if (typeof cleanup === "function") {
-    const previous = cleanup;
-    cleanup = null;
-    try {
-      previous();
-    } catch (error) {
-      console.error("view cleanup failed", error);
-    }
-  }
-
-  const main = mainNode();
-  if (!main) return;
-  main.replaceChildren(el("div", { class: "loading", text: "加载中…" }));
-
-  try {
-    const result = await VIEWS[target].mount(main);
-    if (token !== navToken) {
-      if (typeof result === "function") {
-        try {
-          result();
-        } catch (error) {
-          console.error("stale view cleanup failed", error);
-        }
-      }
-      return;
-    }
-    cleanup = typeof result === "function" ? result : null;
-    const heading = main.querySelector("h1");
-    document.title = heading
-      ? heading.textContent + " · 文献阅读与整理助手"
-      : "文献阅读与整理助手";
-  } catch (error) {
-    if (token !== navToken) return;
-    console.error("view mount failed", error);
-    main.replaceChildren(
-      errorState(error, {
-        onRetry: () => navigate(target),
-      })
-    );
-    toastError(error);
-  }
-}
-
 async function bootstrap() {
   if (booting) return;
   booting = true;
-  const main = mainNode();
-  if (main) {
-    main.replaceChildren(el("div", { class: "loading", text: "正在连接本地服务…" }));
+  const app = appNode();
+  if (app) {
+    app.replaceChildren(el("div", { class: "loading", text: "正在连接本地服务…" }));
   }
   try {
     const data = await refreshStatus({ silent: true });
@@ -264,10 +351,27 @@ async function bootstrap() {
       showStartup();
       return;
     }
-    await restoreBatch();
-    await navigate(currentView);
+    await render(route, false);
   } finally {
     booting = false;
+  }
+}
+
+// 启动恢复：迁移旧 pref → 校验批次存在（E_NOT_FOUND 落 home，HP-05）
+async function restoreRoute() {
+  const candidate = migrateLegacyPrefs({
+    getPref: (key, fallback) => pref.get(key, fallback),
+    setPref: (key, value) => pref.set(key, value),
+  });
+  if (candidate.page !== "workspace" || !candidate.batchId) {
+    return candidate;
+  }
+  try {
+    await get("/api/v1/batches/" + encodeURIComponent(candidate.batchId));
+    return candidate;
+  } catch (error) {
+    pref.set("pr.route", createRoute("home"));
+    return createRoute("home");
   }
 }
 
@@ -309,20 +413,28 @@ function startStatusPolling() {
   }, STATUS_INTERVAL_MS);
 }
 
-function start() {
+async function start() {
   installGlobalErrorHandlers();
   configureBindings({
     navigate,
     refreshStatus: () => refreshStatus({ silent: true }),
     setBatch,
     getBatchId,
+    goHome,
+    openBatch,
+    switchTab,
+    openSettings,
+    getRoute,
   });
-  currentView = restoreView();
-  renderNav(currentView);
   renderStatus(null);
+  applyPanelWidth(loadPanelPrefs().width);
+  const settingsButton = document.getElementById("global-settings-btn");
+  if (settingsButton) {
+    settingsButton.addEventListener("click", () => openSettings());
+  }
   startStatusPolling();
-  bootstrap();
+  route = await restoreRoute();
+  await bootstrap();
 }
 
 start();
-

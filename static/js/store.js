@@ -1,11 +1,27 @@
 const PREF_KEYS = [
   "pr.currentBatch",
   "pr.view",
+  "pr.route",
+  "pr.agentPanel",
   "pr.sort",
   "pr.expanded",
   "pr.lastUploadHint",
 ];
+// r11：批次级状态动态键前缀（pr.bs.{batchId}），键集不固定但格式受控；
+// 不参与 makeRoom 整键淘汰（由 batch_state.js 三级驱逐接管），仅注册放行
+const BATCH_KEY_PREFIX = "pr.bs.";
 const PREF_LIMIT = 1024 * 1024;
+// r11：批次键独立预算（总预算内划出份额，超限由 batch_state 驱逐）
+export const BATCH_STATE_BUDGET = 256 * 1024;
+
+function isAllowedKey(key) {
+  if (PREF_KEYS.includes(key)) return true;
+  return (
+    typeof key === "string" &&
+    key.startsWith(BATCH_KEY_PREFIX) &&
+    key.length > BATCH_KEY_PREFIX.length
+  );
+}
 
 function safeStorage() {
   try {
@@ -52,7 +68,7 @@ function encode(value) {
 
 export const pref = {
   get(key, fallback) {
-    if (!PREF_KEYS.includes(key) || !storage) return fallback;
+    if (!isAllowedKey(key) || !storage) return fallback;
     const raw = storage.getItem(key);
     if (!raw) return fallback;
     try {
@@ -66,7 +82,7 @@ export const pref = {
     }
   },
   set(key, value) {
-    if (!PREF_KEYS.includes(key) || !storage) return false;
+    if (!isAllowedKey(key) || !storage) return false;
     const raw = encode(value);
     if (raw === null) return false;
     const size = key.length + raw.length;
@@ -80,7 +96,7 @@ export const pref = {
     }
   },
   remove(key) {
-    if (!PREF_KEYS.includes(key) || !storage) return;
+    if (!isAllowedKey(key) || !storage) return;
     storage.removeItem(key);
   },
 };
