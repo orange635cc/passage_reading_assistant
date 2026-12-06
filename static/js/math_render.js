@@ -173,14 +173,14 @@ function fallback(tex) {
 }
 
 // 将含 $...$/$$...$$ 的文本渲染为 DocumentFragment（KaTeX 本地渲染，失败回退源码）。
-export async function renderRichText(text) {
+export async function renderRichText(text, loadLibrary = ensureAssets) {
   const fragment =
     typeof document !== "undefined" ? document.createDocumentFragment() : null;
   const segments = parseMathSegments(text);
   if (R16_VENDORED_MATH_ENABLED && segments.some((seg) => seg.type !== "text")) {
     let katex = null;
     try {
-      katex = await ensureAssets();
+      katex = await loadLibrary();
     } catch (error) {
       katex = null;
     }
@@ -220,8 +220,8 @@ export async function renderRichText(text) {
           }
         });
         const doc = new DOMParser().parseFromString(html, "text/html");
-        while (doc.body.firstChild) {
-          span.appendChild(document.importNode(doc.body.firstChild, true));
+        for (const child of Array.from(doc.body.childNodes)) {
+          span.appendChild(document.importNode(child, true));
         }
         fragment.appendChild(span);
       } else {

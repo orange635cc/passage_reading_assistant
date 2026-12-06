@@ -136,7 +136,10 @@ class QuoteImmutableTests(unittest.TestCase):
             passage = qa_service.get_passage(
                 self.batch, citation["paper_id"], citation["page"], citation["para"]
             )
-            self.assertEqual(passage["text"], citation["quote"])
+            # Quotes may be clipped to the shared multi-paper budget; the original
+            # passage must contain that exact evidence, not the generated translation.
+            self.assertIn(citation["quote"], passage["text"])
+            self.assertNotEqual(passage["text"], citation["quote_translation"])
 
 
 if __name__ == "__main__":

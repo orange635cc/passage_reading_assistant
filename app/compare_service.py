@@ -5,6 +5,7 @@ import threading
 from core import anchor, columns, naming
 from core.retrieval import excerpt, rank
 from core.retrieval.tokenize import terms as split_terms
+from core.evidence import content_paragraphs
 from infra import clock
 from infra.errors import AppError
 from infra.writer import WRITER
@@ -21,6 +22,8 @@ _REGISTER_ON_READ = True
 def _validate(batch, paper_ids):
     if not isinstance(paper_ids, list) or len(paper_ids) < 2 or len(paper_ids) > 5:
         raise AppError("E_BATCH_LIMIT", detail="对比表需要 2-5 篇论文")
+    if any(not isinstance(pid, str) for pid in paper_ids):
+        raise AppError("E_FIELD_INVALID", detail="论文编号必须为字符串")
     if len(set(paper_ids)) != len(paper_ids):
         raise AppError("E_BATCH_LIMIT", detail="参与论文不能重复")
     readable = set()
@@ -36,7 +39,7 @@ def _validate(batch, paper_ids):
 
 
 def _pick(batch, paper_id, dimension, context):
-    paragraphs = context.paragraphs(paper_id)
+    paragraphs = content_paragraphs(context.paragraphs(paper_id))
     query = " ".join(columns.dimension_terms(dimension))
     ranked = rank.rank(paragraphs, split_terms(query))
     if not ranked:
@@ -50,7 +53,10 @@ def _pick(batch, paper_id, dimension, context):
     return {"text": quote, "state": "present", "citations": valid, "note": ""}
 
 
-def generate_table(batch, paper_ids):
+def generate_table(batch, paper_ids, model_reading=False):
+    if model_reading:
+        from .model_reading import comparison
+        return comparison(batch, paper_ids)
     def generate():
         batch_id = batch["batch_id"]
         titles = _validate(batch, paper_ids)
@@ -163,7 +169,7 @@ def _strip_translation(table):
     return table
 
 
-def generate_async(batch, paper_ids):
+def generate_async(batch, paper_ids, model_reading=False):
     _validate(batch, paper_ids)
     task = tasks.create_task("compare", None)
 
@@ -171,7 +177,7 @@ def generate_async(batch, paper_ids):
         try:
             tasks.update_progress(task["task_id"], {"stage": "generating"})
             latest = repo.load_batch(batch["batch_id"])
-            table = generate_table(latest, paper_ids)
+            table = generate_table(latest, paper_ids, **({"model_reading": True} if model_reading else {}))
             tasks.set_result(
                 task["task_id"], "completed", result={"table_id": table["table_id"]}
             )
@@ -208,7 +214,14 @@ def export_table(batch_id, table_id):
     for row in table.get("rows", []):
         dimension = row["dimension"]
         cells = table.get("cells", {}).get(dimension, {})
-        row_cells = [cells.get(column.get("paper_id", ""), {}).get("text", "论文未提及") for column in columns_list]
+        row_cells = []
+        for column in columns_list:
+            cell = cells.get(column.get("paper_id", ""), {})
+            text = str(cell.get("text", "论文未提及"))
+            labels = "；".join(citation.get("label", "") for citation in cell.get("citations", []))
+            if labels:
+                text += "（" + labels + "）"
+            row_cells.append(text.replace("|", "\\|").replace("\r\n", "<br>").replace("\n", "<br>").replace("\r", "<br>"))
         lines.append("| {} | {} |".format(row.get("label", dimension), " | ".join(row_cells)))
     if table.get("caveats"):
         lines.append("")

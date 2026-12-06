@@ -3,6 +3,7 @@ import { get, fillTranslations, describeError } from "../api.js";
 import { open as openSourceView, R16_SOURCE_SIDEBAR_ENABLED } from "../source_sidebar.js";
 import { openDialog } from "./confirm.js";
 import { toastError } from "./toast.js";
+import { fillRichText } from "../math_render.js";
 import {
   computeSourceHash,
   detectSourceLang,
@@ -111,31 +112,83 @@ export function sourceEntry(citation, batchId) {
   return button;
 }
 
+const citationNumbers = new Map();
+let activePreview = null;
+
 export function citationBadge(citation, batchId) {
   const label = citation.label || citation.paper_id + " · 第 " + citation.page + " 页";
+  const key = [batchId, citation.paper_id, citation.page, citation.para].join(":");
+  if (!citationNumbers.has(key)) citationNumbers.set(key, citationNumbers.size + 1);
+  const number = citationNumbers.get(key);
   const button = el(
     "button",
     {
       type: "button",
-      class: "citation",
-      title: citation.quote || "查看原文",
-      "aria-label": "查看出处 " + label,
+      class: "citation citation-pill",
+      "aria-label": "引用 " + number + "，" + label,
+      "aria-haspopup": "dialog",
+      "aria-expanded": "false",
     },
-    label
+    String(number)
   );
-  button.addEventListener("click", () => {
-    openPassage(citation, batchId);
-  });
   const group = el("span", { class: "citation-group" });
   group.appendChild(button);
+  const preview = el("div", { class: "citation-preview", popover: "auto", role: "dialog", "aria-label": "引用来源预览" }, [
+    el("div", { class: "citation-preview-label", text: citation.paper_id + " · 第 " + citation.page + " 页" }),
+    el("div", { class: "citation-preview-title", text: citation.title || label }),
+    el("blockquote", { class: "citation-preview-quote", text: citation.quote || "点击阅读原文，查看这条回答的依据。" }),
+  ]);
   const entry = sourceEntry(citation, batchId);
-  if (entry) group.appendChild(entry);
+  if (entry) {
+    entry.textContent = "在 PDF 中阅读 ↗";
+    entry.addEventListener("click", () => preview.hidePopover());
+    preview.appendChild(entry);
+  } else {
+    preview.appendChild(el("button", { class: "btn btn-sm", text: "阅读原文", onClick: () => {
+      preview.hidePopover(); openPassage(citation, batchId);
+    } }));
+  }
+  group.appendChild(preview);
+  let hideTimer = null;
+  const cancelHide = () => window.clearTimeout(hideTimer);
+  const show = () => {
+    cancelHide();
+    if (activePreview && activePreview !== preview && activePreview.isConnected && activePreview.matches(":popover-open")) activePreview.hidePopover();
+    if (!preview.matches(":popover-open")) preview.showPopover();
+    activePreview = preview;
+    const rect = button.getBoundingClientRect();
+    const size = preview.getBoundingClientRect();
+    preview.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - size.width - 12)) + "px";
+    preview.style.top = Math.max(8, rect.bottom + size.height + 12 < window.innerHeight ? rect.bottom + 8 : rect.top - size.height - 8) + "px";
+    button.setAttribute("aria-expanded", "true");
+  };
+  const hideLater = () => { hideTimer = window.setTimeout(() => {
+    if (preview.isConnected && preview.matches(":popover-open")) preview.hidePopover();
+  }, 220); };
+  button.addEventListener("click", show);
+  button.addEventListener("pointerenter", show);
+  button.addEventListener("pointerleave", hideLater);
+  preview.addEventListener("pointerenter", cancelHide);
+  preview.addEventListener("pointerleave", hideLater);
+  preview.addEventListener("toggle", () => {
+    button.setAttribute("aria-expanded", String(preview.matches(":popover-open")));
+  });
   return group;
+}
+
+export function citedParagraph(text, citations, batchId) {
+  const prose = el("span", { class: "reading-prose-text" });
+  fillRichText(prose, text || "");
+  return el("p", { class: "reading-prose" }, [prose, citationList(citations, batchId)]);
 }
 
 export function citationList(citations, batchId) {
   const list = el("span", { class: "citation-list" });
+  const seen = new Set();
   (citations || []).forEach((citation) => {
+    const key = [citation.paper_id, citation.page, citation.para].join(":");
+    if (seen.has(key)) return;
+    seen.add(key);
     try {
       list.appendChild(citationBadge(citation, batchId));
     } catch (error) {

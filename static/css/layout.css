@@ -503,3 +503,41 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .source-sidebar { transition: none; }
 }
+
+/* Reading uses the window, rather than shrinking a full PDF into a narrow column. */
+.app-workspace.is-source-open,
+.app-workspace.is-source-open.is-floating {
+  grid-template-columns: minmax(0, 1fr);
+}
+.app-workspace.is-source-open .ws-main,
+.app-workspace.is-source-open.is-floating .ws-main { grid-column: 1; }
+.app-workspace.is-source-open .source-sidebar {
+  position: fixed;
+  top: 64px;
+  bottom: 12px;
+  left: 3vw;
+  width: min(88vw, 1440px);
+  z-index: 40;
+  transform: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: 0 12px 48px rgba(15, 23, 42, 0.25);
+}
+.app-workspace.is-source-open .source-sidebar.is-expanded {
+  left: 8px;
+  width: calc(100vw - 16px);
+}
+.app-workspace.is-source-open .source-mask.is-open {
+  display: block;
+  position: fixed;
+  inset: 56px 0 0;
+  z-index: 35;
+  background: rgba(15, 23, 42, 0.3);
+}
+.source-pages { background: var(--bg, #e9eef4); }
+.agent-float { width: min(480px, 94vw); max-height: min(760px, calc(100vh - 80px)); }
+@media (max-width: 700px) {
+  .app-workspace.is-source-open .source-sidebar { left: 0; width: 100vw; top: 56px; bottom: 0; border-radius: 0; }
+  .source-head { flex-wrap: wrap; }
+  .source-title { flex-basis: 50%; }
+}

@@ -61,11 +61,16 @@ def assign_sections(paragraphs):
         best_score = 0.0
         for column in COLUMN_ORDER:
             value = score_column(text, column)
+            hint = str(paragraph.get("section_hint") or "").lower()
+            if any(header == hint for header in COLUMN_RULES[column]["headers"]):
+                value += 2.0
             if value > best_score:
                 best_score = value
                 best_column = column
         if best_column:
             result[best_column].append(paragraph)
+    for column, items in result.items():
+        items.sort(key=lambda item: score_column(item.get("text", ""), column), reverse=True)
     return result
 
 

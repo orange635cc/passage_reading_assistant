@@ -48,6 +48,14 @@ function isPlainObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+function messageQuotes(value) {
+  if (!Array.isArray(value)) return [];
+  return value.filter((q) => isPlainObject(q) && typeof q.paper_id === "string"
+    && Number.isInteger(q.page) && q.page > 0 && typeof q.quote === "string" && q.quote.trim())
+    .slice(0, 3).map((q) => ({ paper_id: q.paper_id, page: q.page,
+      para: Number.isInteger(q.para) ? q.para : null, quote: q.quote.slice(0, 200) }));
+}
+
 function sanitizeState(candidate) {
   const state = defaultState();
   if (!isPlainObject(candidate)) return state;
@@ -87,6 +95,7 @@ function sanitizeState(candidate) {
       .map((m) => ({
         role: m.role,
         text: String(m.text).slice(0, DRAFT_MAX_CHARS),
+        quotes: messageQuotes(m.quotes),
         route: typeof m.route === "string" ? m.route : null,
         traceId: typeof m.traceId === "string" ? m.traceId : null,
         status: typeof m.status === "string" ? m.status : null,
@@ -282,6 +291,7 @@ export function appendAgentMessage(batchId, message) {
   const entry = {
     role: message.role === "assistant" ? "assistant" : "user",
     text: String(message.text || "").slice(0, DRAFT_MAX_CHARS),
+    quotes: messageQuotes(message.quotes),
     route: typeof message.route === "string" ? message.route : null,
     traceId: typeof message.traceId === "string" ? message.traceId : null,
     status: typeof message.status === "string" ? message.status : null,

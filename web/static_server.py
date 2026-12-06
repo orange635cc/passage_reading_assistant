@@ -77,7 +77,7 @@ def _serve_file(target, allowed_ext, mime_map, max_bytes, headers):
     if size > max_bytes:
         raise AppError("E_REQUEST_TOO_LARGE", detail="静态资源超过上限")
     stat = os.stat(target)
-    etag = '"{}"'.format(("%x-%x" % (int(stat.st_mtime), size)))
+    etag = '"{}"'.format(("%x-%x" % (stat.st_mtime_ns, size)))
     if headers.get("If-None-Match") == etag:
         return {"status": 304, "body": b"", "headers": {"ETag": etag}}
     try:

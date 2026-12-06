@@ -1,7 +1,7 @@
 import { el } from "../dom.js";
 import { get, post, describeError, fillTranslations } from "../api.js";
 import { bus } from "../context.js";
-import { citationDetails, citationList } from "../components/citation.js";
+import { citationDetails, citationList, citedParagraph } from "../components/citation.js";
 import { bindDraft, bindChecks } from "../batch_state.js";
 import {
   computeSourceHash,
@@ -73,6 +73,14 @@ function renderPoint(point, slotId, batchId) {
 }
 
 function renderResult(result, batchId) {
+  if (result.mode === "model_reading") {
+    return el("article", { class: "panel reading-answer" }, [
+      el("div", { class: "panel-head" }, [el("h2", { text: "回答" })]),
+      el("div", { class: "panel-body" }, (result.points || []).length
+        ? result.points.map((point) => citedParagraph(point.text, point.citations, batchId))
+        : [el("p", { text: result.notice || "论文中没有足够依据回答这个问题。" })]),
+    ]);
+  }
   const scope = result.scope || {};
   const head = el("div", { class: "row" }, [
     el("span", { class: "badge badge-mode", text: fmtMode(result.mode) }),
@@ -201,25 +209,17 @@ export async function mount(container, ctx) {
       const cap = await get("/api/v1/capabilities");
       const cross = cap.cross_lingual || {};
       const lexicon = cap.lexicon || {};
-      const banner = translationNotice(cap);
-      noticeSlot.replaceChildren(...(banner ? [banner] : []));
+      noticeSlot.replaceChildren();
       capRow.replaceChildren(
         el("span", {
           class:
             "badge " +
             (cross.level === "online_enhanced" ? "badge-mode" : "badge-invalidated"),
-          text: "跨语言能力：" + fmtCapability(cross.level),
+          text: "由模型阅读论文并回答，可直接使用中文提问",
         }),
         el("span", {
           class: "small muted",
-          text:
-            "术语表 " +
-            (lexicon.total || 0) +
-            " 条（内置 " +
-            (lexicon.builtin || 0) +
-            " / 用户 " +
-            (lexicon.user || 0) +
-            "）",
+          text: "回答中的引用可预览并定位原文",
         })
       );
     } catch (error) {
@@ -293,15 +293,15 @@ export async function mount(container, ctx) {
     }
     errorLine.textContent = "";
     submitBtn.disabled = true;
-    submitBtn.textContent = "检索中…";
+    submitBtn.textContent = "正在阅读论文…";
     const paperIds = selectedIds();
     try {
       const result = await post("/api/v1/batches/" + encodeURIComponent(batchId) + "/qa", {
         question,
         paper_ids: paperIds,
         session_id: sessionId,
-        mode: "auto",
-      });
+        mode: "model",
+      }, { timeout: 300000 });
       resultArea.replaceChildren(renderResult(result, batchId));
       refreshCapability();
     } catch (error) {
@@ -386,6 +386,8 @@ export async function mount(container, ctx) {
     ])
   );
   page.appendChild(resultArea);
+  const agentAnswer = ctx.workspace && ctx.workspace.agentResults && ctx.workspace.agentResults.qa;
+  if (agentAnswer) resultArea.replaceChildren(renderResult(agentAnswer, batchId));
   return () => {
     // r11：解绑批次级状态监听（视图销毁时停止写入）
     if (typeof unbindDraft === "function") unbindDraft();

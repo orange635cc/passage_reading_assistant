@@ -25,6 +25,7 @@ function stateFor(batchId) {
       quote: "",
       label: "",
       scale: 1,
+      fitWidth: true,
       open: false,
       totalPages: 0,
     });
@@ -90,6 +91,20 @@ export function createSourceSidebar(options = {}) {
     type: "button",
     "aria-label": "关闭原文左栏",
     text: "关闭",
+  });
+  const expandBtn = el("button", {
+    class: "btn btn-sm", type: "button", text: "铺满窗口", "aria-pressed": "false",
+    onClick: () => {
+      const expanded = aside.classList.toggle("is-expanded");
+      expandBtn.textContent = expanded ? "恢复大小" : "铺满窗口";
+      expandBtn.setAttribute("aria-pressed", String(expanded));
+      state.fitWidth = true;
+      reloadKeepAnchor();
+    },
+  });
+  const fitBtn = el("button", {
+    class: "btn btn-sm", type: "button", text: "适合宽度",
+    onClick: () => { state.fitWidth = true; reloadKeepAnchor(); },
   });
   const prevAnchorBtn = el("button", {
     class: "btn btn-sm",
@@ -167,7 +182,7 @@ export function createSourceSidebar(options = {}) {
   selectionFab.hidden = true;
 
   aside.appendChild(
-    el("div", { class: "source-head" }, [title, pageInfo, closeBtn])
+    el("div", { class: "source-head" }, [title, pageInfo, fitBtn, expandBtn, closeBtn])
   );
   aside.appendChild(
     el("div", { class: "source-nav" }, [
@@ -195,6 +210,7 @@ export function createSourceSidebar(options = {}) {
   let targetIndex = 0;
   let selectionTimer = null;
   let destroyed = false;
+  let loadVersion = 0;
 
   const persist = () => {
     state.open = aside.classList.contains("is-open");
@@ -272,6 +288,8 @@ export function createSourceSidebar(options = {}) {
   };
 
   const loadPage = async (anchor) => {
+    const version = ++loadVersion;
+    applyAnchor(anchor);
     if (!state.paperId) {
       pageSlot.replaceChildren(
         el("div", { class: "source-notice stack" }, [
@@ -284,16 +302,22 @@ export function createSourceSidebar(options = {}) {
       setStatus("暂无可定位的原文信息");
       return;
     }
-    applyAnchor(anchor);
     setStatus("加载中…");
     pageSlot.replaceChildren(el("div", { class: "source-status", text: "正在读取原文…" }));
     try {
       const url = sourceUrl(batchId, state.paperId);
       const doc = await sourcePdf.ensureDocument(url);
+      if (destroyed || version !== loadVersion) return;
       state.totalPages = doc.numPages;
       const wanted = Number.isInteger(anchor.page) ? anchor.page : state.page;
       const pageNo = sourcePdf.clampPage(wanted, doc.numPages);
+      if (state.fitWidth && pageSlot.clientWidth > 0) {
+        const page = await doc.getPage(pageNo);
+        if (destroyed || version !== loadVersion) return;
+        state.scale = sourcePdf.clampScale((pageSlot.clientWidth - 24) / page.getViewport({ scale: 1 }).width);
+      }
       const handle = await sourcePdf.renderPage(pageSlot, pageNo, { scale: state.scale });
+      if (destroyed || version !== loadVersion) return;
       currentHandle = handle;
       state.page = pageNo;
       updateNavState();
@@ -319,9 +343,12 @@ export function createSourceSidebar(options = {}) {
           setStatus("");
         }
       }
-      handle.wrap.scrollIntoView({ block: "start" });
+      if (!anchor.quote || !handle.textLayer.querySelector(".is-anchor")) {
+        handle.wrap.scrollIntoView({ block: "start" });
+      }
       closeBtn.focus();
     } catch (error) {
+      if (destroyed || version !== loadVersion) return;
       currentHandle = null;
       setSelectionEnabled(false);
       if (error && error.code === "E_NOT_FOUND") {
@@ -361,6 +388,7 @@ export function createSourceSidebar(options = {}) {
   };
 
   const close = (opts = {}) => {
+    loadVersion += 1;
     const restore = opts.restoreFocus !== false;
     aside.classList.remove("is-open");
     mask.classList.remove("is-open");
@@ -411,6 +439,7 @@ export function createSourceSidebar(options = {}) {
   };
 
   const zoom = (delta) => {
+    state.fitWidth = false;
     state.scale = sourcePdf.clampScale(state.scale + delta);
     reloadKeepAnchor();
   };
@@ -636,6 +665,7 @@ export function createSourceSidebar(options = {}) {
   });
 
   const destroy = () => {
+    loadVersion += 1;
     if (destroyed) return;
     destroyed = true;
     if (visionAbort) {

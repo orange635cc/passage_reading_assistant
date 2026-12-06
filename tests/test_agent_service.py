@@ -9,6 +9,7 @@ import os
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 import app.agent_service as agent_service
 import tests.translation_support as support
@@ -21,6 +22,41 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class AgentServiceTests(unittest.TestCase):
+    def test_pending_generation_returns_running_without_terminal_trace(self):
+        task_id = tasks.create_task("card", "P1")["task_id"]
+        session = agent_service.AgentSession(self.bid, action="speed_read", paper_ids=["P1"], environment="test")
+        with mock.patch.object(agent_service.card_service, "generate_async", return_value=task_id), \
+             mock.patch.object(session, "_poll_inline", return_value=None), \
+             mock.patch.object(session, "_spawn_background_poll"):
+            response = session.dispatch()
+        self.assertEqual(response["status"], "running")
+        self.assertIsNone(response["termination_reason"])
+        trace = trace_store.load_trace(session.trace_id)
+        self.assertEqual(trace["status"], "running")
+        self.assertEqual(trace["task_id"], task_id)
+        self.assertIsNone(trace["finished_at"])
+
+    def test_background_completion_before_response_is_not_overwritten(self):
+        from app import repo
+        batch = repo.load_batch(self.bid)
+        card = agent_service.card_service.generate_card(batch, "P1")
+        task_id = tasks.create_task("card", "P1")["task_id"]
+        tasks.set_result(task_id, "completed", result={"card_id": card["card_id"]})
+        session = agent_service.AgentSession(self.bid, action="speed_read", paper_ids=["P1"], environment="test")
+        spawn = session._spawn_background_poll
+        def complete_before_return(*args):
+            thread = spawn(*args)
+            thread.join(3)
+            self.assertFalse(thread.is_alive())
+        with mock.patch.object(agent_service.card_service, "generate_async", return_value=task_id), \
+             mock.patch.object(session, "_poll_inline", return_value=None), \
+             mock.patch.object(session, "_spawn_background_poll", side_effect=complete_before_return):
+            response = session.dispatch()
+        self.assertEqual(response["status"], "running")
+        trace = trace_store.load_trace(session.trace_id)
+        self.assertEqual(trace["status"], "success")
+        self.assertEqual(trace["termination_reason"], "completed")
+        self.assertIsNotNone(trace["finished_at"])
     @classmethod
     def setUpClass(cls):
         make_fixtures.ensure()

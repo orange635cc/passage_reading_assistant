@@ -86,6 +86,7 @@ SPEED_READ_PATTERNS = [
 ]
 
 METADATA_PATTERNS = [
+    "清单",
     "作者是谁",
     "作者是什么",
     "作者信息",
@@ -165,7 +166,8 @@ _ORDINAL_MAP = {
 
 _DEICTIC_PATTERNS = ["这篇", "那篇", "刚才那篇", "该篇", "当前论文", "这篇论文", "那篇论文"]
 
-_ALL_FIVE_RE = re.compile(r"五篇|这批|全部论文|所有论文|这5篇", re.IGNORECASE)
+_ALL_FIVE_RE = re.compile(r"五篇|这5篇", re.IGNORECASE)
+_ALL_PAPERS_RE = re.compile(r"这批|全部论文|所有论文|本批次论文|本批论文", re.IGNORECASE)
 
 
 @dataclass
@@ -324,6 +326,8 @@ def judge(text, action=None, paper_ids=None, readable_papers=None):
 
     # --- 论文指向解析（双信号协调）---
     text_papers = _extract_paper_refs(text)
+    if _ALL_PAPERS_RE.search(text) and not text_papers:
+        text_papers = list(candidate_papers)
     deictic = _has_deictic(text)
 
     if action and structured_papers:

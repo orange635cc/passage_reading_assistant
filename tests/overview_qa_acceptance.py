@@ -84,6 +84,7 @@ class Client:
 
 
 def start_server(data_dir, port):
+    os.makedirs(data_dir, exist_ok=True)
     log_handle = open(os.path.join(data_dir, "overview_server.log"), "ab")
     proc = subprocess.Popen(
         [

@@ -8,13 +8,14 @@ export function normalizeForMatch(text) {
 }
 
 function matchKey(text) {
-  return String(text == null ? "" : text).replace(/\s+/g, "");
+  return String(text == null ? "" : text).normalize("NFKC")
+    .replace(/\u00ad/g, "").replace(/-\s*[\r\n]+\s*/g, "").replace(/\s+/g, "");
 }
 
 // 在单页归一化文本中定位摘录；多处命中取首个；找不到返回 null；不跨页、不做模糊拆词。
 export function findQuoteRange(pageText, quote) {
   const hay = matchKey(pageText);
-  const needle = matchKey(quote);
+  const needle = matchKey(quote).replace(/([A-Za-z])-$/, "$1");
   if (!needle) return null;
   const index = hay.indexOf(needle);
   if (index < 0) return null;
@@ -28,7 +29,12 @@ export function buildTextMap(items) {
   const entries = [];
   list.forEach((item, itemIndex) => {
     const str = String((item && item.str) || "");
-    const key = str.replace(/\s+/g, "");
+    const previous = list[itemIndex - 1];
+    if (previous && previous.hasEOL && text.endsWith("-") && /^[A-Za-z]/.test(str)) {
+      text = text.slice(0, -1);
+      if (entries.length) entries[entries.length - 1].end = text.length;
+    }
+    const key = matchKey(str);
     if (!key) return;
     const start = text.length;
     text += key;

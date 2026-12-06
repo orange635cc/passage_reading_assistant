@@ -19,7 +19,8 @@ SECURITY_HEADERS = {
 ALLOWED_STATUS = {200, 202, 204, 400, 403, 404, 405, 409, 413, 415, 422, 428, 500, 503}
 
 API_CACHE = "no-store"
-STATIC_CACHE = "public, max-age=300"
+# Files have stable URLs across local updates; revalidate imports on each reload.
+STATIC_CACHE = "no-cache"
 
 
 def _normalize_status(status):
@@ -47,7 +48,7 @@ def _write(handler, status, body, content_type, cache=API_CACHE, extra=None, inc
         handler.send_header(key, value)
     handler.send_header("Content-Length", str(0 if status == 204 else len(payload)))
     handler.end_headers()
-    if include_body and status != 204 and payload:
+    if include_body and getattr(handler, "command", "GET") != "HEAD" and status != 204 and payload:
         handler.wfile.write(payload)
 
 

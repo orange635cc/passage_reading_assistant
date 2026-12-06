@@ -168,7 +168,7 @@ def main():
             "trace_id_button": r_btn["trace_id"],
             "same_route": r_nl["route"] == r_btn["route"],
             "sections": len(sections),
-            "section_keys": [s.get("section") or s.get("key") for s in sections],
+            "section_keys": [s.get("name") or s.get("section") or s.get("key") for s in sections],
             "card_id": (card or {}).get("card_id"),
             "pass": (
                 r_nl["route"] == "speed_read"
@@ -243,7 +243,8 @@ def main():
             paper_ids=["P9"],
             trigger_source="test_script",
         )
-        tool_failure = {"triggered": False, "note": "工具失败场景经单测覆盖（test_agent_tools 批次不存在 → E_NOT_FOUND）"}
+        r_tool = agent_service.dispatch_agent(bid, action="metadata_query", paper_ids=["P2"], filters={"year": "invalid"}, trigger_source="test_script")
+        tool_failure = {"triggered": r_tool["status"] == "failed", "trace_id": r_tool["trace_id"], "tool_calls": r_tool.get("tool_calls")}
         report["scenarios"]["s6_exceptions"] = {
             "ambiguous": {"status": r_amb["status"], "trace_id": r_amb["trace_id"]},
             "no_evidence": {"status": r_noev["status"], "reason": r_noev["termination_reason"], "trace_id": r_noev["trace_id"]},
@@ -255,6 +256,7 @@ def main():
                 and r_noev["termination_reason"] == "no_evidence"
                 and r_unread["status"] == "failed"
                 and r_unread["termination_reason"] in ("paper_not_selected", "paper_unreadable")
+                and tool_failure["triggered"] and bool(tool_failure["tool_calls"])
             ),
         }
 

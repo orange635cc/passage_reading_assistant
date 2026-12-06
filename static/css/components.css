@@ -936,6 +936,18 @@
 
 .source-canvas { display: block; }
 
+.reading-prose { font-size: 16px; line-height: 1.9; margin: 0 0 1.15em; overflow-wrap: anywhere; }
+.reading-prose-text { white-space: pre-wrap; }
+.citation-list { display: inline; }
+.citation-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 21px; height: 20px; padding: 0 5px; margin: 0 2px; border: 0; border-radius: 7px; background: var(--surface-soft, #edf2f7); color: var(--accent, #2563eb); font-size: 11px; font-weight: 600; vertical-align: super; cursor: pointer; }
+.citation-pill:hover, .citation-pill:focus-visible { background: var(--accent-soft, #e3edff); outline: 2px solid var(--accent, #2563eb); outline-offset: 2px; }
+.citation-preview { position: fixed; inset: auto; margin: 0; width: min(370px, calc(100vw - 24px)); max-height: min(440px, 80vh); overflow: auto; padding: 18px; border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: 0 12px 45px rgba(15,23,42,.2); background: var(--surface, #fff); color: var(--ink, #172033); }
+.citation-preview::backdrop { background: transparent; }
+.citation-preview-label { font-size: 12px; color: var(--muted); margin-bottom: 7px; }
+.citation-preview-title { font-weight: 650; font-size: 14px; line-height: 1.5; }
+.citation-preview-quote { margin: 14px 0; padding-left: 12px; border-left: 3px solid var(--accent-soft, #dce7fa); font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
+.reading-answer { max-width: 940px; }
+
 .source-text-layer {
   position: absolute;
   inset: 0;
@@ -1078,4 +1090,11 @@
   .math-block .katex,
   .math-fallback,
   .math-copy { transition: none; }
+}
+.agent-message-quote {
+  margin: 6px 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--accent, #64748b);
+  background: rgba(127, 127, 127, 0.08);
+  border-radius: 4px;
 }

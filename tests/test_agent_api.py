@@ -16,8 +16,10 @@ from web import handler
 from web.server import AppServer, shutdown_gracefully
 
 import tests.translation_support as support
+from tests.reading_support import with_reading_model
 from app import batch_service, ingest_service, tasks
 from infra.store import init_workspace, paths
+from infra.errors import AppError
 from tests.fixtures import make_fixtures
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -99,6 +101,15 @@ def tearDownModule():
 
 
 class AgentApiContractTests(unittest.TestCase):
+    def test_model_reading_without_configuration_does_not_claim_success(self):
+        from unittest.mock import patch
+        with patch("app.model_reading.configuration", side_effect=AppError("E_READING_CONFIG")):
+            status, payload = call("POST", "/api/v1/agent", {"batch_id": STATE["bid"], "text": "P1 用了什么数据"})
+        data = payload.get("data", payload)
+        self.assertEqual(data["status"], "failed")
+        self.assertIsNone(data.get("result"))
+
+    @with_reading_model
     def test_agent_post_rag_routes(self):
         status, payload = call(
             "POST",
@@ -110,6 +121,7 @@ class AgentApiContractTests(unittest.TestCase):
         self.assertEqual(data["route"], "rag_qa")
         self.assertIn(data["status"], ("success", "degraded"))
 
+    @with_reading_model
     def test_agent_post_skill_returns_200_with_result(self):
         status, payload = call(
             "POST",
@@ -161,6 +173,7 @@ class AgentApiContractTests(unittest.TestCase):
         status, payload = call("POST", "/api/v1/agent", {"text": "P1"})
         self.assertEqual(status, 400)
 
+    @with_reading_model
     def test_agent_post_task_detail_polling(self):
         status, payload = call(
             "POST",
@@ -254,6 +267,7 @@ class AgentApiContractTests(unittest.TestCase):
         status, payload = call("GET", "/api/v1/traces/../../etc")
         self.assertIn(status, (403, 404, 400))
 
+    @with_reading_model
     def test_r15_sync_result_ref_matches_trace(self):
         status, payload = call(
             "POST",

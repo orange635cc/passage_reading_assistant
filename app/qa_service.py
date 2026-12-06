@@ -1,9 +1,12 @@
 """概念问答服务：检索摘录、出处校验、可选辅助理解、问答留痕。"""
 
+import re
+
 from core import anchor, naming
 from core.lang import detect_lang
 from core.retrieval import excerpt, overview, rank, thresholds
 from core.retrieval.tokenize import expand_terms
+from core.evidence import content_paragraphs
 from infra import clock, llm_client
 from infra.errors import AppError
 
@@ -144,9 +147,12 @@ def _maybe_assist(result, question, selection_quotes=None):
         for item in (selection_quotes or [])
         if isinstance(item.get("quote"), str) and item.get("quote")
     ]
-    snippets = quote_texts + [
-        point["text"] for group in result["groups"] for point in group["points"]
-    ][:6]
+    # Interleave papers so the generation context covers the same scope as retrieval.
+    groups = result["groups"]
+    selected_points = [group["points"][i]
+        for i in range(max((len(group["points"]) for group in groups), default=0))
+        for group in groups if i < len(group["points"])][:6]
+    snippets = quote_texts + [point["text"] for point in selected_points]
     if not snippets:
         return result
     try:
@@ -155,10 +161,16 @@ def _maybe_assist(result, question, selection_quotes=None):
         result["degraded"] = True
         result["notice"] = "辅助理解不可用，已降级为检索摘录模式。"
         return result
-    citations = result.get("citations", [])[:3]
+    citations = []
+    for point in selected_points:
+        for citation in point.get("citations", []):
+            if citation not in citations:
+                citations.append(citation)
     if result["groups"] and citations:
         summary = {"kind": "summary", "text": str(answer)[:300], "citations": citations}
         result["groups"][0]["points"].insert(0, summary)
+        result["points"] = [point for group in result["groups"] for point in group["points"]]
+        result["prompt_chars"] = min(llm_client.MAX_PROMPT_CHARS, len(question) + sum(len(s) + 1 for s in snippets))
         result["mode"] = "assist"
         result["notice"] = "辅助理解模式：在检索摘录基础上生成归纳性表述，均附出处。"
     return result
@@ -264,7 +276,11 @@ def ask(
                 batch, {"images": images or [], "vision": vision or {}}
             )
         }
-    question = (question or "").strip()
+    if not isinstance(question, str):
+        raise AppError("E_QA_INPUT", detail="问题必须为字符串")
+    if paper_ids is not None and (not isinstance(paper_ids, list) or any(not isinstance(pid, str) for pid in paper_ids)):
+        raise AppError("E_QA_INPUT", detail="paper_ids 必须为论文编号数组")
+    question = question.strip()
     if not (1 <= len(question) <= 500):
         raise AppError("E_QA_INPUT", detail="问题需为 1-500 字")
     lowered = question.lower()
@@ -277,10 +293,18 @@ def ask(
     scope = _resolve_scope(batch, paper_ids)
     if not scope:
         raise AppError("E_PAPER_NOT_READY", detail="批次内没有可提问论文")
+    if mode == "model":
+        from .model_reading import answer
+        return answer(batch, question, scope, selection_quotes)
     context = repo.build_context(batch)
     accepted_quotes, rejected_quotes = _prepare_selection_quotes(context, selection_quotes)
     query_terms = expand_terms(question)
-    limit = thresholds.MAX_QUOTES if max_quotes is None else max(1, min(int(max_quotes), thresholds.MAX_QUOTES))
+    try:
+        limit = thresholds.MAX_QUOTES if max_quotes is None else max(1, min(int(max_quotes), thresholds.MAX_QUOTES))
+    except (ValueError, TypeError):
+        raise AppError("E_QA_INPUT", detail="max_quotes 必须为整数")
+    page_match = re.search(r"第\s*(\d+)\s*页|\bpage\s+(\d+)\b", question, re.I)
+    requested_page = int(next(value for value in page_match.groups() if value)) if page_match else None
     groups = []
     citations = []
     pages_searched = 0
@@ -289,7 +313,7 @@ def ask(
     # r10 概览分派（OV-1）：本地规则识别概览问题 → 概览证据检索路径；
     # 普通问题走下方既有词面循环（原逻辑零位移，仅加 guard）。
     overview_mode = (
-        overview.OVERVIEW_ENABLED and overview.is_overview_question(question)
+        requested_page is None and overview.OVERVIEW_ENABLED and overview.is_overview_question(question)
     )
     if overview_mode:
         groups, citations, pages_searched, total_quotes, total_chars = (
@@ -299,17 +323,24 @@ def ask(
         if overview_mode:
             break
         pages_searched += context.page_count(paper_id)
-        paragraphs = context.paragraphs(paper_id)
+        paragraphs = content_paragraphs(context.paragraphs(paper_id))
+        if requested_page is not None:
+            paragraphs = [p for p in paragraphs if p.get("page") == requested_page]
         ranked = rank.rank(paragraphs, query_terms)
         if not ranked or ranked[0]["score"] < thresholds.RELATIVE_THRESHOLD:
             continue
         points = []
-        for candidate in ranked[:limit]:
+        paper_chars = 0
+        paper_budget = max(1, thresholds.MAX_TOTAL_QUOTE_CHARS // len(scope))
+        paper_limit = min(limit, max(1, thresholds.MAX_QUOTES // len(scope)))
+        for candidate in ranked[:paper_limit]:
+            if paper_budget - paper_chars < 40:
+                break
             if total_quotes >= thresholds.MAX_QUOTES:
                 break
             paragraph = paragraphs[candidate["index"]]
             quote = excerpt.clip(
-                paragraph.get("text", ""), query_terms[0] if query_terms else "", thresholds.MAX_QUOTE_CHARS
+                paragraph.get("text", ""), query_terms[0] if query_terms else "", min(thresholds.MAX_QUOTE_CHARS, paper_budget - paper_chars)
             )
             if not quote:
                 continue
@@ -328,6 +359,9 @@ def ask(
             citations.extend(valid)
             total_quotes += 1
             total_chars += len(quote)
+            paper_chars += len(quote)
+            if paper_chars >= paper_budget:
+                break
         if points:
             groups.append({"paper_id": paper_id, "title": _paper_title(batch, paper_id), "points": points})
     determination = "hit" if groups else "out_of_scope"
@@ -366,7 +400,7 @@ def ask(
         "mode": result["mode"],
         "strategy": "overview" if overview_mode else "lexical",
         "occurred_at": clock.now_iso(),
-        "prompt_chars": 0,
+        "prompt_chars": result.get("prompt_chars", 0),
         "citation_count": len(citations),
     }
     if translation_stats is not None:

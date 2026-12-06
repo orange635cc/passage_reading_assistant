@@ -1,7 +1,7 @@
 import { el } from "../dom.js";
 import { get, post, pollTask, fillTranslations } from "../api.js";
 import { bus } from "../context.js";
-import { citationBadge } from "../components/citation.js";
+import { citationBadge, citedParagraph } from "../components/citation.js";
 import { hasActiveTask, registerTask, updateTaskEntry } from "../task_registry.js";
 import { bindChecks, getViewing } from "../batch_state.js";
 import {
@@ -103,6 +103,8 @@ function renderTable(table, batchId) {
       const content = el("div", { class: "stack" });
       if (cell.state === "missing" || !cell.text) {
         content.appendChild(el("span", { class: "cell-missing", text: "论文未提及" }));
+      } else if (table.mode === "model_reading") {
+        content.appendChild(citedParagraph(cell.text, cell.citations, batchId));
       } else {
         content.appendChild(
           fillOnDemand(
@@ -118,7 +120,7 @@ function renderTable(table, batchId) {
         fillRichText(noteEl, cell.note);
         content.appendChild(noteEl);
       }
-      (cell.citations || []).forEach((citation) => {
+      (table.mode === "model_reading" ? [] : cell.citations || []).forEach((citation) => {
         content.appendChild(citationBadge(citation, batchId));
       });
       tr.appendChild(el("td", {}, [content]));
@@ -154,6 +156,8 @@ function renderTable(table, batchId) {
   });
 
   return el("div", { class: "stack" }, [
+    table.mode === "model_reading" && (table.summary || []).length
+      ? el("article", { class: "panel panel-body" }, table.summary.map((point) => citedParagraph(point.text, point.citations, batchId))) : null,
     summaryNotice(table.translation_summary),
     el("div", { class: "table-wrap" }, [el("table", { class: "cmp-table" }, [thead, tbody])]),
     caveats,
@@ -270,6 +274,7 @@ export async function mount(container, ctx) {
   updateState();
 
   const showTable = (table) => {
+    noticeSlot.replaceChildren();
     if (table.status === "invalidated") {
       view.replaceChildren(
         emptyState({
@@ -327,7 +332,7 @@ export async function mount(container, ctx) {
       return;
     }
     generateBtn.disabled = true;
-    hint.textContent = "正在逐篇检索，请稍候…";
+    hint.textContent = "模型正在阅读论文并比较，请稍候…";
     // r11（AT-01）：提交前固定归属
     const closedBatchId = batchId;
     const closedIds = ids.slice();

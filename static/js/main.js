@@ -279,12 +279,11 @@ function renderStatus(data) {
 
   area.replaceChildren(
     el("span", { class: "badge badge-readable", text: "已连接" }),
-    el("span", { class: "badge badge-mode status-optional", text: fmtMode(data.mode) }),
     el("button", {
-      class: data.offline ? "status-btn" : "status-btn is-danger",
+      class: "status-btn",
       type: "button",
-      text: data.offline ? "离线开启" : "离线关闭",
-      title: data.offline ? "不发起任何外网请求" : "可能外发问题文本，点击查看设置",
+      text: "模型设置",
+      title: "查看模型连接设置",
       onClick: () => openSettings("settings"),
     }),
     el("button", {
@@ -373,7 +372,7 @@ function installGlobalErrorHandlers() {
   window.addEventListener("error", (event) => {
     console.error("uncaught error", event.error || event.message);
     toastError({
-      code: "E_WRITE_FAILED",
+      code: "E_SERVICE_DOWN",
       message: "页面发生异常，可重试当前操作",
     });
   });
@@ -387,7 +386,7 @@ function installGlobalErrorHandlers() {
     toastError(
       reason && reason.code
         ? reason
-        : { code: "E_WRITE_FAILED", message: describeError(reason) }
+        : { code: "E_SERVICE_DOWN", message: describeError(reason) }
     );
   });
 

@@ -51,6 +51,7 @@ AGENT_ASYNC_RESULT_REF_ENABLED = True
 MAX_STEPS = 50
 POLL_INTERVAL_MS = 200
 INLINE_POLL_LIMIT_MS = 5000
+BACKGROUND_POLL_LIMIT_SECONDS = 180
 TRACE_FIELD_LIMIT = 200
 ASSIST_SNIPPETS_MAX = 6
 SKILL_PROMPT_CHAR_BUDGET = 2400
@@ -99,6 +100,7 @@ class AgentSession:
         filters=None,
         environment="production",
         quotes=None,
+        model_reading=False,
     ):
         self.batch_id = batch_id
         self.text = text or ""
@@ -109,13 +111,14 @@ class AgentSession:
         self.filters = dict(filters or {})
         self.environment = environment
         self.quotes = list(quotes or [])
+        self.model_reading = model_reading
         self.trace_id = naming.trace_id()
         self.started = time.perf_counter()
         self.steps = []
         self.tool_calls = []
         self.step_count = 0
         self.skill = {"name": None, "hash": None}
-        self.mode = "offline_rule"
+        self.mode = "model_reading" if model_reading else "offline_rule"
         self.citation_check = {"total": 0, "verified": 0, "removed": 0}
         self.result_id = None
         self.task_id = None
@@ -157,6 +160,7 @@ class AgentSession:
 
     def _write_running(self, intent_payload, batch, papers, versions):
         record = self._base_trace("running", None, intent_payload, batch, papers, versions)
+        record.data["task_id"] = self.task_id
         trace_store.write_trace(record)
 
     def _finish(self, status, reason, intent_payload, batch, papers, versions):
@@ -355,6 +359,10 @@ class AgentSession:
                 error={"code": exc.code, "message": exc.message, "detail": exc.detail},
             )
 
+        if payload.get("status") == "running":
+            # The background worker owns the terminal transition; never rewrite
+            # its trace here (it may already have completed before this return).
+            return payload
         self._finish(
             payload.get("status", "success"),
             payload.get("termination_reason", "completed"),
@@ -402,7 +410,8 @@ class AgentSession:
         self._step("rag_qa", question[:40])
         papers = decision.paper_ids or None
         result = qa_service.ask(
-            batch, question, paper_ids=papers, selection_quotes=self.quotes
+            batch, question, paper_ids=papers, selection_quotes=self.quotes,
+            **({"mode": "model"} if self.model_reading else {})
         )
         if result.get("degraded"):
             status, reason = "degraded", "model_unavailable_degraded"
@@ -431,13 +440,17 @@ class AgentSession:
     def _run_metadata(self, batch, decision):
         self._step("metadata_query", "dispatch")
         params = dict(self.filters)
-        if decision.paper_ids:
-            params.setdefault("q", None)
+        selected = decision.paper_ids or self.paper_ids
+        if selected:
+            params["paper_ids"] = list(selected)
         try:
             result, tool_call = agent_tools.dispatch_tool(
                 "metadata_query", self.batch_id, params
             )
-        except AppError:
+        except AppError as exc:
+            failed_call = getattr(exc, "tool_call", None)
+            if failed_call is not None:
+                self.tool_calls.append(failed_call)
             self._step("metadata_query", "error")
             raise
         self.tool_calls.append(tool_call)
@@ -484,18 +497,19 @@ class AgentSession:
                 raise AppError("E_PAPER_NOT_READY", detail="论文不可读: " + pid)
 
         if skill_name == "paper-reading":
-            task_id = card_service.generate_async(batch, papers[0], self.force_regenerate)
+            task_id = card_service.generate_async(batch, papers[0], self.force_regenerate, **({"model_reading": True} if self.model_reading else {}))
         else:
-            task_id = compare_service.generate_async(batch, papers)
+            task_id = compare_service.generate_async(batch, papers, **({"model_reading": True} if self.model_reading else {}))
         self.task_id = task_id
         self._step("generate_async", "task=" + task_id)
 
         task = self._poll_inline(task_id)
         if task is None:
+            self._write_running(decision.to_payload(), batch, papers, versions)
             self._spawn_background_poll(skill_name, decision, papers, versions)
             return self._response(
                 decision.to_payload(), decision.route, status="running",
-                reason="completed", task_id=task_id,
+                reason=None, task_id=task_id,
                 notice="生成任务进行中，请轮询 GET /api/v1/tasks/%s 获取终态。" % task_id,
             )
 
@@ -556,8 +570,15 @@ class AgentSession:
 
         def worker():
             task_id = self.task_id
+            deadline = time.monotonic() + (900 if self.model_reading else BACKGROUND_POLL_LIMIT_SECONDS)
             while True:
                 task = tasks.get_task(task_id)
+                if task is None or time.monotonic() >= deadline:
+                    trace_store.update_trace(self.trace_id, {
+                        "status": "failed", "termination_reason": "tool_failure" if task is None else "task_timeout",
+                        "task_id": task_id, "finished_at": clock.now_iso(),
+                    })
+                    return
                 if task and task["status"] in _TERMINAL_TASK_STATES:
                     break
                 time.sleep(POLL_INTERVAL_MS / 1000.0)
@@ -570,7 +591,15 @@ class AgentSession:
                      "finished_at": clock.now_iso()},
                 )
                 return
-            result = self._collect_skill_result(skill_name, papers)
+            try:
+                result = self._collect_skill_result(skill_name, papers)
+                latest = self._load_batch()
+            except (AppError, OSError):
+                trace_store.update_trace(self.trace_id, {
+                    "status": "failed", "termination_reason": "tool_failure",
+                    "task_id": task_id, "finished_at": clock.now_iso(),
+                })
+                return
             if result is None:
                 trace_store.update_trace(
                     self.trace_id,
@@ -578,7 +607,6 @@ class AgentSession:
                      "task_id": task_id, "finished_at": clock.now_iso()},
                 )
                 return
-            latest = self._load_batch()
             if self._source_versions(latest, papers) != versions:
                 trace_store.update_trace(
                     self.trace_id,
@@ -601,9 +629,11 @@ class AgentSession:
                 updates["result_ref"] = self.result_ref
             trace_store.update_trace(self.trace_id, updates)
 
-        threading.Thread(
+        thread = threading.Thread(
             target=worker, name="agent-trace-" + self.trace_id, daemon=True
-        ).start()
+        )
+        thread.start()
+        return thread
 
     def _collect_skill_result(self, skill_name, papers):
         try:
@@ -669,6 +699,8 @@ class AgentSession:
         返回 (mode, assisted)：assisted 为归纳文本、None（离线）或
         "degraded"（模型失败降级）。
         """
+        if self.model_reading:
+            return "model_reading", None
         cfg = config_service.model_config_internal()
         if not cfg.get("enabled"):
             return "offline_rule", None
@@ -723,6 +755,7 @@ def dispatch_agent(
     filters=None,
     environment="production",
     quotes=None,
+    model_reading=False,
 ):
     """统一编排入口（POST /api/v1/agent 调用点）。"""
     session = AgentSession(
@@ -735,6 +768,7 @@ def dispatch_agent(
         filters=filters,
         environment=environment,
         quotes=quotes,
+        model_reading=model_reading,
     )
     return session.dispatch()
 

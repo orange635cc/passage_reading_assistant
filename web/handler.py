@@ -74,6 +74,9 @@ class ApiHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         self._dispatch("GET")
 
+    def do_HEAD(self):
+        self._dispatch("GET")
+
     def do_POST(self):
         self._dispatch("POST")
 
@@ -160,7 +163,7 @@ class ApiHandler(BaseHTTPRequestHandler):
             self.close_connection = True
         except Exception as exc:  # noqa: BLE001
             logger.log_exception()
-            error = AppError("E_WRITE_FAILED", message="服务器内部错误", detail=str(exc), retryable=True)
+            error = AppError("E_SERVICE_DOWN", message="请求处理发生内部异常，请查看服务日志", detail=str(exc), retryable=True, http_status=500)
             response.send_error(
                 self,
                 error,
@@ -390,7 +393,7 @@ class ApiHandler(BaseHTTPRequestHandler):
             body.get("question"),
             paper_ids=body.get("paper_ids"),
             session_id=body.get("session_id"),
-            mode=body.get("mode") or "auto",
+            mode=body.get("mode") or "model",
             max_quotes=body.get("max_quotes"),
             purpose=purpose,
             images=images,
@@ -405,7 +408,7 @@ class ApiHandler(BaseHTTPRequestHandler):
     def api_card_create(self, params, body, query):
         batch = repo.load_batch(params["bid"])
         force = bool(body.get("force_regenerate"))
-        task_id = card_service.generate_async(batch, params["pid"], force)
+        task_id = card_service.generate_async(batch, params["pid"], force, model_reading=True)
         return 202, {"task_id": task_id, "status": "pending"}
 
     def api_card_get(self, params, body, query):
@@ -421,7 +424,7 @@ class ApiHandler(BaseHTTPRequestHandler):
         paper_ids = body.get("paper_ids")
         if not isinstance(paper_ids, list):
             raise AppError("E_BATCH_LIMIT", detail="paper_ids 需为数组")
-        task_id = compare_service.generate_async(batch, paper_ids)
+        task_id = compare_service.generate_async(batch, paper_ids, model_reading=True)
         return 202, {"task_id": task_id, "status": "pending"}
 
     def api_comparison_get(self, params, body, query):
@@ -646,6 +649,12 @@ class ApiHandler(BaseHTTPRequestHandler):
         filters = body.get("filters")
         if filters is not None and not isinstance(filters, dict):
             raise AppError("E_FIELD_INVALID", detail="filters 需为对象")
+        if body.get("conversational") is True and action is None:
+            from app import conversation_service
+            return 200, conversation_service.dispatch(
+                batch_id, text, paper_ids=paper_ids, history=body.get("history"),
+                quotes=normalized_quotes, environment=environment,
+            )
         result = agent_service.dispatch_agent(
             batch_id,
             text=text,
@@ -656,6 +665,7 @@ class ApiHandler(BaseHTTPRequestHandler):
             filters=filters,
             environment=environment,
             quotes=normalized_quotes,
+            model_reading=True,
         )
         status = 200
         if result.get("status") == "running" and result.get("task_id"):

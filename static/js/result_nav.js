@@ -24,6 +24,10 @@ export function resultRefFromResponse(route, data) {
     if (!tableId) return null;
     return { type: "table", tableId };
   }
+  if (route === "rag_qa" && (result.record_id || payload.result_id || Array.isArray(result.points) || Array.isArray(result.groups))) {
+    return { type: "qa", recordId: result.record_id || payload.result_id || null };
+  }
+  if (route === "metadata_query" && payload.result) return { type: "meta" };
   return null;
 }
 
@@ -63,6 +67,8 @@ export function commandForRef(ref) {
   if (value.type === "table" && value.tableId) {
     return { tab: "compare", viewing: { table: value.tableId } };
   }
+  if (value.type === "qa") return { tab: "qa", viewing: {} };
+  if (value.type === "meta") return { tab: "meta", viewing: {} };
   return null;
 }
 
@@ -70,5 +76,5 @@ export function commandForRef(ref) {
 export function commandKey(ref) {
   const cmd = commandForRef(ref);
   if (!cmd) return "";
-  return cmd.tab + "|" + JSON.stringify(cmd.viewing);
+  return cmd.tab + "|" + JSON.stringify(cmd.viewing) + (ref.recordId ? "|" + ref.recordId : "");
 }

@@ -86,7 +86,7 @@ class TraceStoreTests(unittest.TestCase):
                 {
                     "step": 1,
                     "action": "call",
-                    "api_key": "sk-live-secret-abcdef",
+                    "api_key": "[REDACTED_API_KEY]",
                     "outcome": "x" * 300,
                     "elapsed_ms": 1,
                 }

@@ -16,8 +16,10 @@ export const ERROR_TEXT = {
   E_DISK_FULL: "磁盘剩余空间不足",
   E_WRITE_FAILED: "写入失败，请检查文件是否被占用",
   E_DIR_NOT_WRITABLE: "数据目录不可写",
-  E_MODEL_UNAVAILABLE: "模型服务不可用，已降级为检索摘录",
-  E_MODEL_UNAUTHORIZED: "模型服务授权失败，已降级",
+  E_READING_CONFIG: "请先在设置中启用并配置模型，才能阅读论文",
+  E_READING_FAILED: "模型阅读未完成，请重试",
+  E_MODEL_UNAVAILABLE: "模型暂时无法连接，请检查设置后重试",
+  E_MODEL_UNAUTHORIZED: "模型授权失败，请检查 API 密钥",
   E_SERVICE_DOWN: "本地服务不可用",
   E_PORT_IN_USE: "端口已被占用",
   E_ENV_UNSUPPORTED: "运行环境不满足要求",
@@ -40,7 +42,7 @@ export class ApiError extends Error {
   constructor(code, message, detail, status) {
     super(message || ERROR_TEXT[code] || "请求失败");
     this.name = "ApiError";
-    this.code = code || "E_WRITE_FAILED";
+    this.code = code || "E_SERVICE_DOWN";
     this.detail = detail === undefined ? null : detail;
     this.status = status || 0;
   }
@@ -49,7 +51,7 @@ export class ApiError extends Error {
 export function describeError(error) {
   if (!error) return "未知错误";
   if (error instanceof ApiError) {
-    const base = ERROR_TEXT[error.code] || error.message || "请求失败";
+    const base = error.message || ERROR_TEXT[error.code] || "请求失败";
     return base + "（" + error.code + "）";
   }
   return error.message || String(error);

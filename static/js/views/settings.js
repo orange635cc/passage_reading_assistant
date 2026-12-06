@@ -22,7 +22,7 @@ export async function mount(container) {
     el("div", { class: "page-head" }, [
       el("div", { class: "grow" }, [
         el("h1", { text: "运行设置" }),
-        el("p", { class: "page-sub", text: "默认离线运行；仅在明确开启并配置本地模型服务时才可能外发问题文本。" }),
+        el("p", { class: "page-sub", text: "配置模型后，由模型阅读论文、回答问题并生成总结。原始 PDF 和阅读结果保存在本地。" }),
       ]),
     ])
   );
@@ -79,7 +79,7 @@ export async function mount(container) {
         const ok = await confirmDialog({
           title: "关闭离线开关",
           message:
-            "关闭后，在已配置并测试成功的前提下，问题文本与命中片段可能被发送到本地模型服务；不会发送文件名、本机路径与整篇正文。",
+            "允许模型连接后，问题和所选论文的解析正文会发送到你配置的模型服务，用于阅读与总结；不发送本机路径或原始 PDF 文件。",
           confirmText: "关闭离线开关",
           danger: true,
         });
@@ -380,14 +380,14 @@ export async function mount(container) {
     deleteBtn.addEventListener("click", async () => {
       const ok = await confirmDialog({
         title: "删除模型配置",
-        message: "将清除模型地址、凭证与最近测试结果，并立即回落到检索摘录模式。",
+        message: "将清除模型地址、凭证与最近测试结果。重新配置前，无法生成新的论文回答、速读卡和比较。",
         confirmText: "删除",
         danger: true,
       });
       if (!ok) return;
       try {
         await del("/api/v1/settings/model", {});
-        toastSuccess("模型配置已删除，已回落检索摘录模式");
+        toastSuccess("模型配置已删除");
         await load();
       } catch (error) {
         toastError(error);

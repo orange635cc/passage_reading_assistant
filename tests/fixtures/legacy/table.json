@@ -2,37 +2,103 @@
   "format_version": 1,
   "table_id": "table_legacy0001",
   "status": "valid",
-  "dimensions": ["method", "dataset", "metric", "conclusion"],
+  "dimensions": [
+    "method",
+    "dataset",
+    "metric",
+    "conclusion"
+  ],
   "columns": [
-    {"paper_id": "P1", "title_short": "Legacy Paper"},
-    {"paper_id": "P2", "title_short": "Legacy Two"}
+    {
+      "paper_id": "P1",
+      "title_short": "Legacy Paper"
+    },
+    {
+      "paper_id": "P2",
+      "title_short": "Legacy Two"
+    }
   ],
   "rows": [
-    {"dimension": "method", "label": "方法"},
-    {"dimension": "dataset", "label": "数据集"},
-    {"dimension": "metric", "label": "指标"},
-    {"dimension": "conclusion", "label": "结论"}
+    {
+      "dimension": "method",
+      "label": "方法"
+    },
+    {
+      "dimension": "dataset",
+      "label": "数据集"
+    },
+    {
+      "dimension": "metric",
+      "label": "指标"
+    },
+    {
+      "dimension": "conclusion",
+      "label": "结论"
+    }
   ],
   "cells": {
     "method": {
-      "P1": {"text": "Legacy method cell for P1", "state": "present", "citations": [], "note": ""},
-      "P2": {"text": "Legacy method cell for P2", "state": "present", "citations": [], "note": ""}
+      "P1": {
+        "text": "Legacy method cell for P1",
+        "state": "present",
+        "citations": [],
+        "note": ""
+      },
+      "P2": {
+        "text": "Legacy method cell for P2",
+        "state": "present",
+        "citations": [],
+        "note": ""
+      }
     },
     "dataset": {
-      "P1": {"text": "Legacy dataset cell for P1", "state": "present", "citations": [], "note": ""},
-      "P2": {"text": "Legacy dataset cell for P2", "state": "present", "citations": [], "note": ""}
+      "P1": {
+        "text": "Legacy dataset cell for P1",
+        "state": "present",
+        "citations": [],
+        "note": ""
+      },
+      "P2": {
+        "text": "Legacy dataset cell for P2",
+        "state": "present",
+        "citations": [],
+        "note": ""
+      }
     },
     "metric": {
-      "P1": {"text": "Legacy metric cell for P1", "state": "present", "citations": [], "note": ""},
-      "P2": {"text": "Legacy metric cell for P2", "state": "present", "citations": [], "note": ""}
+      "P1": {
+        "text": "Legacy metric cell for P1",
+        "state": "present",
+        "citations": [],
+        "note": ""
+      },
+      "P2": {
+        "text": "Legacy metric cell for P2",
+        "state": "present",
+        "citations": [],
+        "note": ""
+      }
     },
     "conclusion": {
-      "P1": {"text": "Legacy conclusion cell for P1", "state": "present", "citations": [], "note": ""},
-      "P2": {"text": "Legacy conclusion cell for P2", "state": "present", "citations": [], "note": ""}
+      "P1": {
+        "text": "Legacy conclusion cell for P1",
+        "state": "present",
+        "citations": [],
+        "note": ""
+      },
+      "P2": {
+        "text": "Legacy conclusion cell for P2",
+        "state": "present",
+        "citations": [],
+        "note": ""
+      }
     }
   },
   "caveats": [],
   "mode": "retrieval",
   "generated_at": "2026-11-18T10:00:00",
-  "source_versions": {"P1": 1, "P2": 1}
+  "source_versions": {
+    "P1": 1,
+    "P2": 1
+  }
 }

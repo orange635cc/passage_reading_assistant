@@ -1,0 +1,57 @@
+{
+  "steps": {
+    "s1_generate": {
+      "batch_id": "b_20261202234501_1b3a",
+      "papers": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "pass": true,
+      "table_a_id": "t_3d147268100c",
+      "server_exit": 1
+    },
+    "s3_vt1_card_fill": {
+      "slot_id": "card:P1:research_question:0",
+      "http_status": 200,
+      "error_sub": null,
+      "pass": true
+    },
+    "s4_vt2_rejections": {
+      "forged_sub": "unknown_slot",
+      "hash_sub": "hash_mismatch",
+      "pass": true
+    },
+    "s5_vt3_switch": {
+      "p1_slot": "card:P1:research_question:0",
+      "p3_slot": "card:P3:research_question:0",
+      "all_ok": true,
+      "pass": true
+    },
+    "s6_vt4_table_fill": {
+      "table_a": "t_3d147268100c",
+      "table_b": "t_7edded5f438f",
+      "slot_a": "table:t_3d147268100c:method:P1",
+      "slot_b": "table:t_7edded5f438f:method:P2",
+      "error_sub": null,
+      "error_sub_b": null,
+      "pass": true
+    },
+    "s7_vt5_real_translation": {
+      "status": "ok",
+      "engine": "openai-compat/deepseek-flash",
+      "chars": 72,
+      "pass": true
+    },
+    "s2_restart": {
+      "server_exit": 1,
+      "pass": true
+    },
+    "s8_materials_readonly": {
+      "pass": true
+    }
+  },
+  "result": "PASS"
+}

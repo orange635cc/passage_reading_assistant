@@ -5,7 +5,7 @@
 // 上下文（setContext 固定批次与论文范围）仅用于意图消解（AP-04/05/06）。
 import { el } from "../dom.js";
 import { get, post, pollTask, describeError } from "../api.js";
-import { citationList, citationDetails } from "./citation.js";
+import { citationList, citationDetails, citedParagraph } from "./citation.js";
 import { toastError } from "./toast.js";
 import {
   getAgentMessages,
@@ -22,6 +22,7 @@ import { registerTask, hasActiveTask, updateTaskEntry } from "../task_registry.j
 import { resultRefFromResponse, resultRefFromTask } from "../result_nav.js";
 import { mergeQuotes, R16_SELECTION_QUOTE_ENABLED } from "../selection_quote.js";
 import { fillRichText } from "../math_render.js";
+import { deliverAgentResult } from "../agent_delivery.js";
 
 const MAX_TEXT = 500;
 
@@ -31,10 +32,11 @@ const ROUTE_LABELS = {
   comparison: "文献比较",
   metadata_query: "元数据查询",
   rejected: "越界拒答",
-  clarification: "需要澄清",
+  clarification: "确认论文",
 };
 
 function modeLabel(mode) {
+  if (mode === "model_reading") return "模型阅读论文";
   if (mode === "online_assisted") {
     return "在线辅助（模型归纳，附出处）";
   }
@@ -42,6 +44,9 @@ function modeLabel(mode) {
 }
 
 function renderGroups(result, batchId) {
+  if (result.mode === "model_reading") {
+    return (result.points || []).map((point) => citedParagraph(point.text, point.citations, batchId));
+  }
   const nodes = [];
   for (const group of result.groups || []) {
     const points = (group.points || []).map((point) => {
@@ -67,7 +72,7 @@ function renderMetadata(result) {
   const rows = (result.items || []).map((item) =>
     el("tr", {}, [
       el("td", { text: item.paper_id || "" }),
-      el("td", { text: item.status || "" }),
+      el("td", { text: fmtStatus(item.status) }),
       el("td", { text: ((item.meta || {}).authors || []).join("、") || "未识别" }),
       el("td", { text: String((item.meta || {}).year || "未识别") }),
       el("td", { text: (item.meta || {}).venue || "未识别" }),
@@ -94,7 +99,7 @@ function renderMetadata(result) {
 // 聊天流不再内联五栏目/对比矩阵（AP-18）。字段统一读 name/items 口径。
 function renderResultSummary(data, callbacks) {
   const isCard = data.route === "speed_read";
-  const typeLabel = isCard ? "速读卡" : "对比表";
+  const typeLabel = { speed_read: "速读卡", comparison: "对比表", rag_qa: "问答结果", metadata_query: "论文信息" }[data.route] || "结果";
   const result = data.result || {};
   const paperIds = (data.intent && data.intent.paper_ids) || [];
   let scope = "";
@@ -111,9 +116,8 @@ function renderResultSummary(data, callbacks) {
     el("div", { class: "agent-result-summary" }, [
       el("span", {
         class: "small muted",
-        text: typeLabel + " · " + scope + " · 状态：" + (data.status || ""),
+        text: scope + (data.status === "running" ? " · 正在生成" : data.status === "success" ? " · 已生成" : " · 未完成"),
       }),
-      el("span", { class: "small muted mono", text: data.trace_id || "" }),
     ]),
   ];
   if (ref && callbacks && callbacks.onOpenResult) {
@@ -122,7 +126,7 @@ function renderResultSummary(data, callbacks) {
         class: "btn btn-sm btn-primary",
         type: "button",
         text: "查看" + typeLabel,
-        onClick: () => callbacks.onOpenResult(ref),
+        onClick: () => callbacks.onOpenResult(ref, data.result),
       })
     );
   }
@@ -137,12 +141,13 @@ function failureText(reason) {
 }
 
 // 面板内响应渲染（迁移自 renderAgentResponse：追加「查看结果」入口 AP-07）
-function renderAgentResponse(data, batchId, resultSlot, callbacks) {
+export function renderAgentResponse(data, batchId, resultSlot, callbacks) {
   const routeLabel = ROUTE_LABELS[data.route] || data.route;
   const nodes = [
     el("div", { class: "card" }, [
-      el("h3", { text: routeLabel + "（" + (data.intent?.category || "") + "）" }),
-      el("div", { class: "small muted" }, [
+      el("h3", { text: routeLabel }),
+      el("details", { class: "small muted" }, [
+        el("summary", { text: "执行详情" }),
         el("span", { text: "模式：" + modeLabel(data.mode) + " · " }),
         el("span", { text: "状态：" + (data.status || "") + " · " }),
         el("span", { class: "mono", text: data.trace_id || "" }),
@@ -169,17 +174,8 @@ function renderAgentResponse(data, batchId, resultSlot, callbacks) {
     nodes.push(el("div", { class: "card notice" }, [el("p", { text: data.ranking_note })]));
   }
   const result = data.result;
-  if (data.route === "speed_read" || data.route === "comparison") {
+  if (["speed_read", "comparison", "rag_qa", "metadata_query"].includes(data.route)) {
     nodes.push(renderResultSummary(data, callbacks));
-  } else if (result) {
-    if (data.route === "rag_qa") {
-      nodes.push(...renderGroups(result, batchId));
-      if (result.notice) {
-        nodes.push(el("p", { class: "small muted", text: result.notice }));
-      }
-    } else if (data.route === "metadata_query") {
-      nodes.push(renderMetadata(result));
-    }
   }
   if (data.task_id && data.status === "running") {
     nodes.push(
@@ -197,6 +193,7 @@ function renderAgentResponse(data, batchId, resultSlot, callbacks) {
 }
 
 export function createAgentPanel({ onNavigateTab, onOpenResult, getRoute, goHome }) {
+  let sending = false;
   // 闭包固定的批次上下文（setContext 注入，AP-04/05）
   let context = { batchId: null, topic: null, tab: null, viewing: null, selections: null, papers: null };
   let mounted = false;
@@ -242,16 +239,16 @@ export function createAgentPanel({ onNavigateTab, onOpenResult, getRoute, goHome
     }
     if (decision.mode === "empty") {
       if (decision.reason === "cleared") {
-        return "未选范围，将请求澄清";
+        return "未限定范围，将结合对话阅读本批论文";
       }
       if (decision.reason === "all_stale") {
         return "所选论文已失效，请重新选择范围";
       }
-      return "未选定（对象不明确时会请求澄清）";
+      return "未限定范围，可直接说论文名称或阅读本批论文";
     }
     return decision.ids
       ? "论文范围：" + decision.ids.join("、") + "（沿用查看/勾选）"
-      : "论文范围未选定（对象不明确时会请求澄清）";
+      : "可直接说论文名称，默认阅读本批论文";
   };
 
   const renderContextHead = () => {
@@ -543,10 +540,11 @@ export function createAgentPanel({ onNavigateTab, onOpenResult, getRoute, goHome
     fillRichText(bodyText, message.text || "");
     return el("div", { class: "agent-msg " + (isUser ? "agent-msg-user" : "agent-msg-assistant") }, [
       el("div", { class: "agent-msg-role", text: isUser ? "我" : "助手" }),
+      ...(message.quotes || []).map((quote) => el("blockquote", { class: "agent-message-quote" }, [
+        el("div", { class: "small muted", text: quote.paper_id + " · 第 " + quote.page + " 页" }),
+        el("div", { class: "small wrap-any", text: quote.quote }),
+      ])),
       bodyText,
-      message.traceId
-        ? el("div", { class: "small muted mono", text: message.traceId })
-        : null,
     ]);
   };
 
@@ -644,7 +642,7 @@ export function createAgentPanel({ onNavigateTab, onOpenResult, getRoute, goHome
       const contextHead = el("div", { class: "agent-context stack", "aria-live": "polite" });
       const head = el("div", { class: "agent-head" }, [
         el("h2", { class: "agent-title", text: "阅读助手" }),
-        el("span", { class: "small muted", text: "意图由规则判定 · 越界明确拒答" }),
+        el("span", { class: "small muted", text: "直接说你想了解什么，我来阅读和整理" }),
       ]);
       inputEl = el("textarea", {
         class: "input agent-input",
@@ -849,6 +847,7 @@ export function createAgentPanel({ onNavigateTab, onOpenResult, getRoute, goHome
     },
 
     async send(textOverride, options) {
+      if (sending) return;
       const batchId = context.batchId; // 闭包固定（AT-01）
       if (!batchId || !inputEl) {
         hintEl && (hintEl.textContent = "尚未进入批次工作空间。");
@@ -867,15 +866,31 @@ export function createAgentPanel({ onNavigateTab, onOpenResult, getRoute, goHome
       }
       const decision = computeScopeDecision();
       const scope = decision.ids;
+      sending = true;
       sendBtn.disabled = true;
       setSuggestDisabled(true);
-      hintEl.textContent = "正在编排…";
+      hintEl.textContent = "正在阅读你的请求…";
+      const sentQuotes = pendingQuotes.map((quote) => ({ ...quote }));
+      let accepted = false;
       try {
-        appendAgentMessage(batchId, { role: "user", text });
-        appendLive({ role: "user", text, ts: Date.now() });
-        const payload = buildPayload(batchId, text, decision, pendingQuotes);
+        const history = getAgentMessages(batchId).slice(-8).map(({ role, text }) => ({ role, text }));
+        const userMessage = { role: "user", text, quotes: sentQuotes, ts: Date.now() };
+        appendAgentMessage(batchId, userMessage);
+        appendLive(userMessage);
+        const payload = buildPayload(batchId, text, decision, sentQuotes);
+        payload.conversational = true;
+        payload.history = history;
         panel.setDraft("");
-        const data = await post("/api/v1/agent", payload);
+        clearQuotes();
+        const response = await post("/api/v1/agent", payload, { timeout: 600000 });
+        accepted = true;
+        if (!mounted || context.batchId !== batchId) return;
+        const responses = response.route === "conversation" ? response.responses || [] : [response];
+        if (response.route === "conversation" && !responses.length) {
+          appendAgentMessage(batchId, { role: "assistant", text: response.message, ts: Date.now() });
+          appendLive({ role: "assistant", text: response.message, ts: Date.now() });
+        }
+        for (const data of responses) {
         hintEl.textContent = "";
         quotesOffline = Boolean(
           data.route === "rag_qa" && data.mode === "retrieval" && pendingQuotes.length
@@ -893,42 +908,39 @@ export function createAgentPanel({ onNavigateTab, onOpenResult, getRoute, goHome
         appendLive({ role: "assistant", text: summarizeResponse(data), traceId: data.trace_id, ts: Date.now() });
         // 渲染响应摘要（技能成功仅一行摘要 + 入口，不再内联完整结果）
         renderAgentResponse(data, batchId, logSlot, {
-          onOpenResult: (ref) => {
-            if (onOpenResult) onOpenResult(ref);
+          onOpenResult: (ref, result) => {
+            if (onOpenResult) onOpenResult(ref, result);
           },
         });
-        if (
-          data.status === "success" &&
-          (data.route === "speed_read" || data.route === "comparison")
-        ) {
-          const ref = resultRefFromResponse(data.route, data);
-          if (ref && onOpenResult) onOpenResult(ref);
-        }
+        await deliverAgentResult(data, onOpenResult);
         if (data.task_id && data.status === "running") {
           const action = data.route === "speed_read" ? "card" : "compare";
-          if (!hasActiveTask(batchId, action, scope || [])) {
-            registerTask({ batchId, taskId: data.task_id, action, paperIds: scope || [] });
+          const taskPapers = (data.intent && data.intent.paper_ids) || scope || [];
+          if (!hasActiveTask(batchId, action, taskPapers)) {
+            registerTask({ batchId, taskId: data.task_id, action, paperIds: taskPapers });
           }
-          hintEl.textContent = "生成中（" + data.task_id + "）…";
+          hintEl.textContent = "正在生成，完成后会自动显示…";
           try {
             const handle = pollTask(data.task_id);
             const task = await (handle && handle.promise ? handle.promise : handle);
-            const trace = await get("/api/v1/traces/" + encodeURIComponent(data.trace_id));
-            if (trace && trace.status === "success") {
+            const trace = await get("/api/v1/traces/" + encodeURIComponent(data.trace_id)).catch(() => null);
+            if ((trace && trace.status === "success") || (task.status === "completed" && (!trace || trace.status === "running"))) {
               const ref = resultRefFromTask(action, task, {
                 paperId: (data.intent && data.intent.paper_ids || [])[0],
               });
-              appendAgentMessage(batchId, {
+              const completedMessage = {
                 role: "assistant",
                 text: "任务完成，结果已进入对应选项卡。",
                 traceId: data.trace_id,
                 status: "success",
                 resultTab: action,
                 ts: Date.now(),
-              });
+              };
+              appendAgentMessage(batchId, completedMessage);
+              if (mounted && context.batchId === batchId) appendLive(completedMessage);
               hintEl.textContent = "";
-              updateTaskEntry(batchId, data.task_id, { status: "completed" });
-              if (ref && onOpenResult) onOpenResult(ref);
+              updateTaskEntry(batchId, data.task_id, { status: "completed", resultRef: ref });
+              if (ref && onOpenResult && mounted && context.batchId === batchId) await onOpenResult(ref);
             } else if (trace && trace.status === "failed") {
               const note = failureText(trace.termination_reason);
               hintEl.textContent = note;
@@ -947,12 +959,17 @@ export function createAgentPanel({ onNavigateTab, onOpenResult, getRoute, goHome
             });
           }
         }
+        }
       } catch (error) {
         // AP 异常 2：可读文案进聊天流，草稿保留
-        panel.setDraft(text);
+        if (!accepted && mounted && context.batchId === batchId) {
+          panel.setDraft(text);
+          for (const quote of sentQuotes) addQuote(quote);
+        }
         hintEl.textContent = "";
         appendLive({ role: "assistant", text: "请求失败：" + describeError(error), ts: Date.now() });
       } finally {
+        sending = false;
         sendBtn.disabled = false;
         setSuggestDisabled(false);
       }
@@ -984,20 +1001,22 @@ export function buildPayload(batchId, text, resolution, quotes) {
 
 function summarizeResponse(data) {
   const label = ROUTE_LABELS[data.route] || data.route;
+  const scope = (data.intent && data.intent.paper_ids || []).join("、");
+  if (data.status === "failed") return data.message || (data.error && data.error.message) || "这次处理没有完成，可以重试。";
   if (data.status === "rejected") {
     return "已拒答：" + ((data.rejection || {}).message || "越界请求");
   }
   if (data.status === "clarification_needed") {
-    return "需要澄清：" + ((data.clarification || {}).message || "");
+    return (data.clarification || {}).message || "你想了解哪篇论文？";
   }
   if (data.status === "running") {
-    return label + "任务已提交（" + (data.task_id || "") + "），完成后自动更新。";
+    return "正在为" + scope + "生成结果，完成后会自动显示。";
   }
   if (data.route === "rag_qa" && data.result && data.result.groups) {
-    return label + "已返回 " + data.result.groups.length + " 组带引用回答。";
+    return "已阅读" + scope + "，回答与原文依据已更新到问答栏。";
   }
   if (data.route === "metadata_query" && data.result) {
-    return label + "命中 " + (data.result.total || 0) + " 条元数据。";
+    return "已查到" + scope + "的论文信息。";
   }
-  return label + "完成。";
+  return "已为" + scope + "生成" + (data.route === "speed_read" ? "速读卡" : data.route === "comparison" ? "对比表" : label) + "。";
 }

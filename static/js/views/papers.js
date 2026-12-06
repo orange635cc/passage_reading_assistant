@@ -46,7 +46,7 @@ export async function mount(container, ctx) {
         el("h1", { text: "论文管理" }),
         el("p", {
           class: "page-sub",
-          text: "上传与解析状态：逐篇串行上传，单篇 ≤50 MB，单批次最多 5 篇；数据目录内不保存 PDF 副本。",
+          text: "上传与解析状态：逐篇串行上传，单篇 ≤50 MB，单批次最多 5 篇；PDF 保存在本地数据目录，供原文阅读和引用定位。",
         }),
       ]),
       el("div", { class: "row" }, [
@@ -257,7 +257,7 @@ export async function mount(container, ctx) {
     fileInput.addEventListener("change", () => {
       const file = fileInput.files && fileInput.files[0];
       if (!file) {
-        toastInfo("本地不保存原文，请重新上传原 PDF 以重建文本", paper.paper_id);
+        toastInfo("请重新选择原 PDF 以重建文本", paper.paper_id);
         return;
       }
       const form = new FormData();
@@ -370,6 +370,10 @@ export async function mount(container, ctx) {
     papers.forEach((paper) => {
       const actions = el("div", { class: "row" });
       if (paper.status === "readable") {
+        actions.appendChild(el("button", {
+          class: "btn btn-sm btn-primary", type: "button", text: "阅读 PDF",
+          onClick: () => ctx.workspace.openSource({ paper_id: paper.paper_id, page: 1, para: null, quote: "", label: paper.title || paper.paper_id }),
+        }));
         actions.appendChild(
           el("button", {
             class: "btn btn-sm",

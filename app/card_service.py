@@ -3,6 +3,7 @@
 import threading
 
 from core import anchor, columns, naming
+from core.evidence import content_paragraphs
 from core.retrieval import excerpt, thresholds
 from infra import clock
 from infra.errors import AppError
@@ -25,7 +26,7 @@ def _find_valid_card(batch_id, paper_id):
 
 
 def _build_sections(batch, paper_id, context):
-    paragraphs = context.paragraphs(paper_id)
+    paragraphs = content_paragraphs(context.paragraphs(paper_id))
     assigned = columns.assign_sections(paragraphs)
     sections = []
     for order, column in enumerate(thresholds.COLUMN_ORDER):
@@ -45,7 +46,7 @@ def _build_sections(batch, paper_id, context):
                 continue
             items.append({"kind": "quote", "text": quote[:300], "citations": valid})
         if not items:
-            items = [{"kind": "missing", "text": "论文未明确说明", "citations": []}]
+            items = [{"kind": "missing", "text": "未检索到明确依据", "citations": []}]
         sections.append({"name": column, "order": order, "items": items[:MAX_CARD_ITEMS]})
     return sections
 
@@ -110,7 +111,10 @@ def _strip_translation(card):
     return card
 
 
-def generate_card(batch, paper_id, force_regenerate=False):
+def generate_card(batch, paper_id, force_regenerate=False, model_reading=False):
+    if model_reading:
+        from .model_reading import card
+        return card(batch, paper_id, force_regenerate)
     def generate():
         batch_id = batch["batch_id"]
         context = repo.build_context(batch)
@@ -156,14 +160,14 @@ def generate_card(batch, paper_id, force_regenerate=False):
     return WRITER.run_sync(generate)
 
 
-def generate_async(batch, paper_id, force_regenerate=False):
+def generate_async(batch, paper_id, force_regenerate=False, model_reading=False):
     task = tasks.create_task("card", paper_id)
 
     def job():
         try:
             tasks.update_progress(task["task_id"], {"stage": "generating"})
             latest = repo.load_batch(batch["batch_id"])
-            card = generate_card(latest, paper_id, force_regenerate)
+            card = generate_card(latest, paper_id, force_regenerate, **({"model_reading": True} if model_reading else {}))
             tasks.set_result(
                 task["task_id"], "completed", result={"card_id": card["card_id"]}
             )

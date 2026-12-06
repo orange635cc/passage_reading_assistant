@@ -8,7 +8,9 @@
   "header": {
     "paper_id": "P1",
     "title": "Legacy Paper",
-    "authors": ["Old Author"],
+    "authors": [
+      "Old Author"
+    ],
     "year": 2020,
     "venue": "Legacy Venue"
   },

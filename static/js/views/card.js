@@ -1,7 +1,7 @@
 import { el } from "../dom.js";
 import { get, post, pollTask, fillTranslations } from "../api.js";
 import { bus } from "../context.js";
-import { citationDetails, citationList } from "../components/citation.js";
+import { citationDetails, citationList, citedParagraph } from "../components/citation.js";
 import { hasActiveTask, registerTask, updateTaskEntry } from "../task_registry.js";
 import { getViewing } from "../batch_state.js";
 import {
@@ -140,6 +140,10 @@ function renderCard(card, batchId) {
         : title,
     ]);
     items.forEach((item, index) => {
+      if (card.mode === "model_reading") {
+        block.appendChild(citedParagraph(item.text, item.citations, batchId));
+        return;
+      }
       if (item.kind === "missing") {
         const missing = el("div", { class: "card-missing" });
         fillRichText(missing, item.text || "论文未明确说明");
@@ -182,8 +186,7 @@ export async function mount(container, ctx) {
 
   get("/api/v1/capabilities")
     .then((capability) => {
-      const banner = translationNotice(capability);
-      if (banner) noticeSlot.replaceChildren(banner);
+      noticeSlot.replaceChildren();
     })
     .catch(() => {});
 
@@ -256,6 +259,9 @@ export async function mount(container, ctx) {
         "/card/export";
       exportLink.classList.remove("hidden");
       view.replaceChildren(renderCard(card, batchId));
+      if (card.mode !== "model_reading") {
+        view.prepend(el("div", { class: "notice" }, [el("p", { text: "这是旧版摘录卡。点击“重新生成”，由模型阅读全文后生成新的速读总结。" })]));
+      }
     } catch (error) {
       if (error.code === "E_NOT_FOUND") {
         generateBtn.textContent = "生成速读卡";

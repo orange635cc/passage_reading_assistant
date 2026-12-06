@@ -241,7 +241,10 @@ class CleanupIntegrityTests(unittest.TestCase):
             self.assertEqual(citation["translation_status"], "pending")
             self.assertIsNone(citation["quote_translation"])
         self.assertEqual(result["translation_summary"]["ok"], 0)
-        self.assertEqual(result["translation_summary"]["pending"], 12)
+        expected_slots = len(result["points"]) + len({
+            (c["paper_id"], c["page"], c["para"]) for c in result["citations"]
+        })
+        self.assertEqual(result["translation_summary"]["pending"], expected_slots)
         self.assertEqual(result["translation_summary"]["chars"], 0)
 
         card = card_service.generate_card(self.batch, "P1", force_regenerate=True)

@@ -78,6 +78,8 @@ def dispatch_tool(name, batch_id, params=None):
     返回 (result, tool_call)；工具抛 AppError 时 tool_call.error
     记录错误码并由调用方决定终态（AR-27 场景 5），不静默吞错。
     """
+    if params is not None and not isinstance(params, dict):
+        raise AppError("E_FIELD_INVALID", detail="工具参数必须为对象")
     spec = _REGISTRY.get(name)
     if spec is None:
         raise AppError("E_FIELD_INVALID", detail="未注册工具: " + str(name))
@@ -95,6 +97,7 @@ def dispatch_tool(name, batch_id, params=None):
         elapsed = int((time.perf_counter() - started) * 1000)
         tool_call["elapsed_ms"] = elapsed
         tool_call["error"] = exc.code
+        exc.tool_call = tool_call
         raise
     elapsed = int((time.perf_counter() - started) * 1000)
     tool_call["elapsed_ms"] = elapsed
@@ -111,6 +114,14 @@ def _metadata_query_handler(batch_id, params):
     （Agent 路由下底层行为与直连一致红线，AR-24）。
     """
     batch = repo.load_batch(batch_id)
+    selected = params.get("paper_ids")
+    if selected is not None:
+        if not isinstance(selected, list) or any(not isinstance(pid, str) for pid in selected):
+            raise AppError("E_FIELD_INVALID", detail="paper_ids 必须为论文编号数组")
+        available = {paper["paper_id"] for paper in batch.get("papers", [])}
+        if not set(selected).issubset(available):
+            raise AppError("E_NOT_FOUND", detail="所选论文不存在")
+        batch = dict(batch, papers=[paper for paper in batch.get("papers", []) if paper["paper_id"] in selected])
     filters = {}
     for key in _ALLOWED_FILTER_KEYS:
         value = params.get(key)
@@ -155,6 +166,7 @@ register_tool(
                 "status": "readable/failed/unsupported/interrupted（可选）",
                 "limit": "integer 1-200，默认 50",
                 "offset": "integer ≥0，默认 0",
+                "paper_ids": "论文编号数组（可选，限制查询范围）",
             },
         },
         output_schema={

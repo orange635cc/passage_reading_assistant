@@ -8,6 +8,7 @@ import tempfile
 import threading
 import time
 import unittest
+from tests.reading_support import with_reading_model
 import urllib.error
 import urllib.request
 import uuid
@@ -565,6 +566,7 @@ class ReadModelContractTests(unittest.TestCase):
             "stage",
         })
 
+    @with_reading_model
     def test_qa_returns_evidence_envelope(self):
         status, payload, _ = call(
             "POST",
@@ -592,7 +594,7 @@ class ReadModelContractTests(unittest.TestCase):
         )
         if "translation_summary" in data:
             self.assertIn("total", data["translation_summary"])
-        self.assertEqual(data["mode"], "retrieval")
+        self.assertEqual(data["mode"], "model_reading")
         self.assertIs(data["degraded"], False)
         self.assertEqual(data["scope"]["papers"], [STATE["pids"][0]])
         self.assertIn(data["scope"]["determination"], ("hit", "out_of_scope"))
@@ -612,6 +614,7 @@ class ReadModelContractTests(unittest.TestCase):
                 self.assertIs(citation["verified"], True)
                 self.assertLessEqual(len(citation["quote"]), 200)
 
+    @with_reading_model
     def test_chinese_question_returns_structured_result(self):
         status, payload, _ = call(
             "POST",
@@ -624,7 +627,7 @@ class ReadModelContractTests(unittest.TestCase):
         self.assertEqual(status, 200)
         assert_ok(self, payload)
         data = payload["data"]
-        self.assertEqual(data["mode"], "retrieval")
+        self.assertEqual(data["mode"], "model_reading")
         self.assertIn(data["scope"]["determination"], ("hit", "out_of_scope"))
         self.assertIsInstance(data["groups"], list)
         self.assertTrue(data["record_id"].startswith("q_"))
@@ -664,6 +667,7 @@ class ReadModelContractTests(unittest.TestCase):
         assert_ok(self, payload)
         self.assertEqual(payload["data"]["count"], len(payload["data"]["items"]))
 
+    @with_reading_model
     def test_card_generation_and_export(self):
         path = "/api/v1/batches/{}/papers/{}/card".format(STATE["bid"], STATE["pids"][0])
         status, payload, _ = call("POST", path, {"force_regenerate": True})
@@ -688,6 +692,7 @@ class ReadModelContractTests(unittest.TestCase):
         self.assertIn("card-", _header(headers, "Content-Disposition") or "")
         self.assertIn("速读卡", body.decode("utf-8"))
 
+    @with_reading_model
     def test_comparison_generation_and_export(self):
         path = "/api/v1/batches/{}/comparisons".format(STATE["bid"])
         status, payload, _ = call("POST", path, {"paper_ids": STATE["pids"]})
@@ -998,6 +1003,7 @@ class LifecycleContractTests(unittest.TestCase):
         status, _, _ = call("GET", batch_path)
         self.assertEqual(status, 404)
 
+    @with_reading_model
     def test_reparse_with_file_invalidates_dependents(self):
         bid = create_batch("重解析失效联动批次")
         status, payload, _ = upload(bid, "simple_en.pdf")

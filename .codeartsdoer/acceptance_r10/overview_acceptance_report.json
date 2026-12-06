@@ -1,0 +1,114 @@
+{
+  "scenarios": {
+    "vq1_overview_zh": {
+      "question": "讲的什么东西",
+      "strategy": "overview",
+      "groups": 1,
+      "citations": 4,
+      "quote_verified": [
+        true,
+        true
+      ],
+      "pass": true
+    },
+    "vq1_overview_en": {
+      "question": "What is the main idea",
+      "strategy": "overview",
+      "groups": 1,
+      "citations": 4,
+      "quote_verified": [
+        true,
+        true
+      ],
+      "pass": true
+    },
+    "vq2_lexical": {
+      "question": "主要贡献是什么",
+      "strategy": "lexical",
+      "determination": "hit",
+      "pass": true
+    },
+    "vq3_irrelevant": {
+      "strategy": "lexical",
+      "determination": "out_of_scope",
+      "pass": true
+    },
+    "vq4_two_papers": {
+      "counts": {
+        "P1": 2,
+        "P3": 2
+      },
+      "pass": true
+    },
+    "vq6_agent_consistent": {
+      "route": "rag_qa",
+      "strategy": "overview",
+      "trace_id": "tr_af29aaf24f03",
+      "pass": true
+    },
+    "vq7_offline": {
+      "strategy": "overview",
+      "groups": 1,
+      "note": "离线模式下本地检索命中；模型调用计数经日志断言",
+      "pass": true,
+      "assist_outbound_calls": 0
+    },
+    "vq5_manual_check": {
+      "note": "答案片段与引用清单已落报告 answers 节，待人工确认切题性与引用回溯（HTTP 200 不构成答案正确证据）",
+      "pass": null
+    }
+  },
+  "answers": {
+    "vq1_zh": {
+      "question": "讲的什么东西",
+      "answer_points": [
+        "In this paper, we proposed a global-local tree search method to boost the reasoning process of VLMs to generate layouts ",
+        "We first construct a hierarchical scene representation from user input. A scene is decomposed as room level, region leve"
+      ],
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 8,
+          "para": 13
+        },
+        {
+          "paper_id": "P1",
+          "page": 2,
+          "para": 2
+        },
+        {
+          "paper_id": "P1",
+          "page": 2,
+          "para": 3
+        }
+      ]
+    },
+    "vq1_en": {
+      "question": "What is the main idea",
+      "answer_points": [
+        "In this paper, we proposed a global-local tree search method to boost the reasoning process of VLMs to generate layouts ",
+        "We first construct a hierarchical scene representation from user input. A scene is decomposed as room level, region leve"
+      ],
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 8,
+          "para": 13
+        },
+        {
+          "paper_id": "P1",
+          "page": 2,
+          "para": 2
+        },
+        {
+          "paper_id": "P1",
+          "page": 2,
+          "para": 3
+        }
+      ]
+    }
+  },
+  "result": "PASS",
+  "batch_id": "b_20261203000157_f516",
+  "materials_unchanged": true
+}

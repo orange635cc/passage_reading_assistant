@@ -127,7 +127,20 @@ test("消息字段集固定：无自由扩展字段（红线 7.3.3）", () => {
     rogueField: "不应存在",
   });
   const keys = Object.keys(entry).sort();
-  assert.deepEqual(keys, ["resultTab", "role", "route", "status", "text", "traceId", "ts"]);
+  assert.deepEqual(keys, ["quotes", "resultTab", "role", "route", "status", "text", "traceId", "ts"]);
+});
+
+test("发送消息保留引文、页码且刷新状态时不会丢失", () => {
+  reset();
+  const quotes = [{ paper_id: "P2", page: 3, para: 2, quote: "This is the selected passage.", credential: "must not persist" }];
+  BS.appendAgentMessage(A, { role: "user", text: "这句话什么意思？", quotes });
+  quotes[0].quote = "changed after sending";
+  BS.updateBatchState(A, { tab: "qa" });
+  const message = BS.getAgentMessages(A)[0];
+  assert.equal(message.quotes[0].quote, "This is the selected passage.");
+  assert.equal(message.quotes[0].page, 3);
+  assert.equal(message.quotes[0].credential, undefined);
+  assert.ok(memory.get("pr.bs." + A).includes("This is the selected passage."));
 });
 
 test("存储值无凭据键名（BS-05）", () => {

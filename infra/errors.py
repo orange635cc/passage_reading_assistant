@@ -1,6 +1,8 @@
 """统一异常类型与错误码映射。"""
 
 ERROR_CODES = {
+    "E_READING_CONFIG": (409, "请先在设置中启用并配置模型，才能阅读论文", False),
+    "E_READING_FAILED": (502, "模型阅读未完成，请重试", True),
     "E_FILE_TYPE": (415, "文件格式不支持", False),
     "E_FILE_SIZE": (413, "文件超出容量或页数上限", False),
     "E_NO_TEXT_LAYER": (422, "文件不含文本层（可能是扫描件）", False),

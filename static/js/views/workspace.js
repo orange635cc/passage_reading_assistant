@@ -9,7 +9,8 @@ import { fmtStatus, statusClass } from "../fmt.js";
 import { TABS } from "../route_core.js";
 import { getBatchState, updateBatchState, setViewing } from "../batch_state.js";
 import { resumeBatchTasks, setPollTaskAdapter, setFetchTaskAdapter } from "../task_registry.js";
-import { commandForRef, commandKey, resultRefFromTask } from "../result_nav.js";
+import { commandForRef, resultRefFromTask } from "../result_nav.js";
+import { latestViewLoader } from "../agent_delivery.js";
 import { createAgentPanel } from "../components/agent_panel.js";
 import { createSourceSidebar } from "../source_sidebar.js";
 import { clampFloatingPosition, defaultFloatingPosition, isClickGesture } from "../panel_prefs.js";
@@ -91,8 +92,11 @@ export async function mount(container, ctx) {
   const agentHost = el("aside", { class: "agent-panel", "aria-label": "阅读助手 Agent 面板" });
   const drawerMask = el("div", { class: "drawer-mask" });
   const panel = createAgentPanel({
-    onNavigateTab: (tab) => ctx.switchTab(tab),
-    onOpenResult: (ref) => openResult(ref),
+    onNavigateTab: async (tab, result) => {
+      if (result) workspaceCtx.workspace.agentResults[tab] = result;
+      await switchTab(tab, { force: true });
+    },
+    onOpenResult: (ref, result) => openResult(ref, result),
     getRoute: ctx.getRoute,
     goHome: ctx.goHome,
   });
@@ -142,6 +146,7 @@ export async function mount(container, ctx) {
   let cleanupMain = null;
   let resumeCancel = null;
   let tabToken = 0;
+  const viewLoader = latestViewLoader();
   let sourceView = null;
 
   // 抽屉、形态与折叠控制（WS-03 / AP-02/03 / r13 双形态）
@@ -338,6 +343,16 @@ export async function mount(container, ctx) {
     return sourceView.open(anchor);
   };
   const closeSource = (opts) => sourceView.close(opts);
+  const readingPapers = (batch.papers || []).filter((paper) => paper.status === "readable");
+  if (readingPapers.length) {
+    const readingSelect = el("select", { class: "input", style: { maxWidth: "min(24rem, 40vw)" }, "aria-label": "选择要阅读的 PDF" }, readingPapers.map((paper) =>
+      el("option", { value: paper.paper_id, text: paper.paper_id + " · " + (paper.title || "论文") })
+    ));
+    topbar.appendChild(el("div", { class: "row" }, [readingSelect, el("button", {
+      class: "btn btn-sm btn-primary", type: "button", text: "阅读 PDF",
+      onClick: () => openSource({ paper_id: readingSelect.value, page: 1, para: null, quote: "" }),
+    })]));
+  }
 
   const onOrbPointerDown = (event) => {
     if (!workspace.classList.contains("is-floating")) return;
@@ -595,6 +610,7 @@ export async function mount(container, ctx) {
   const workspaceCtx = {
     batchId,
     workspace: {
+      agentResults: {},
       switchTab,
       reportViewing(viewing) {
         if (viewing) {
@@ -628,17 +644,12 @@ export async function mount(container, ctx) {
     mainArea.replaceChildren(el("div", { class: "loading", text: "加载中…" }));
     try {
       const view = TAB_VIEWS[tab] || papers;
-      const result = await view.mount(mainArea, workspaceCtx);
-      if (token !== tabToken) {
-        if (typeof result === "function") {
-          try {
-            result();
-          } catch (error) {
-            console.error("stale tab cleanup failed", error);
-          }
-        }
-        return;
-      }
+      const staging = el("div", { class: "stack" });
+      const result = await viewLoader.load(
+        () => view.mount(staging, workspaceCtx),
+        () => mainArea.replaceChildren(staging)
+      );
+      if (token !== tabToken) return;
       cleanupMain = typeof result === "function" ? result : null;
     } catch (error) {
       if (token !== tabToken) return;
@@ -665,8 +676,6 @@ export async function mount(container, ctx) {
   let currentTabRef = currentTab;
 
   // r15：结果驱动功能区（单一出口）。同 tab 强制重挂，异 tab 切换。
-  let lastCommandKey = null;
-  let lastCommandAt = 0;
 
   async function refreshTab(tab) {
     if (tab === currentTabRef) {
@@ -676,15 +685,10 @@ export async function mount(container, ctx) {
     await switchTab(tab, { force: true });
   }
 
-  async function openResult(ref) {
+  async function openResult(ref, result) {
     const cmd = commandForRef(ref);
     if (!cmd) return;
-    const key = commandKey(ref);
-    const now = Date.now();
-    // 500ms 同命令防抖：避免同步/异步/恢复轮询重复触发同一导航
-    if (key && key === lastCommandKey && now - lastCommandAt < 500) return;
-    lastCommandKey = key;
-    lastCommandAt = now;
+    if (result) workspaceCtx.workspace.agentResults[cmd.tab] = result;
     setViewing(batchId, cmd.viewing);
     panelContext.viewing = cmd.viewing;
     reportContext();
@@ -724,6 +728,8 @@ export async function mount(container, ctx) {
   applyPanelPrefs();
 
   return () => {
+    tabToken += 1;
+    viewLoader.cancel();
     if (typeof cleanupMain === "function") {
       try {
         cleanupMain();

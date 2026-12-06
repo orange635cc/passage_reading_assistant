@@ -343,7 +343,7 @@ class RetryAndRecordTests(FailureCase):
         self.assertTrue(all(item["status"] == "timeout" for item in result["results"].values()))
 
     def test_error_codes_unchanged(self):
-        self.assertEqual(len(ERROR_CODES), 33)
+        self.assertEqual(len(ERROR_CODES), 35)  # Two explicit reading errors; no translation-specific codes added.
         self.assertEqual([code for code in ERROR_CODES if "TRANSLAT" in code], [])
 
     def test_records_contain_no_paper_body(self):

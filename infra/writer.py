@@ -20,6 +20,8 @@ class Writer:
         self._thread.start()
 
     def submit(self, fn, meta=None):
+        if self._stop:
+            raise AppError("E_SERVICE_DOWN", detail="写入队列已关闭")
         item = {
             "fn": fn,
             "meta": meta or {},
@@ -31,7 +33,8 @@ class Writer:
         return item
 
     def wait(self, item, timeout=None):
-        item["done"].wait(timeout)
+        if not item["done"].wait(timeout):
+            raise AppError("E_TIMEOUT", detail="等待写入完成超时")
         if item["error"] is not None:
             raise item["error"]
         return item["result"]

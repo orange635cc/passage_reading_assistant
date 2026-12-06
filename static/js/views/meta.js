@@ -81,6 +81,7 @@ function openEditor(batchId, item, onDone) {
   cancelBtn.addEventListener("click", () => dialog.close());
 
   saveBtn.addEventListener("click", async () => {
+    errorLine.textContent = "";
     const fields = {};
     const title = titleInput.value.trim();
     if (title && title !== "未识别") fields.title = title;
@@ -94,7 +95,7 @@ function openEditor(batchId, item, onDone) {
       }
     });
     if (errorLine.textContent) return;
-    if (authors.length) fields.authors = authors;
+    if (JSON.stringify(authors) !== JSON.stringify(meta.authors || [])) fields.authors = authors;
     const year = yearInput.value.trim();
     if (year) {
       if (!/^\d{4}$/.test(year)) {
@@ -107,6 +108,8 @@ function openEditor(batchId, item, onDone) {
         return;
       }
       fields.year = numeric;
+    } else if (meta.year && meta.year !== "未识别") {
+      fields.year = "";
     }
     const venue = venueInput.value.trim();
     if (venue && venue !== "未识别") {
@@ -115,9 +118,12 @@ function openEditor(batchId, item, onDone) {
         return;
       }
       fields.venue = venue;
+    } else if (meta.venue && meta.venue !== "未识别") {
+      fields.venue = "";
     }
     const doi = doiInput.value.trim();
     if (doi && doi !== "未识别") fields.doi = doi;
+    else if (meta.doi && meta.doi !== "未识别") fields.doi = "";
     if (!Object.keys(fields).length) {
       errorLine.textContent = "没有需要保存的字段";
       return;
@@ -192,9 +198,15 @@ export async function mount(container, ctx) {
     if (venueInput.value.trim()) params.set("venue", venueInput.value.trim());
     if (statusSelect.value) params.set("status", statusSelect.value);
     try {
-      const data = await get(
+      let data = await get(
         "/api/v1/batches/" + encodeURIComponent(batchId) + "/metadata?" + params.toString()
       );
+      const agentResult = ctx.workspace && ctx.workspace.agentResults && ctx.workspace.agentResults.meta;
+      if (agentResult && !params.toString()) {
+        const ids = new Set((agentResult.items || []).map((item) => item.paper_id));
+        data.items = data.items.filter((item) => ids.has(item.paper_id));
+        data.total = data.items.length;
+      }
       result.replaceChildren();
       if (!(data.items || []).length) {
         result.appendChild(
@@ -272,6 +284,7 @@ export async function mount(container, ctx) {
 
   searchBtn.addEventListener("click", load);
   resetBtn.addEventListener("click", () => {
+    if (ctx.workspace && ctx.workspace.agentResults) delete ctx.workspace.agentResults.meta;
     qInput.value = "";
     authorInput.value = "";
     yearInput.value = "";

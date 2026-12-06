@@ -12,6 +12,7 @@ from datetime import datetime
 
 from infra import clock, llm_client, logger
 from infra.errors import AppError
+from infra.writer import WRITER
 
 from . import config_service, meta_service, repo
 
@@ -36,7 +37,7 @@ _VENUE_WHITELIST = frozenset(
     {
         "cvpr", "iccv", "eccv", "neurips", "nips", "icml", "iclr",
         "acl", "emnlp", "naacl", "coling", "sigir", "kdd", "www",
-        "aaai", "ijcai", "tpami", "jmlr", "ieee", "acm", "sage",
+        "aaai", "ijcai", "tpami", "jmlr", "ieee", "acm",
         "springer", "elsevier",
     }
 )
@@ -350,8 +351,27 @@ def ensure_batch_enriched(batch):
             enriched["ai_attempted"] = True
             enriched["ai_enriched_at"] = clock.now_iso()
             enriched["enrich_status"] = "ok"
-            detail["meta"] = enriched
-            repo.save_paper(batch_id, paper_id, detail)
+            def commit():
+                current = repo.load_paper(batch_id, paper_id)
+                if current.get("version") != detail.get("version"):
+                    return
+                current_meta = current.get("meta") or {}
+                user_fields = set()
+                for field, source in (current_meta.get("sources") or {}).items():
+                    if source == "user":
+                        enriched[field] = current_meta.get(field)
+                        enriched.setdefault("sources", {})[field] = "user"
+                        user_fields.add(field)
+                enriched["conflicts"] = [c for c in enriched.get("conflicts", []) if c.get("field") not in user_fields]
+                current["meta"] = enriched
+                repo.save_paper(batch_id, paper_id, current)
+                latest = repo.load_batch(batch_id)
+                for entry in latest.get("papers", []):
+                    if entry.get("paper_id") == paper_id and enriched.get("title") not in (None, "", UNKNOWN):
+                        entry["title"] = enriched["title"]
+                repo.save_batch(latest)
+
+            WRITER.run_sync(commit)
             result["enriched"] += 1
             result["attempted"] += 1
         except Exception:  # noqa: BLE001

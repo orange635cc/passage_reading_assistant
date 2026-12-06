@@ -1,12 +1,25 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
+test("截到行末断词的引用仍能定位到完整单词开头", () => {
+  const range = findQuoteRange("This paper considers this task as a planning problem", "This paper considers this task as a plan-");
+  assert.ok(range);
+  assert.equal(range.start, 0);
+});
+
 import {
   normalizeForMatch,
   findQuoteRange,
   buildTextMap,
   rangeToItemIndexes,
 } from "../static/js/anchor_map.js";
+
+test("PDF ligatures and end-of-line hyphenation preserve highlight mapping", () => {
+  const map = buildTextMap([{str: "Efﬁcient empha-", hasEOL: true}, {str: "sizes layouts."}]);
+  const range = findQuoteRange(map.text, "Efficient emphasizes layouts.");
+  assert.ok(range);
+  assert.deepEqual(rangeToItemIndexes(map, range), [0, 1]);
+});
 
 test("normalizeForMatch 合并空白并去首尾", () => {
   assert.equal(normalizeForMatch("  a \n b\t c  "), "a b c");

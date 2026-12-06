@@ -123,7 +123,7 @@ def update_settings(offline=None, confirm=False, translation_enabled=None):
     repo.write_json_abs(_service_path(), service)
     notice = ""
     if not service.get("offline", True):
-        notice = "已允许向本地模型服务发送问题文本与命中片段，不发送文件名、本机路径与整篇正文。"
+        notice = "已允许向配置的模型服务发送问题和所选论文的解析正文，用于阅读与总结；不发送本机路径或原始 PDF 文件。"
     return {
         "offline": service.get("offline", True),
         "mode": service.get("mode", "retrieval"),
@@ -141,6 +141,11 @@ def get_model_config():
 def save_model_config(address, credential=None, model_name=None):
     if not address or not isinstance(address, str):
         raise AppError("E_FIELD_INVALID", detail="模型地址不能为空")
+    llm_client.validate_address(address)
+    if credential is not None and not isinstance(credential, str):
+        raise AppError("E_FIELD_INVALID", detail="凭证必须为字符串")
+    if model_name is not None and not isinstance(model_name, str):
+        raise AppError("E_FIELD_INVALID", detail="模型名称必须为字符串")
     data = repo.read_json_abs(_model_path(), default={}) or {}
     data["address"] = address
     data["format_version"] = 1

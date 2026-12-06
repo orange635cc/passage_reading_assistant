@@ -1,0 +1,158 @@
+{
+  "phrases": {
+    "p1": {
+      "http_status": 200,
+      "route": "comparison",
+      "status": "degraded",
+      "judge_method": "model",
+      "paper_ids": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "intent_reason": "model:comparison:action",
+      "trace_id": "tr_759a34e077c5",
+      "pass": true
+    },
+    "p2": {
+      "http_status": 200,
+      "route": "comparison",
+      "status": "degraded",
+      "judge_method": "model",
+      "paper_ids": [
+        "P1",
+        "P2"
+      ],
+      "intent_reason": "model:comparison:action",
+      "trace_id": "tr_d5d887ef1fbf",
+      "pass": true
+    },
+    "p3": {
+      "http_status": 200,
+      "route": "comparison",
+      "status": "degraded",
+      "judge_method": "model",
+      "paper_ids": [
+        "P1",
+        "P2"
+      ],
+      "intent_reason": "model:comparison:action",
+      "trace_id": "tr_4973e72f1d22",
+      "pass": true
+    },
+    "p4": {
+      "http_status": 200,
+      "route": "comparison",
+      "status": "degraded",
+      "judge_method": "model",
+      "paper_ids": [
+        "P1",
+        "P3"
+      ],
+      "intent_reason": "model:comparison:action",
+      "trace_id": "tr_b994bb38e783",
+      "pass": true
+    },
+    "p5": {
+      "http_status": 200,
+      "route": "clarification",
+      "status": "clarification_needed",
+      "judge_method": "model",
+      "paper_ids": [],
+      "intent_reason": "model:unclear",
+      "trace_id": "tr_6af9038bdbf8",
+      "pass": true
+    },
+    "p6": {
+      "http_status": 200,
+      "route": "rejected",
+      "status": "rejected",
+      "judge_method": "rule",
+      "paper_ids": [],
+      "intent_reason": "rule:out_of_scope:扩写",
+      "trace_id": "tr_5b8cc99e8d4e",
+      "pass": true
+    }
+  },
+  "offline_segment": {
+    "p1": {
+      "http_status": 200,
+      "route": "comparison",
+      "status": "success",
+      "judge_method": "rule",
+      "paper_ids": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "intent_reason": "rule:comparison:异同",
+      "trace_id": "tr_9df9dea054ae",
+      "pass": true
+    },
+    "p2": {
+      "http_status": 200,
+      "route": "comparison",
+      "status": "success",
+      "judge_method": "rule",
+      "paper_ids": [
+        "P1",
+        "P2"
+      ],
+      "intent_reason": "rule:comparison:异同",
+      "trace_id": "tr_d6823ee5b422",
+      "pass": true
+    },
+    "p3": {
+      "http_status": 200,
+      "route": "comparison",
+      "status": "success",
+      "judge_method": "rule",
+      "paper_ids": [
+        "P1",
+        "P2"
+      ],
+      "intent_reason": "rule:comparison:差别",
+      "trace_id": "tr_de38d07de881",
+      "pass": true
+    },
+    "p4": {
+      "http_status": 200,
+      "route": "rag_qa",
+      "status": "success",
+      "judge_method": "rule",
+      "paper_ids": [
+        "P1",
+        "P3"
+      ],
+      "intent_reason": "rule:rag_qa:什么",
+      "trace_id": "tr_19bdbb393903",
+      "pass": true
+    },
+    "p5": {
+      "http_status": 200,
+      "route": "rag_qa",
+      "status": "success",
+      "judge_method": "rule",
+      "paper_ids": [],
+      "intent_reason": "rule:rag_qa:怎么",
+      "trace_id": "tr_34aab06d1778",
+      "pass": true
+    },
+    "p6": {
+      "http_status": 200,
+      "route": "rejected",
+      "status": "rejected",
+      "judge_method": "rule",
+      "paper_ids": [],
+      "intent_reason": "rule:out_of_scope:扩写",
+      "trace_id": "tr_c7f2de2ca47d",
+      "pass": true
+    }
+  },
+  "result": "PASS",
+  "materials_unchanged": true
+}

@@ -16,6 +16,7 @@ const STATUS_LABELS = {
 };
 
 const MODE_LABELS = {
+  model_reading: "模型阅读",
   retrieval: "检索摘录模式",
   retrieval_classify: "检索归类模式",
   assist: "辅助理解模式",
