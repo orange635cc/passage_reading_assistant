@@ -1,5 +1,6 @@
 import { el } from "../dom.js";
 import { get, fillTranslations, describeError } from "../api.js";
+import { open as openSourceView, R16_SOURCE_SIDEBAR_ENABLED } from "../source_sidebar.js";
 import { openDialog } from "./confirm.js";
 import { toastError } from "./toast.js";
 import {
@@ -66,6 +67,50 @@ export function openPassage(citation, batchId) {
   return dialog;
 }
 
+function sourceAnchor(citation) {
+  if (!citation) return null;
+  if (!citation.paper_id) return null;
+  if (!Number.isInteger(citation.page) || citation.page < 1) return null;
+  if (typeof citation.quote !== "string" || !citation.quote.trim()) return null;
+  return {
+    paper_id: citation.paper_id,
+    page: citation.page,
+    para: Number.isInteger(citation.para) ? citation.para : null,
+    quote: citation.quote,
+  };
+}
+
+// r16 2.5：结果语句「查看原文」入口；无完整锚点时不渲染（不伪装可定位）。
+export function sourceEntry(citation, batchId) {
+  if (!R16_SOURCE_SIDEBAR_ENABLED) return null;
+  const anchor = sourceAnchor(citation);
+  if (!anchor) return null;
+  const label =
+    citation.label || citation.paper_id + " · 第 " + citation.page + " 页";
+  const button = el("button", {
+    type: "button",
+    class: "source-entry",
+    "aria-label": "查看原文 " + label,
+    "aria-expanded": "false",
+    dataset: { anchor: JSON.stringify(anchor) },
+    text: "查看原文",
+  });
+  button.addEventListener("click", () => {
+    button.setAttribute("aria-expanded", "true");
+    openSourceView({
+      batchId: batchId,
+      paper_id: anchor.paper_id,
+      page: anchor.page,
+      para: anchor.para,
+      quote: anchor.quote,
+      label: label,
+      targets: [anchor],
+      trigger: button,
+    });
+  });
+  return button;
+}
+
 export function citationBadge(citation, batchId) {
   const label = citation.label || citation.paper_id + " · 第 " + citation.page + " 页";
   const button = el(
@@ -81,7 +126,11 @@ export function citationBadge(citation, batchId) {
   button.addEventListener("click", () => {
     openPassage(citation, batchId);
   });
-  return button;
+  const group = el("span", { class: "citation-group" });
+  group.appendChild(button);
+  const entry = sourceEntry(citation, batchId);
+  if (entry) group.appendChild(entry);
+  return group;
 }
 
 export function citationList(citations, batchId) {

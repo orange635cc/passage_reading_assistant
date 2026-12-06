@@ -121,6 +121,18 @@ RAG_PATTERNS = [
 
 MULTI_TASK_SIGNALS = COMPARISON_PATTERNS + SPEED_READ_PATTERNS + METADATA_PATTERNS
 
+# r15 组1：任务簇去重（AR-67/AR-68）。同一簇内多个词表命中只计 1 个任务，
+# 异簇各计 1 个，修复「生成速读卡」同时命中「速读」+「生成速读卡」被误判为
+# 2 个任务而落入多任务澄清。固定簇顺序保证判定结果稳定。
+TASK_CLUSTERS = [
+    ("speed_read", SPEED_READ_PATTERNS),
+    ("comparison", COMPARISON_PATTERNS),
+    ("metadata_query", METADATA_PATTERNS),
+]
+
+# r15 回滚开关：置 False 时 _multi_task_count 回退到旧版逐词表命中计数。
+INTENT_TASK_SET_ENABLED = True
+
 _ORDER_WORDS = ["先", "再", "然后", "接着", "之后", "最后", "其次"]
 
 _RANKING_PATTERNS = [
@@ -209,7 +221,25 @@ def _has_deictic(text):
     return any(pattern in text for pattern in _DEICTIC_PATTERNS)
 
 
+def detect_task_set(text):
+    """按任务簇去重识别文本涉及的任务集合（r15 AR-67/AR-68）。
+
+    同一簇内任意多个词表命中只计 1 个任务，异簇各计 1 个；返回按
+    TASK_CLUSTERS 固定顺序排列的簇名列表。英文按小写匹配（词表均小写）。
+    """
+    if not text:
+        return []
+    lowered = text.lower()
+    names = []
+    for name, patterns in TASK_CLUSTERS:
+        if any(pattern in lowered for pattern in patterns):
+            names.append(name)
+    return names
+
+
 def _multi_task_count(text):
+    if INTENT_TASK_SET_ENABLED:
+        return len(detect_task_set(text))
     return sum(1 for pattern in MULTI_TASK_SIGNALS if pattern in text)
 
 
@@ -282,7 +312,7 @@ def judge(text, action=None, paper_ids=None, readable_papers=None):
                 clarification={
                     "message": (
                         "请求包含多个任务（已按顺序识别），"
-                        "本次仅执行第一个动作，请分步提交以获得完整结果。"
+                        "本次不会自动执行任何子任务，请分步提交以获得完整结果。"
                     ),
                     "options": ["按首任务执行并分步提交", "重新拆分描述"],
                 },

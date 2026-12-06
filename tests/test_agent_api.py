@@ -254,6 +254,57 @@ class AgentApiContractTests(unittest.TestCase):
         status, payload = call("GET", "/api/v1/traces/../../etc")
         self.assertIn(status, (403, 404, 400))
 
+    def test_r15_sync_result_ref_matches_trace(self):
+        status, payload = call(
+            "POST",
+            "/api/v1/agent",
+            {
+                "batch_id": STATE["bid"],
+                "text": "帮我速读 P1",
+                "force_regenerate": True,
+            },
+        )
+        self.assertIn(status, (200, 202))
+        data = payload.get("data", payload)
+        trace_id = data["trace_id"]
+        _, detail = call("GET", "/api/v1/traces/{}".format(trace_id))
+        detail_data = detail.get("data", detail)
+        if status == 200:
+            self.assertEqual(data["route"], "speed_read")
+            self.assertTrue(data.get("result_id"))
+            ref = detail_data.get("result_ref") or {}
+            self.assertEqual(ref.get("type"), "card")
+            self.assertEqual(ref.get("card_id"), data["result_id"])
+        else:
+            ref = None
+            for _ in range(150):
+                _, polled = call("GET", "/api/v1/traces/{}".format(trace_id))
+                ref = (polled.get("data", polled) or {}).get("result_ref")
+                if ref:
+                    break
+                time.sleep(0.1)
+            self.assertIsNotNone(ref)
+            self.assertEqual(ref.get("type"), "card")
+
+    def test_r15_rejected_trace_has_no_result_ref(self):
+        status, payload = call(
+            "POST",
+            "/api/v1/agent",
+            {
+                "batch_id": STATE["bid"],
+                "text": "请生成一篇论文正文",
+                "environment": "test",
+            },
+        )
+        self.assertEqual(status, 200)
+        data = payload.get("data", payload)
+        self.assertEqual(data["status"], "rejected")
+        self.assertIsNone(data.get("result_id"))
+        _, detail = call("GET", "/api/v1/traces/{}".format(data["trace_id"]))
+        detail_data = detail.get("data", detail)
+        self.assertTrue(detail_data.get("termination_reason"))
+        self.assertIsNone(detail_data.get("result_ref"))
+
     def test_cross_origin_rejected(self):
         # Origin 校验仅对写方法（POST）生效，与既有契约一致
         request = urllib.request.Request(

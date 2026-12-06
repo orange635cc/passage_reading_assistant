@@ -14,9 +14,18 @@ const FIELD_LABELS = {
   doi: "DOI",
 };
 const SOURCE_LABELS = {
+  model: "模型识别",
+  filename: "文件名识别",
+  homepage: "首页识别",
   auto_homepage: "首页识别",
   auto_fileprop: "文件属性",
   user: "人工更正",
+  "未识别": "未识别",
+};
+const ENRICH_STATUS_LABELS = {
+  ok: "已补齐",
+  failed: "补齐失败",
+  skipped: "已跳过",
 };
 
 function sourceChips(sources) {
@@ -222,6 +231,12 @@ export async function mount(container, ctx) {
               el("div", { class: "row" }, [
                 el("span", { class: "mono strong", text: item.paper_id }),
                 el("span", { class: statusClass(item.status), text: fmtStatus(item.status) }),
+                ENRICH_STATUS_LABELS[item.enrich_status]
+                  ? el("span", {
+                      class: "chip",
+                      text: ENRICH_STATUS_LABELS[item.enrich_status],
+                    })
+                  : null,
               ]),
               el("dl", { class: "kv" }, [
                 el("dt", { text: "标题" }),

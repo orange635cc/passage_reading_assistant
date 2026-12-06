@@ -5,6 +5,7 @@ import {
   fmtLangDirection,
   fmtTranslationStatus,
 } from "../fmt.js";
+import { fillRichText } from "../math_render.js";
 
 export const TRANSLATION_DISCLAIMER = "机器翻译 · 仅辅助理解 · 引用以原文为准";
 export const OFFLINE_NOTICE = "离线模式：未生成译文（原文为准）";
@@ -114,7 +115,9 @@ export function translationBlock(options) {
       : String(opts.original);
   const status = opts.status || "absent";
   if (INLINE_STATUSES.indexOf(status) !== -1) {
-    return el("span", { class: "wrap-any", text: original });
+    const inline = el("span", { class: "wrap-any" });
+    fillRichText(inline, original);
+    return inline;
   }
 
   const srcLang = opts.srcLang || "en";
@@ -129,9 +132,9 @@ export function translationBlock(options) {
     }),
   ]);
   const target = el("div", { class: "bilingual-target", "aria-label": "译文" });
-  const source = el("div", { class: "bilingual-source", "aria-label": "原文" }, [
-    el("span", { class: "wrap-any", text: original }),
-  ]);
+  const sourceText = el("span", { class: "wrap-any" });
+  fillRichText(sourceText, original);
+  const source = el("div", { class: "bilingual-source", "aria-label": "原文" }, [sourceText]);
   const children = [head, source];
 
   if (status === "ok") {

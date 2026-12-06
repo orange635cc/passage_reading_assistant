@@ -17,6 +17,7 @@ import { confirmDialog } from "../components/confirm.js";
 import { emptyState, errorState } from "../components/empty.js";
 import { toastError, toastSuccess } from "../components/toast.js";
 import { displayOrUnknown, fmtTime } from "../fmt.js";
+import { fillRichText } from "../math_render.js";
 
 const SECTION_ORDER = ["research_question", "method", "data", "conclusion", "limitation"];
 const SECTION_LABELS = {
@@ -140,7 +141,9 @@ function renderCard(card, batchId) {
     ]);
     items.forEach((item, index) => {
       if (item.kind === "missing") {
-        block.appendChild(el("div", { class: "card-missing", text: item.text || "论文未明确说明" }));
+        const missing = el("div", { class: "card-missing" });
+        fillRichText(missing, item.text || "论文未明确说明");
+        block.appendChild(missing);
         return;
       }
       block.appendChild(

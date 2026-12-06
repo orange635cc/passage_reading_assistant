@@ -219,3 +219,68 @@ def translate(cfg, items, src_lang, dst_lang):
         result["elapsed_ms"],
     )
     return result
+
+VISION_CONNECT_TIMEOUT = 3
+VISION_READ_TIMEOUT = 30
+VISION_MAX_TOKENS = 1200
+
+
+def _vision_payload(cfg, prompt, images):
+    content = [{"type": "text", "text": str(prompt or "")}]
+    for image in images or []:
+        mime = str((image or {}).get("mime") or "image/jpeg")
+        data = str((image or {}).get("data") or "")
+        content.append(
+            {
+                "type": "image_url",
+                "image_url": {"url": "data:{};base64,{}".format(mime, data)},
+            }
+        )
+    return {
+        "model": cfg.get("model") or "default",
+        "temperature": 0,
+        "max_tokens": VISION_MAX_TOKENS,
+        "messages": [{"role": "user", "content": content}],
+    }
+
+
+def complete_vision(cfg, prompt, images, timeout=VISION_READ_TIMEOUT):
+    """页面图像视觉请求（仅新增；不改 complete/translate 语义）。
+
+    日志只记页数/字符数/状态/耗时，绝不记录 Authorization 或图像 base64。
+    """
+    started = time.monotonic()
+    _gate(cfg)
+    payload = _vision_payload(cfg, prompt, images)
+    image_count = len(images or [])
+    base64_chars = sum(len(str((image or {}).get("data") or "")) for image in images or [])
+    try:
+        raw = _post_json(
+            cfg,
+            payload,
+            connect_timeout=min(VISION_CONNECT_TIMEOUT, timeout),
+            read_timeout=timeout,
+        )
+        result = _parse_response(raw)
+        logger.get_logger().info(
+            "model_call purpose=vision status=ok images=%s base64_chars=%s elapsed_ms=%s",
+            image_count,
+            base64_chars,
+            int((time.monotonic() - started) * 1000),
+        )
+        return result
+    except AppError as exc:
+        logger.get_logger().warning(
+            "model_call purpose=vision status=%s images=%s base64_chars=%s",
+            exc.code,
+            image_count,
+            base64_chars,
+        )
+        raise
+    except (socket.timeout, TimeoutError):
+        logger.get_logger().warning(
+            "model_call purpose=vision status=timeout images=%s base64_chars=%s",
+            image_count,
+            base64_chars,
+        )
+        raise

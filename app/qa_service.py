@@ -7,7 +7,7 @@ from core.retrieval.tokenize import expand_terms
 from infra import clock, llm_client
 from infra.errors import AppError
 
-from . import batch_service, config_service, repo, translate_service
+from . import batch_service, config_service, repo, translate_service, vision_service
 
 _CITATION_STATUS_ABSENT = "absent"
 
@@ -72,11 +72,81 @@ def _resolve_scope(batch, paper_ids):
     return readable
 
 
-def _maybe_assist(result, question):
+_MAX_SELECTION_QUOTES = 3
+
+
+def _selection_label(paper_id, page, para):
+    if isinstance(para, int):
+        return naming.anchor_label(paper_id, page, para)
+    return "{} · 第 {} 页".format(paper_id, page)
+
+
+def _prepare_selection_quotes(context, selection_quotes):
+    """校验用户选区引用：论文不可读整体阻止；页/段落不符则拒用并回显原因。"""
+    accepted = []
+    rejected = []
+    if not selection_quotes:
+        return accepted, rejected
+    if not isinstance(selection_quotes, list) or len(selection_quotes) > _MAX_SELECTION_QUOTES:
+        raise AppError("E_FIELD_INVALID", detail={"sub": "quotes"})
+    for item in selection_quotes:
+        if not isinstance(item, dict):
+            raise AppError("E_FIELD_INVALID", detail={"sub": "quotes"})
+        paper_id = item.get("paper_id")
+        page = item.get("page")
+        para = item.get("para")
+        quote = item.get("quote")
+        if (
+            not isinstance(paper_id, str)
+            or not paper_id
+            or not isinstance(page, int)
+            or isinstance(page, bool)
+            or page < 1
+            or not isinstance(quote, str)
+            or not (1 <= len(quote) <= anchor.MAX_QUOTE_CHARS)
+        ):
+            raise AppError("E_FIELD_INVALID", detail={"sub": "quotes"})
+        if para is not None and (
+            not isinstance(para, int) or isinstance(para, bool) or para < 1
+        ):
+            raise AppError("E_FIELD_INVALID", detail={"sub": "quotes"})
+        if not context.is_readable(paper_id):
+            raise AppError("E_PAPER_NOT_READY", detail="引用论文不可读")
+        entry = {
+            "paper_id": paper_id,
+            "page": page,
+            "para": para,
+            "quote": quote,
+            "label": _selection_label(paper_id, page, para),
+            "verified": False,
+        }
+        if page > context.page_count(paper_id):
+            entry["rejected_reason"] = "page_out_of_range"
+            rejected.append(entry)
+            continue
+        if para is not None:
+            text = context.paragraph(paper_id, page, para)
+            if text is None or anchor._match_key(quote) not in anchor._match_key(text):
+                entry["rejected_reason"] = "para_mismatch"
+                rejected.append(entry)
+                continue
+            entry["verified"] = True
+        accepted.append(entry)
+    return accepted, rejected
+
+
+def _maybe_assist(result, question, selection_quotes=None):
     cfg = config_service.model_config_internal()
     if not cfg.get("enabled") or cfg.get("offline"):
         return result
-    snippets = [point["text"] for group in result["groups"] for point in group["points"]][:6]
+    quote_texts = [
+        item.get("quote")
+        for item in (selection_quotes or [])
+        if isinstance(item.get("quote"), str) and item.get("quote")
+    ]
+    snippets = quote_texts + [
+        point["text"] for group in result["groups"] for point in group["points"]
+    ][:6]
     if not snippets:
         return result
     try:
@@ -175,7 +245,25 @@ def _translation_stats(summary):
     }
 
 
-def ask(batch, question, paper_ids=None, session_id=None, mode="auto", max_quotes=None):
+def ask(
+    batch,
+    question,
+    paper_ids=None,
+    session_id=None,
+    mode="auto",
+    max_quotes=None,
+    selection_quotes=None,
+    purpose=None,
+    images=None,
+    vision=None,
+):
+    # 视觉解析短路：不检索、不写 QARecord/trace、不落盘（r16 5.4）。
+    if purpose == "visual":
+        return {
+            "vision": vision_service.parse_page(
+                batch, {"images": images or [], "vision": vision or {}}
+            )
+        }
     question = (question or "").strip()
     if not (1 <= len(question) <= 500):
         raise AppError("E_QA_INPUT", detail="问题需为 1-500 字")
@@ -190,6 +278,7 @@ def ask(batch, question, paper_ids=None, session_id=None, mode="auto", max_quote
     if not scope:
         raise AppError("E_PAPER_NOT_READY", detail="批次内没有可提问论文")
     context = repo.build_context(batch)
+    accepted_quotes, rejected_quotes = _prepare_selection_quotes(context, selection_quotes)
     query_terms = expand_terms(question)
     limit = thresholds.MAX_QUOTES if max_quotes is None else max(1, min(int(max_quotes), thresholds.MAX_QUOTES))
     groups = []
@@ -256,8 +345,10 @@ def ask(batch, question, paper_ids=None, session_id=None, mode="auto", max_quote
         "citations": citations,
         "notice": notice,
     }
+    if selection_quotes:
+        result["selection_quotes"] = accepted_quotes + rejected_quotes
     if mode in ("assist", "auto") and groups:
-        result = _maybe_assist(result, question)
+        result = _maybe_assist(result, question, accepted_quotes)
     translation_stats = None
     planned = _plan_translations(batch["batch_id"], groups, citations)
     if planned is not None:

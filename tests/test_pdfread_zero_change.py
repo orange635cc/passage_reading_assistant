@@ -19,8 +19,9 @@ from tests.test_pdfread_regression import (
     _file_sha256,
 )
 
-ROUTE_COUNT_PUBLIC = 44
-ROUTE_COUNT_INTERNAL = 46
+# r16 1.6 授权新增 GET .../source 只读端点：公开 44→45、含内部 46→47。
+ROUTE_COUNT_PUBLIC = 45
+ROUTE_COUNT_INTERNAL = 47
 
 LAYOUT_CONSTANTS = (
     "GUTTER_MIN_ABS_PT",

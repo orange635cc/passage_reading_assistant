@@ -52,6 +52,9 @@ def export_zip(target_path, on_progress=None):
             for name in files:
                 if name.endswith((".tmp", ".bak")):
                     continue
+                if name == "source.pdf":
+                    # 双重保险：原文不进入备份（_is_pdf 已排除，显式再拦一次）
+                    continue
                 full = os.path.join(dir_path, name)
                 rel = os.path.relpath(full, root).replace("\\", "/")
                 entries.append((full, rel))

@@ -13,6 +13,7 @@ import { confirmDialog } from "../components/confirm.js";
 import { errorState } from "../components/empty.js";
 import { toastError, toastSuccess, toastWarn } from "../components/toast.js";
 import { fmtCapability, fmtDegradedReason, fmtMode, fmtTime } from "../fmt.js";
+import { PROVIDERS, getProvider, completeEndpoint } from "../model_providers.js";
 
 export async function mount(container) {
   const page = el("section", { class: "stack" });
@@ -145,15 +146,78 @@ export async function mount(container) {
     );
   };
 
+  const REASON_TEXT = {
+    empty: "请输入模型地址",
+    invalid: "地址格式不合法，请填写完整的 http(s) 地址",
+    scheme: "仅支持 http 或 https 地址",
+  };
+
+  const fallbackProvider = () => ({
+    id: "custom",
+    name: "自定义供应商",
+    baseUrl: "",
+    authHint: "",
+    models: [],
+  });
+
+  const safeProvider = (id) => {
+    try {
+      return getProvider(id) || fallbackProvider();
+    } catch (error) {
+      return fallbackProvider();
+    }
+  };
+
   const renderModel = () => {
     modelPanel.replaceChildren();
     if (!settings) return;
     const model = settings.model || {};
+
+    let providers = [];
+    try {
+      providers = Array.isArray(PROVIDERS) ? PROVIDERS : [];
+    } catch (error) {
+      providers = [];
+    }
+    const templateOk = providers.length > 0;
+
+    const providerSelect = el("select", {
+      class: "input",
+      id: "model-provider",
+      "aria-label": "模型供应商",
+    });
+    providerSelect.appendChild(el("option", { value: "", text: "选择供应商（可选）" }));
+    if (templateOk) {
+      providers.forEach((provider) => {
+        providerSelect.appendChild(el("option", { value: provider.id, text: provider.name }));
+      });
+    } else {
+      providerSelect.disabled = true;
+      providerSelect.appendChild(el("option", { value: "", text: "供应商模板不可用，请手填" }));
+    }
+
     const addressInput = el("input", {
       class: "input",
       type: "text",
-      placeholder: "例如 http://127.0.0.1:11434",
+      id: "model-address",
+      placeholder: model.configured
+        ? "已保存地址 " + model.address_masked + "（出于安全不回显，修改请重新填写）"
+        : "例如 https://api.deepseek.com",
       value: "",
+    });
+    const endpointPreview = el("div", {
+      class: "endpoint-preview",
+      "aria-live": "polite",
+      text: "填写地址后将自动补齐 /chat/completions。",
+    });
+    const authHint = el("span", {
+      class: "auth-hint small muted",
+      text: "选择供应商后可自动带出默认地址与鉴权方式；也可直接手填。",
+    });
+    const catalogSelect = el("select", {
+      class: "input",
+      id: "model-catalog",
+      "aria-label": "预置模型清单",
     });
     const credentialInput = el("input", {
       class: "input",
@@ -161,11 +225,99 @@ export async function mount(container) {
       placeholder: model.has_credential ? "已保存凭证，留空表示不修改" : "填写凭证（仅保存在本机）",
       autocomplete: "off",
     });
-    const modelInput = el("input", { class: "input", type: "text", placeholder: "模型名称（可选）" });
+    const modelInput = el("input", {
+      class: "input",
+      type: "text",
+      id: "model-name",
+      placeholder: model.model ? "当前：" + model.model + "（可手填覆盖）" : "模型名称（可手填）",
+      value: "",
+    });
     const saveBtn = el("button", { class: "btn btn-primary", type: "button", text: "保存配置" });
     const testBtn = el("button", { class: "btn", type: "button", text: "测试连接" });
     const deleteBtn = el("button", { class: "btn btn-danger", type: "button", text: "删除配置" });
     const hint = el("div", { class: "small muted" });
+
+    const fillCatalog = (provider) => {
+      const models = Array.isArray(provider.models) ? provider.models : [];
+      catalogSelect.replaceChildren();
+      catalogSelect.appendChild(
+        el("option", {
+          value: "",
+          text: models.length ? "从清单选择（可选）" : "无预置清单，可手填",
+        })
+      );
+      models.forEach((name) => {
+        catalogSelect.appendChild(el("option", { value: name, text: name }));
+      });
+      catalogSelect.appendChild(el("option", { value: "__custom__", text: "自定义…" }));
+      catalogSelect.disabled = models.length === 0;
+    };
+
+    const updateAuthHint = (provider) => {
+      authHint.textContent =
+        provider.id === "custom" || !provider.authHint
+          ? "自定义供应商：请按厂商文档填写地址与凭证。"
+          : "鉴权方式：" + provider.authHint;
+    };
+
+    const updatePreview = () => {
+      const raw = addressInput.value.trim();
+      endpointPreview.classList.remove("is-error");
+      if (!raw) {
+        endpointPreview.textContent = model.configured
+          ? "已保存地址不回显；填写新地址后将在此展示补齐结果。"
+          : "填写地址后将自动补齐 /chat/completions。";
+        return;
+      }
+      const result = completeEndpoint(raw);
+      if (result.ok) {
+        endpointPreview.textContent = result.appended
+          ? "将请求：" + result.value + "（已自动补齐 /chat/completions）"
+          : "将请求：" + result.value + "（已是完整端点）";
+      } else {
+        endpointPreview.classList.add("is-error");
+        endpointPreview.textContent =
+          "地址无效：" + (REASON_TEXT[result.reason] || "模型地址不合法");
+      }
+    };
+
+    const applyProvider = (id) => {
+      const provider = safeProvider(id);
+      if (provider.baseUrl) {
+        addressInput.value = provider.baseUrl;
+      }
+      fillCatalog(provider);
+      updateAuthHint(provider);
+      updatePreview();
+    };
+
+    providerSelect.addEventListener("change", () => {
+      if (!providerSelect.value) return;
+      applyProvider(providerSelect.value);
+    });
+    addressInput.addEventListener("input", updatePreview);
+    catalogSelect.addEventListener("change", () => {
+      const value = catalogSelect.value;
+      if (!value) return;
+      if (value === "__custom__") {
+        catalogSelect.value = "";
+        modelInput.focus();
+        return;
+      }
+      modelInput.value = value;
+    });
+    modelInput.addEventListener("input", () => {
+      const value = modelInput.value.trim();
+      const options = Array.from(catalogSelect.options || []);
+      const known = options.some((option) => option.value === value && value !== "");
+      catalogSelect.value = value ? (known ? value : "__custom__") : "";
+    });
+
+    fillCatalog(safeProvider(""));
+    updatePreview();
+    if (!templateOk) {
+      authHint.textContent = "供应商清单不可用，可手动填写地址与模型名。";
+    }
 
     if (settings.offline) {
       testBtn.disabled = true;
@@ -173,17 +325,30 @@ export async function mount(container) {
     } else if (!model.configured) {
       testBtn.disabled = true;
       hint.textContent = "请先保存模型地址后再测试连接。";
+    } else {
+      hint.textContent = "出于安全，已保存的地址与凭证不回显；修改配置请重新填写地址。";
     }
 
     saveBtn.addEventListener("click", async () => {
-      const address = addressInput.value.trim() || model.address_masked;
-      if (!address) {
-        toastWarn("请填写模型地址");
+      const raw = addressInput.value.trim();
+      if (!raw) {
+        toastWarn(
+          model.configured
+            ? "已保存地址不回显，修改配置请重新填写模型地址"
+            : "请填写模型地址"
+        );
+        addressInput.focus();
+        return;
+      }
+      const result = completeEndpoint(raw);
+      if (!result.ok) {
+        updatePreview();
+        toastWarn(REASON_TEXT[result.reason] || "模型地址不合法");
         return;
       }
       try {
         await put("/api/v1/settings/model", {
-          address,
+          address: result.value,
           credential: credentialInput.value || undefined,
           model: modelInput.value.trim() || undefined,
         });
@@ -258,9 +423,21 @@ export async function mount(container) {
           el("dt", { text: "模型名" }),
           el("dd", { text: model.model || "未配置" }),
         ]),
+        el("div", { class: "model-provider-row" }, [
+          el("label", { class: "field" }, [
+            el("span", { class: "field-label", text: "模型供应商" }),
+            providerSelect,
+          ]),
+        ]),
+        authHint,
         el("label", { class: "field" }, [
           el("span", { class: "field-label", text: "模型地址" }),
           addressInput,
+        ]),
+        endpointPreview,
+        el("label", { class: "field" }, [
+          el("span", { class: "field-label", text: "预置模型" }),
+          catalogSelect,
         ]),
         el("div", { class: "form-grid" }, [
           el("label", { class: "field" }, [

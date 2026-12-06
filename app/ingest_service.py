@@ -13,7 +13,7 @@ from infra.errors import AppError
 from infra.store import quota
 from infra.writer import WRITER
 
-from . import batch_service, meta_service, repo, tasks
+from . import batch_service, meta_enrich_service, meta_service, repo, source_service, tasks
 
 MAX_FILE_BYTES = 50 * 1024 * 1024
 MAX_PAPERS = 5
@@ -44,6 +44,16 @@ def _prepare(batch_id, data, filename):
     digest = _sha256(data)
     for paper in batch.get("papers", []):
         if paper.get("sha256") == digest:
+            if source_service.SOURCE_PDF_STORE_ENABLED and not source_service.has_source(
+                batch_id, paper["paper_id"]
+            ):
+                try:
+                    paper["source_pdf"] = source_service.save_source(
+                        batch_id, paper["paper_id"], data, digest
+                    )
+                    repo.save_batch(batch)
+                except AppError:
+                    paper.setdefault("source_pdf", {"available": False})
             return {"duplicated": True, "paper": paper, "batch": batch, "sha256": digest}
     if len(batch.get("papers", [])) >= MAX_PAPERS:
         raise AppError("E_BATCH_LIMIT", detail="单批次最多 5 篇，请分批提交")
@@ -69,11 +79,16 @@ def _prepare(batch_id, data, filename):
         "pages": 0,
         "ingested_at": clock.now_iso(),
         "failure": None,
+        "source_pdf": {"available": False},
     }
+    os.makedirs(repo.paper_dir(batch_id, paper_id), exist_ok=True)
+    if source_service.SOURCE_PDF_STORE_ENABLED:
+        # 原文 + 解析中间产物的容量预检；不足则不入库（无半写）
+        quota.precheck(len(data), batch_id)
+        paper["source_pdf"] = source_service.save_source(batch_id, paper_id, data, digest)
     batch.setdefault("papers", []).append(paper)
     repo.save_batch(batch)
     quota.invalidate()
-    os.makedirs(repo.paper_dir(batch_id, paper_id), exist_ok=True)
     repo.save_progress(
         batch_id,
         paper_id,
@@ -123,7 +138,16 @@ def _mark_failed(batch_id, paper_id, app_error):
 
 def _finish(batch_id, paper_id, data, filename, result, version):
     repo.save_paragraphs(batch_id, paper_id, result["paragraphs"], result["page_count"])
-    meta = meta_service.extract_metadata(result["paragraphs"], filename)
+    meta = meta_enrich_service.extract_and_enrich(
+        {"batch_id": batch_id},
+        {"paper_id": paper_id, "file_name": filename},
+        result["paragraphs"],
+        filename,
+    )
+    current_batch = repo.load_batch(batch_id)
+    current_paper = batch_service.find_paper(current_batch, paper_id) or {}
+    source_pdf = dict(current_paper.get("source_pdf") or {})
+    source_pdf["available"] = source_service.has_source(batch_id, paper_id)
     detail = {
         "format_version": 1,
         "paper_id": paper_id,
@@ -140,6 +164,7 @@ def _finish(batch_id, paper_id, data, filename, result, version):
         "ingested_at": clock.now_iso(),
         "failure": None,
         "meta": meta,
+        "source_pdf": source_pdf,
     }
     repo.save_paper(batch_id, paper_id, detail)
     batch = repo.load_batch(batch_id)
@@ -228,6 +253,8 @@ def reparse(batch_id, paper_id, data=None, filename=None):
     if data is None:
         raise AppError("E_FILE_TYPE", detail=REPARSE_NO_FILE_DETAIL)
     _validate_upload(data, filename or paper.get("file_name", "paper.pdf"))
+    if source_service.SOURCE_PDF_STORE_ENABLED:
+        source_service.save_source(batch_id, paper_id, data, _sha256(data))
     result = _parse_with_retry(batch_id, paper_id, data, filename or paper.get("file_name"), None)
     detail = WRITER.run_sync(
         lambda: _finish(

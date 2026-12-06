@@ -29,6 +29,7 @@ EXPECTED_ROUTES = {
     ("DELETE", "/api/v1/batches/{bid}"),
     ("POST", "/api/v1/batches/{bid}/papers"),
     ("GET", "/api/v1/batches/{bid}/papers/{pid}"),
+    ("GET", "/api/v1/batches/{bid}/papers/{pid}/source"),
     ("DELETE", "/api/v1/batches/{bid}/papers/{pid}"),
     ("POST", "/api/v1/batches/{bid}/papers/{pid}/reparse"),
     ("GET", "/api/v1/tasks/{tid}"),
@@ -1044,6 +1045,26 @@ class LifecycleContractTests(unittest.TestCase):
         status, payload, _ = call("GET", "/api/v1/batches/" + bid)
         self.assertEqual(len(payload["data"]["papers"]), 1)
         call("DELETE", "/api/v1/batches/" + bid + "?confirm=true")
+
+
+class PaperSourceContractTests(unittest.TestCase):
+    def test_paper_source_returns_pdf_bytes(self):
+        pid = STATE["pids"][0]
+        status, body, headers = call_raw(
+            "GET",
+            "/api/v1/batches/{}/papers/{}/source".format(STATE["bid"], pid),
+        )
+        self.assertEqual(status, 200)
+        self.assertIn("application/pdf", _header(headers, "Content-Type") or "")
+        self.assertEqual(bytes(body[:5]), b"%PDF-")
+
+    def test_paper_source_missing_returns_404(self):
+        bid = create_batch("原文缺失契约批次")
+        status, payload, _ = call(
+            "GET", "/api/v1/batches/{}/papers/{}/source".format(bid, "P1")
+        )
+        self.assertEqual(status, 404)
+        assert_error(self, payload, "E_NOT_FOUND")
 
 
 if __name__ == "__main__":

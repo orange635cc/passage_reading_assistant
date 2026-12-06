@@ -21,6 +21,7 @@ import * as workspace from "./views/workspace.js";
 import * as storage from "./views/storage.js";
 import * as settings from "./views/settings.js";
 import * as lexicon from "./views/lexicon.js";
+import { normalizePanelPrefs } from "./panel_prefs.js";
 
 const SETTINGS_VIEWS = { storage, settings, lexicon };
 const STATUS_INTERVAL_MS = 30000;
@@ -56,19 +57,12 @@ function setBatch(batchId) {
 
 // --- 面板偏好（全局，非批次级）---
 function loadPanelPrefs() {
-  const saved = pref.get("pr.agentPanel", null);
-  return {
-    collapsed: saved && typeof saved.collapsed === "boolean" ? saved.collapsed : false,
-    width:
-      saved && Number.isFinite(saved.width)
-        ? Math.min(AGENT_W_MAX, Math.max(AGENT_W_MIN, saved.width))
-        : 340,
-  };
+  return normalizePanelPrefs(pref.get("pr.agentPanel", null));
 }
 
 function savePanelPrefs(patch) {
   const current = loadPanelPrefs();
-  pref.set("pr.agentPanel", Object.assign({}, current, patch));
+  pref.set("pr.agentPanel", normalizePanelPrefs(Object.assign({}, current, patch)));
 }
 
 function applyPanelWidth(width) {

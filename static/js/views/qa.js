@@ -15,6 +15,7 @@ import { openDialog } from "../components/confirm.js";
 import { emptyState, errorState } from "../components/empty.js";
 import { toastError } from "../components/toast.js";
 import { fmtCapability, fmtMode, fmtStatus, fmtTime } from "../fmt.js";
+import { fillRichText } from "../math_render.js";
 
 const MAX_QUESTION = 500;
 
@@ -90,13 +91,15 @@ function renderResult(result, batchId) {
   ]);
 
   if (scope.determination === "out_of_scope") {
+    const noticeText = el("div", { class: "empty-text" });
+    fillRichText(noticeText, result.notice || "");
     return el("div", { class: "panel" }, [
       el("div", { class: "panel-head" }, [el("h2", { text: "回答" })]),
       el("div", { class: "panel-body stack" }, [
         head,
         el("div", { class: "empty" }, [
           el("div", { class: "empty-title", text: "未在已入库论文中找到依据" }),
-          el("div", { class: "empty-text", text: result.notice || "" }),
+          noticeText,
         ]),
       ]),
     ]);

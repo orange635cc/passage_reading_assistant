@@ -15,6 +15,7 @@ import {
 import { emptyState, errorState } from "../components/empty.js";
 import { toastError, toastSuccess } from "../components/toast.js";
 import { fmtTime } from "../fmt.js";
+import { fillRichText } from "../math_render.js";
 
 const DIMENSION_ORDER = ["method", "dataset", "metric", "conclusion"];
 const DIMENSION_LABELS = {
@@ -113,7 +114,9 @@ function renderTable(table, batchId) {
         );
       }
       if (cell.note) {
-        content.appendChild(el("span", { class: "small muted", text: cell.note }));
+        const noteEl = el("span", { class: "small muted" });
+        fillRichText(noteEl, cell.note);
+        content.appendChild(noteEl);
       }
       (cell.citations || []).forEach((citation) => {
         content.appendChild(citationBadge(citation, batchId));
@@ -126,10 +129,18 @@ function renderTable(table, batchId) {
   const caveats = el("div", { class: "stack" });
   (table.caveats || []).forEach((caveat, index) => {
     const text = String(caveat.text || "");
-    const textNode =
-      translationOf(caveat).status === "absent"
-        ? el("div", { class: "small wrap-any", text: text })
-        : fillOnDemand(caveat, "table:" + (table.table_id || "") + ":caveat:" + index, text, batchId);
+    let textNode;
+    if (translationOf(caveat).status === "absent") {
+      textNode = el("div", { class: "small wrap-any" });
+      fillRichText(textNode, text);
+    } else {
+      textNode = fillOnDemand(
+        caveat,
+        "table:" + (table.table_id || "") + ":caveat:" + index,
+        text,
+        batchId
+      );
+    }
     caveats.appendChild(
       el("div", { class: "error-box", style: { "border-left-color": "var(--warn)" } }, [
         el("div", { class: "strong", text: "口径备注" }),

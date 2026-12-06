@@ -157,3 +157,55 @@ test("cancel 后登记保留（AT-03：切换不取消任务本体）", async ()
   assert.equal(TR.listBatchTasks(A).length, 1);
   assert.equal(TR.listBatchTasks(A)[0].status, "running");
 });
+test("r15 终态透传：首轮终态第二参数为完整 task（含 result）", async () => {
+  reset();
+  TR.registerTask({ batchId: A, taskId: "t_first", action: "card", paperIds: ["P1"] });
+  const firstTask = { status: "completed", result: { card_id: "c_1" } };
+  TR.setFetchTaskAdapter(async () => firstTask);
+  const captured = [];
+  const cancel = await TR.resumeBatchTasks(A, {
+    onTerminal: (entry, task) => captured.push({ entry, task }),
+  });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(captured.length, 1);
+  assert.equal(captured[0].entry.status, "completed");
+  assert.deepEqual(captured[0].task, firstTask);
+  cancel();
+});
+
+test("r15 终态透传：轮询终态第二参数为完整 task（含 result）", async () => {
+  reset();
+  TR.registerTask({ batchId: A, taskId: "t_poll", action: "compare", paperIds: ["P1", "P2"] });
+  TR.setFetchTaskAdapter(async () => ({ status: "running" }));
+  const terminalTask = { status: "completed", result: { table_id: "t_1" } };
+  TR.setPollTaskAdapter(() => ({
+    promise: Promise.resolve(terminalTask),
+    cancel: () => {},
+  }));
+  const captured = [];
+  const cancel = await TR.resumeBatchTasks(A, {
+    onTerminal: (entry, task) => captured.push({ entry, task }),
+  });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(captured.length, 1);
+  assert.equal(captured[0].entry.status, "completed");
+  assert.deepEqual(captured[0].task, terminalTask);
+  cancel();
+});
+
+test("r15 终态透传：404 → lost 且第二参数为 null", async () => {
+  reset();
+  TR.registerTask({ batchId: A, taskId: "t_gone", action: "card", paperIds: ["P1"] });
+  TR.setFetchTaskAdapter(async () => {
+    throw new Error("404 not found");
+  });
+  const captured = [];
+  const cancel = await TR.resumeBatchTasks(A, {
+    onTerminal: (entry, task) => captured.push({ entry, task }),
+  });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(captured.length, 1);
+  assert.equal(captured[0].entry.status, "lost");
+  assert.equal(captured[0].task, null);
+  cancel();
+});

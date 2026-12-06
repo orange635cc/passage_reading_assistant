@@ -9,7 +9,10 @@ import { fmtStatus, statusClass } from "../fmt.js";
 import { TABS } from "../route_core.js";
 import { getBatchState, updateBatchState, setViewing } from "../batch_state.js";
 import { resumeBatchTasks, setPollTaskAdapter, setFetchTaskAdapter } from "../task_registry.js";
+import { commandForRef, commandKey, resultRefFromTask } from "../result_nav.js";
 import { createAgentPanel } from "../components/agent_panel.js";
+import { createSourceSidebar } from "../source_sidebar.js";
+import { clampFloatingPosition, defaultFloatingPosition, isClickGesture } from "../panel_prefs.js";
 import { pollTask } from "../api.js";
 import * as papers from "./papers.js";
 import * as qa from "./qa.js";
@@ -48,6 +51,7 @@ export async function mount(container, ctx) {
     return null;
   }
   panelContext.topic = batch.topic;
+  panelContext.papers = Array.isArray(batch.papers) ? batch.papers : [];
 
   // --- 骨架：两行两列 grid（顶栏 + 选项卡 + 主区域 + 面板列）---
   const workspace = el("div", { class: "app-workspace" });
@@ -88,40 +92,219 @@ export async function mount(container, ctx) {
   const drawerMask = el("div", { class: "drawer-mask" });
   const panel = createAgentPanel({
     onNavigateTab: (tab) => ctx.switchTab(tab),
-    onOpenResult: (tab, viewing) => {
-      setViewing(batchId, viewing);
-      ctx.switchTab(tab);
-    },
+    onOpenResult: (ref) => openResult(ref),
     getRoute: ctx.getRoute,
     goHome: ctx.goHome,
   });
   workspace.appendChild(agentHost);
   workspace.appendChild(drawerMask);
 
+  // --- r13：悬浮形态宿主（FAB + 非模态小窗，DOM 迁移不重建面板）---
+  const floatSlot = el("div", { class: "agent-float-slot" });
+  const floatDragHandle = el("div", {
+    class: "agent-float-drag-handle",
+    "aria-label": "拖动移动助手窗口",
+  });
+  const floatCloseBtn = el("button", {
+    class: "btn btn-sm agent-float-close",
+    type: "button",
+    "aria-label": "收起阅读助手",
+    text: "收起",
+    onClick: () => {
+      toggleFloating(false);
+      fab.focus();
+    },
+  });
+  const floatWindow = el(
+    "section",
+    {
+      class: "agent-float",
+      id: "agent-floating-window",
+      role: "dialog",
+      "aria-label": "阅读助手悬浮窗",
+      "aria-hidden": "true",
+    },
+    [floatDragHandle, floatCloseBtn, floatSlot]
+  );
+  const fab = el("button", {
+    class: "agent-fab",
+    type: "button",
+    id: "agent-fab",
+    "aria-label": "阅读助手悬浮球",
+    "aria-expanded": "false",
+    "aria-controls": "agent-floating-window",
+    text: "助手",
+  });
+  fab.hidden = true;
+  workspace.appendChild(fab);
+  workspace.appendChild(floatWindow);
+
   let cleanupMain = null;
   let resumeCancel = null;
   let tabToken = 0;
+  let sourceView = null;
 
-  // 抽屉与折叠控制（WS-03 / AP-02/03）
+  // 抽屉、形态与折叠控制（WS-03 / AP-02/03 / r13 双形态）
   const isNarrow = () => window.matchMedia("(max-width: 1024px)").matches;
+  const viewportSize = () => ({ width: window.innerWidth, height: window.innerHeight });
+
+  const updateModeButtons = (mode) => {
+    sidebarModeBtn.setAttribute("aria-pressed", String(mode === "sidebar"));
+    floatingModeBtn.setAttribute("aria-pressed", String(mode === "floating"));
+    fab.hidden = mode !== "floating";
+  };
+
+  const closeDrawer = () => {
+    agentHost.classList.remove("is-open");
+    drawerMask.classList.remove("is-open");
+    drawerBtn.setAttribute("aria-expanded", "false");
+  };
+
+  const orbSize = () => {
+    const rect = fab.getBoundingClientRect();
+    return { width: rect.width || 48, height: rect.height || 48 };
+  };
+
+  const orbPosition = () => {
+    const prefs = ctx.panelPrefs();
+    const viewport = viewportSize();
+    const size = orbSize();
+    return prefs.floatingPosition
+      ? clampFloatingPosition(prefs.floatingPosition, viewport, size)
+      : defaultFloatingPosition(viewport, size);
+  };
+
+  const applyOrbPosition = () => {
+    const pos = orbPosition();
+    fab.style.left = pos.x + "px";
+    fab.style.top = pos.y + "px";
+    fab.style.right = "auto";
+    fab.style.bottom = "auto";
+  };
+
+  const clampWindowPosition = () => {
+    const rect = floatWindow.getBoundingClientRect();
+    const size = { width: rect.width || 360, height: rect.height || 480 };
+    const pos = clampFloatingPosition({ x: rect.left, y: rect.top }, viewportSize(), size);
+    floatWindow.style.left = pos.x + "px";
+    floatWindow.style.top = pos.y + "px";
+  };
+
+  const applyFloatingPosition = () => {
+    const viewport = viewportSize();
+    const rect = floatWindow.getBoundingClientRect();
+    const size = { width: rect.width || 360, height: rect.height || 480 };
+    const orb = orbPosition();
+    const box = orbSize();
+    const pos = clampFloatingPosition({ x: orb.x, y: orb.y }, viewport, size);
+    floatWindow.style.left = pos.x + "px";
+    floatWindow.style.top = pos.y + "px";
+    const originX = Math.min(100, Math.max(0, ((orb.x - pos.x + box.width / 2) / size.width) * 100));
+    const originY = Math.min(100, Math.max(0, ((orb.y - pos.y + box.height / 2) / size.height) * 100));
+    floatWindow.style.setProperty("--agent-orb-origin-x", originX + "%");
+    floatWindow.style.setProperty("--agent-orb-origin-y", originY + "%");
+  };
+
+  const toggleFloating = (open, options = {}) => {
+    const next = typeof open === "boolean" ? open : !floatWindow.classList.contains("is-open");
+    if (next && !workspace.classList.contains("is-floating")) return;
+    const isOpen = floatWindow.classList.contains("is-open");
+    const shouldFocus = options.focus !== false;
+    if (next === isOpen) {
+      if (!next && workspace.classList.contains("is-floating")) {
+        fab.hidden = false;
+        applyOrbPosition();
+      }
+      return;
+    }
+    if (next) {
+      applyFloatingPosition();
+      floatWindow.classList.add("is-open");
+      floatWindow.setAttribute("aria-hidden", "false");
+      fab.hidden = true;
+      fab.setAttribute("aria-expanded", "true");
+      if (shouldFocus) {
+        window.requestAnimationFrame(() => {
+          const input = floatWindow.querySelector("textarea, input");
+          if (input) input.focus();
+        });
+      }
+      return;
+    }
+    floatWindow.classList.remove("is-open");
+    floatWindow.setAttribute("aria-hidden", "true");
+    fab.setAttribute("aria-expanded", "false");
+    if (!workspace.classList.contains("is-floating")) {
+      fab.hidden = true;
+      return;
+    }
+    fab.hidden = false;
+    applyOrbPosition();
+    if (shouldFocus) {
+      window.requestAnimationFrame(() => fab.focus());
+    }
+  };
+
+  const setPanelMode = (mode) => {
+    const floating = mode === "floating";
+    const hadFocusInside = agentHost.contains(document.activeElement);
+    workspace.classList.toggle("is-floating", floating);
+    toggleFloating(false, { focus: false });
+    if (floating) {
+      closeDrawer();
+      if (agentHost.parentElement !== floatSlot) floatSlot.appendChild(agentHost);
+      agentHost.classList.remove("is-open");
+    } else {
+      if (agentHost.parentElement !== workspace) workspace.insertBefore(agentHost, drawerMask);
+      const prefs = ctx.panelPrefs();
+      if (isNarrow()) {
+        workspace.classList.remove("is-collapsed");
+        agentHost.classList.remove("is-open");
+        drawerMask.classList.remove("is-open");
+      } else {
+        workspace.classList.toggle("is-collapsed", prefs.collapsed);
+      }
+    }
+    updateModeButtons(floating ? "floating" : "sidebar");
+    ctx.savePanelPrefs({ mode: floating ? "floating" : "sidebar" });
+    if (hadFocusInside && !agentHost.contains(document.activeElement)) {
+      if (floating) {
+        fab.focus();
+      } else {
+        const input = agentHost.querySelector("textarea, input");
+        if (input) input.focus();
+      }
+    }
+  };
+
   const applyPanelPrefs = () => {
     const prefs = ctx.panelPrefs();
-    if (isNarrow()) {
+    const mode = prefs.mode === "floating" ? "floating" : "sidebar";
+    workspace.classList.toggle("is-floating", mode === "floating");
+    toggleFloating(false, { focus: false });
+    if (mode === "floating") {
+      closeDrawer();
+      if (agentHost.parentElement !== floatSlot) floatSlot.appendChild(agentHost);
+      agentHost.classList.remove("is-open");
+    } else if (isNarrow()) {
       workspace.classList.remove("is-collapsed");
       agentHost.classList.remove("is-open");
       drawerMask.classList.remove("is-open");
-      return;
+    } else {
+      workspace.classList.toggle("is-collapsed", prefs.collapsed);
     }
-    workspace.classList.toggle("is-collapsed", prefs.collapsed);
+    updateModeButtons(mode);
   };
 
-  const toggleDrawer = (open) => {
+  const toggleDrawer = (open, options = {}) => {
+    if (open && workspace.classList.contains("is-floating")) return;
+    if (open && sourceView) sourceView.close({ restoreFocus: false });
     agentHost.classList.toggle("is-open", open);
     drawerMask.classList.toggle("is-open", open);
     if (open) {
       const input = agentHost.querySelector("textarea, input");
       if (input) input.focus();
-    } else {
+    } else if (options.focus !== false) {
       const trigger = document.getElementById("agent-drawer-btn");
       if (trigger) trigger.focus();
     }
@@ -131,6 +314,104 @@ export async function mount(container, ctx) {
     if (event.key === "Escape" && isNarrow()) {
       toggleDrawer(false);
     }
+  });
+
+  // --- r16：PDF 原文左栏（唯一入口，窄屏与 Agent 抽屉互斥）---
+  sourceView = createSourceSidebar({
+    host: workspace,
+    batchId,
+    onWillOpen: () => {
+      if (isNarrow()) toggleDrawer(false, { focus: false });
+    },
+    onQuote: (quote) => {
+      if (typeof panel.addQuote === "function") panel.addQuote(quote);
+    },
+    onClose: () => {
+      workspace.querySelectorAll(".source-entry").forEach((node) => {
+        node.setAttribute("aria-expanded", "false");
+      });
+    },
+  });
+
+  const openSource = (anchor) => {
+    if (!anchor) return Promise.resolve();
+    return sourceView.open(anchor);
+  };
+  const closeSource = (opts) => sourceView.close(opts);
+
+  const onOrbPointerDown = (event) => {
+    if (!workspace.classList.contains("is-floating")) return;
+    if (floatWindow.classList.contains("is-open")) return;
+    event.preventDefault();
+    const rect = fab.getBoundingClientRect();
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const originX = rect.left;
+    const originY = rect.top;
+    let moved = false;
+    let lastPos = null;
+    if (typeof fab.setPointerCapture === "function") {
+      try {
+        fab.setPointerCapture(event.pointerId);
+      } catch (error) {
+        // 捕获失败时退化为 document 级监听
+      }
+    }
+    const onMove = (moveEvent) => {
+      const dx = moveEvent.clientX - startX;
+      const dy = moveEvent.clientY - startY;
+      if (!moved && !isClickGesture(dx, dy)) {
+        moved = true;
+        fab.classList.add("is-dragging");
+      }
+      if (!moved) return;
+      const pos = clampFloatingPosition(
+        { x: originX + dx, y: originY + dy },
+        viewportSize(),
+        orbSize()
+      );
+      lastPos = pos;
+      fab.style.left = pos.x + "px";
+      fab.style.top = pos.y + "px";
+      fab.style.right = "auto";
+      fab.style.bottom = "auto";
+    };
+    const onUp = () => {
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerup", onUp);
+      document.removeEventListener("pointercancel", onCancel);
+      fab.classList.remove("is-dragging");
+      if (typeof fab.releasePointerCapture === "function") {
+        try {
+          fab.releasePointerCapture(event.pointerId);
+        } catch (error) {
+          // 已释放
+        }
+      }
+      if (moved) {
+        const pos =
+          lastPos ||
+          clampFloatingPosition({ x: originX, y: originY }, viewportSize(), orbSize());
+        ctx.savePanelPrefs({ floatingPosition: pos });
+        return;
+      }
+      toggleFloating(true);
+    };
+    const onCancel = () => {
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerup", onUp);
+      document.removeEventListener("pointercancel", onCancel);
+      fab.classList.remove("is-dragging");
+    };
+    document.addEventListener("pointermove", onMove);
+    document.addEventListener("pointerup", onUp);
+    document.addEventListener("pointercancel", onCancel);
+  };
+  fab.addEventListener("pointerdown", onOrbPointerDown);
+  fab.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    toggleFloating(!floatWindow.classList.contains("is-open"));
   });
 
   // 窄屏抽屉触发按钮（置于选项卡行）
@@ -163,6 +444,28 @@ export async function mount(container, ctx) {
   });
   topbar.appendChild(collapseBtn);
 
+  const sidebarModeBtn = el("button", {
+    class: "btn btn-sm",
+    type: "button",
+    text: "侧栏",
+    "aria-label": "切换到侧栏形态",
+    "aria-pressed": "true",
+    onClick: () => setPanelMode("sidebar"),
+  });
+  const floatingModeBtn = el("button", {
+    class: "btn btn-sm",
+    type: "button",
+    text: "悬浮",
+    "aria-label": "切换到悬浮窗形态",
+    "aria-pressed": "false",
+    onClick: () => setPanelMode("floating"),
+  });
+  const modeSwitch = el("div", { class: "agent-mode-switch", role: "group", "aria-label": "助手面板形态" }, [
+    sidebarModeBtn,
+    floatingModeBtn,
+  ]);
+  topbar.appendChild(modeSwitch);
+
   const resizeHandle = el("div", { class: "agent-resize-handle", role: "separator", "aria-label": "拖拽调整助手面板宽度" });
   agentHost.appendChild(resizeHandle);
   resizeHandle.addEventListener("pointerdown", (event) => {
@@ -182,6 +485,89 @@ export async function mount(container, ctx) {
     };
     document.addEventListener("pointermove", onMove);
     document.addEventListener("pointerup", onUp);
+  });
+
+  // --- r13：悬浮窗拖动与位置记忆（决策之二）---
+  const onFloatDragStart = (event) => {
+    if (!workspace.classList.contains("is-floating")) return;
+    if (!floatWindow.classList.contains("is-open")) return;
+    event.preventDefault();
+    const rect = floatWindow.getBoundingClientRect();
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const originX = rect.left;
+    const originY = rect.top;
+    let moved = false;
+    if (typeof floatDragHandle.setPointerCapture === "function") {
+      floatDragHandle.setPointerCapture(event.pointerId);
+    }
+    const onMove = (moveEvent) => {
+      const dx = moveEvent.clientX - startX;
+      const dy = moveEvent.clientY - startY;
+      if (!moved && Math.sqrt(dx * dx + dy * dy) > 4) moved = true;
+      if (!moved) return;
+      floatWindow.style.left = originX + dx + "px";
+      floatWindow.style.top = originY + dy + "px";
+    };
+    const onUp = () => {
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerup", onUp);
+      if (!moved) return;
+      const finalRect = floatWindow.getBoundingClientRect();
+      const pos = clampFloatingPosition(
+        { x: finalRect.left, y: finalRect.top },
+        viewportSize(),
+        { width: finalRect.width, height: finalRect.height }
+      );
+      floatWindow.style.left = pos.x + "px";
+      floatWindow.style.top = pos.y + "px";
+      ctx.savePanelPrefs({ floatingPosition: pos });
+    };
+    document.addEventListener("pointermove", onMove);
+    document.addEventListener("pointerup", onUp);
+  };
+  floatDragHandle.addEventListener("pointerdown", onFloatDragStart);
+
+  const onFloatResize = () => {
+    if (!workspace.classList.contains("is-floating")) return;
+    if (floatWindow.classList.contains("is-open")) {
+      clampWindowPosition();
+    } else {
+      applyOrbPosition();
+    }
+  };
+  window.addEventListener("resize", onFloatResize);
+  floatWindow.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      toggleFloating(false);
+      fab.focus();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusables = Array.from(
+      floatWindow.querySelectorAll(
+        'button, [href], input, textarea, select, [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter(
+      (node) =>
+        !node.hidden &&
+        !node.disabled &&
+        node.getAttribute("aria-disabled") !== "true" &&
+        !node.closest("[hidden]")
+    );
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      if (fab.hidden) return;
+      event.preventDefault();
+      fab.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      if (fab.hidden) return;
+      event.preventDefault();
+      fab.focus();
+    }
   });
 
   // --- 选项卡渲染与主区域挂载 ---
@@ -223,6 +609,8 @@ export async function mount(container, ctx) {
       },
       goHome: ctx.goHome,
       openSettings: ctx.openSettings,
+      openSource,
+      closeSource,
     },
   };
 
@@ -264,8 +652,9 @@ export async function mount(container, ctx) {
     }
   }
 
-  async function switchTab(tab) {
-    if (!TABS.includes(tab) || tab === currentTabRef) return;
+  async function switchTab(tab, options) {
+    if (!TABS.includes(tab)) return;
+    if (tab === currentTabRef && !(options && options.force)) return;
     updateBatchState(batchId, { tab }); // 批次级记忆（BS-01）
     currentTabRef = tab;
     panelContext.tab = tab;
@@ -274,6 +663,37 @@ export async function mount(container, ctx) {
     await mountMain(tab);
   }
   let currentTabRef = currentTab;
+
+  // r15：结果驱动功能区（单一出口）。同 tab 强制重挂，异 tab 切换。
+  let lastCommandKey = null;
+  let lastCommandAt = 0;
+
+  async function refreshTab(tab) {
+    if (tab === currentTabRef) {
+      await mountMain(tab);
+      return;
+    }
+    await switchTab(tab, { force: true });
+  }
+
+  async function openResult(ref) {
+    const cmd = commandForRef(ref);
+    if (!cmd) return;
+    const key = commandKey(ref);
+    const now = Date.now();
+    // 500ms 同命令防抖：避免同步/异步/恢复轮询重复触发同一导航
+    if (key && key === lastCommandKey && now - lastCommandAt < 500) return;
+    lastCommandKey = key;
+    lastCommandAt = now;
+    setViewing(batchId, cmd.viewing);
+    panelContext.viewing = cmd.viewing;
+    reportContext();
+    if (cmd.tab === currentTabRef) {
+      await refreshTab(cmd.tab);
+    } else {
+      await switchTab(cmd.tab, { force: true });
+    }
+  }
 
   // --- 面板挂载与上下文发布（AP-04）---
   panel.mount(agentHost);
@@ -288,8 +708,13 @@ export async function mount(container, ctx) {
   });
   resumeCancel = await resumeBatchTasks(batchId, {
     onUpdate: () => {},
-    onTerminal: (entry) => {
+    onTerminal: (entry, task) => {
       panel.notifyTaskTerminal(batchId, entry);
+      if (!task) return;
+      const route = entry && entry.action === "compare" ? "compare" : "card";
+      const fallback = { paperId: entry && entry.paperIds ? entry.paperIds[0] : null };
+      const ref = resultRefFromTask(route, task, fallback);
+      if (ref) openResult(ref);
     },
   });
 
@@ -309,6 +734,8 @@ export async function mount(container, ctx) {
     if (typeof resumeCancel === "function") {
       resumeCancel(); // 取消轮询句柄，登记保留（AT-03）
     }
+    window.removeEventListener("resize", onFloatResize);
+    if (sourceView) sourceView.destroy();
     if (typeof panel.destroy === "function") {
       panel.destroy();
     }

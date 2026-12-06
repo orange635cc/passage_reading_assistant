@@ -4,6 +4,7 @@
 // 红线：不存任何凭据字段；不缓存业务结果实体（聊天仅存文本与 traceId 引用）。
 
 import { pref, BATCH_STATE_BUDGET } from "./store.js";
+import { normalizeAgentScope } from "./agent_scope.js";
 
 const STATE_VERSION = 1;
 const CHAT_MESSAGE_LIMIT = 200;
@@ -39,6 +40,7 @@ function defaultState() {
     viewing: { card: null, table: null },
     agent: [],
     tasks: [],
+    agentScope: null,
   };
 }
 
@@ -72,6 +74,11 @@ function sanitizeState(candidate) {
       card: typeof candidate.viewing.card === "string" ? candidate.viewing.card : null,
       table: typeof candidate.viewing.table === "string" ? candidate.viewing.table : null,
     };
+  }
+  if (candidate.agentScope === undefined || candidate.agentScope === null) {
+    state.agentScope = null;
+  } else {
+    state.agentScope = normalizeAgentScope(candidate.agentScope);
   }
   if (Array.isArray(candidate.agent)) {
     state.agent = candidate.agent
@@ -291,6 +298,16 @@ export function appendAgentMessage(batchId, message) {
 
 export function getAgentMessages(batchId) {
   return getBatchState(batchId).agent.slice();
+}
+
+export function getAgentScope(batchId) {
+  return normalizeAgentScope(getBatchState(batchId).agentScope);
+}
+
+export function setAgentScope(batchId, scope) {
+  const normalized = normalizeAgentScope(scope);
+  updateBatchState(batchId, { agentScope: normalized });
+  return normalized;
 }
 
 export function setViewing(batchId, viewing) {

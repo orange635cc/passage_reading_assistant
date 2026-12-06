@@ -34,7 +34,7 @@ import threading
 import time
 
 from core import anchor, naming
-from core.agent import intent, intent_model
+from core.agent import intent, intent_model, result_ref
 from infra import clock, llm_client
 from infra.errors import AppError
 
@@ -45,6 +45,9 @@ AGENT_ENABLED = True
 # 整体退回 r11 单级规则链——模型调用 0 次、steps 零追加、judge_method
 # 恒 "rule"。不进 service.json / 设置页，代码级回滚口径）
 INTENT_MODEL_ENABLED = True
+# r15 回滚开关：后台慢任务成功补全是否写 result_ref（False 时只写状态，
+# 前端回退到旧 task.result 内联路径）。代码级，不进 service.json / 设置页。
+AGENT_ASYNC_RESULT_REF_ENABLED = True
 MAX_STEPS = 50
 POLL_INTERVAL_MS = 200
 INLINE_POLL_LIMIT_MS = 5000
@@ -95,6 +98,7 @@ class AgentSession:
         force_regenerate=False,
         filters=None,
         environment="production",
+        quotes=None,
     ):
         self.batch_id = batch_id
         self.text = text or ""
@@ -104,6 +108,7 @@ class AgentSession:
         self.force_regenerate = bool(force_regenerate)
         self.filters = dict(filters or {})
         self.environment = environment
+        self.quotes = list(quotes or [])
         self.trace_id = naming.trace_id()
         self.started = time.perf_counter()
         self.steps = []
@@ -396,7 +401,9 @@ class AgentSession:
             raise AppError("E_QA_INPUT", detail="问题不能为空")
         self._step("rag_qa", question[:40])
         papers = decision.paper_ids or None
-        result = qa_service.ask(batch, question, paper_ids=papers)
+        result = qa_service.ask(
+            batch, question, paper_ids=papers, selection_quotes=self.quotes
+        )
         if result.get("degraded"):
             status, reason = "degraded", "model_unavailable_degraded"
         elif (result.get("scope") or {}).get("determination") == "out_of_scope":
@@ -560,7 +567,7 @@ class AgentSession:
                 trace_store.update_trace(
                     self.trace_id,
                     {"status": "failed", "termination_reason": reason, "task_id": task_id,
-                     "finished_at": clock.now_iso(), "error": error},
+                     "finished_at": clock.now_iso()},
                 )
                 return
             result = self._collect_skill_result(skill_name, papers)
@@ -590,6 +597,8 @@ class AgentSession:
                 "steps": self.steps,
                 "adaptations": self.adaptations,
             }
+            if AGENT_ASYNC_RESULT_REF_ENABLED and self.result_ref:
+                updates["result_ref"] = self.result_ref
             trace_store.update_trace(self.trace_id, updates)
 
         threading.Thread(
@@ -601,7 +610,7 @@ class AgentSession:
             if skill_name == "paper-reading":
                 card = card_service.get_card(self.batch_id, papers[0])
                 self.result_id = card.get("card_id")
-                self.result_ref = {"type": "card", "card_id": card.get("card_id")}
+                self.result_ref = result_ref.for_card(card.get("card_id"))
                 return card
             tables = repo.list_tables(self.batch_id)
             valid = [item for item in tables if item.get("status") == "valid"]
@@ -609,7 +618,7 @@ class AgentSession:
             for table in valid:
                 if set(papers) <= set(table.get("source_versions") or {}):
                     self.result_id = table.get("table_id")
-                    self.result_ref = {"type": "table", "table_id": table.get("table_id")}
+                    self.result_ref = result_ref.for_table(table.get("table_id"))
                     return table
             return None
         except AppError:
@@ -713,6 +722,7 @@ def dispatch_agent(
     force_regenerate=False,
     filters=None,
     environment="production",
+    quotes=None,
 ):
     """统一编排入口（POST /api/v1/agent 调用点）。"""
     session = AgentSession(
@@ -724,6 +734,7 @@ def dispatch_agent(
         force_regenerate=force_regenerate,
         filters=filters,
         environment=environment,
+        quotes=quotes,
     )
     return session.dispatch()
 

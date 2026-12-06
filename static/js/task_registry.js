@@ -115,7 +115,8 @@ export async function resumeBatchTasks(batchId, hooks) {
       if (hooks && hooks.onTerminal) {
         hooks.onTerminal(
           updateTaskEntry(batchId, entry.taskId, {}) ||
-            Object.assign({}, entry, { status: "lost" })
+            Object.assign({}, entry, { status: "lost" }),
+          null
         );
       }
       continue;
@@ -129,7 +130,7 @@ export async function resumeBatchTasks(batchId, hooks) {
             ? String(first.error.message)
             : undefined,
       });
-      if (hooks && hooks.onTerminal) hooks.onTerminal(updated);
+      if (hooks && hooks.onTerminal) hooks.onTerminal(updated, first);
       continue;
     }
     if (first && first.status === "running") {
@@ -158,7 +159,7 @@ export async function resumeBatchTasks(batchId, hooks) {
                   ? String(task.error.message)
                   : undefined,
             });
-            if (hooks && hooks.onTerminal) hooks.onTerminal(updated);
+            if (hooks && hooks.onTerminal) hooks.onTerminal(updated, task);
           })
           .catch(() => {
             // pollTask reject → 标 failed（原因「轮询中断」）不重试

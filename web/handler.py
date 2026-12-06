@@ -16,12 +16,15 @@ from app import (
     config_service,
     ingest_service,
     lexicon_service,
+    meta_enrich_service,
     meta_service,
     qa_service,
     repo,
+    source_service,
     tasks,
     trace_store,
     translate_service,
+    vision_service,
     workspace_service,
 )
 from core import naming
@@ -307,6 +310,10 @@ class ApiHandler(BaseHTTPRequestHandler):
         detail.setdefault("pages", detail.get("page_count", 0))
         return detail
 
+    def api_paper_source(self, params, body, query):
+        data = source_service.read_source(params["bid"], params["pid"])
+        return Raw(data, "application/pdf", filename=params["pid"] + ".pdf")
+
     def api_paper_remove(self, params, body, query):
         return ingest_service.remove_paper(
             params["bid"], params["pid"], confirm=self._confirm(body, query)
@@ -358,6 +365,26 @@ class ApiHandler(BaseHTTPRequestHandler):
 
     def api_qa(self, params, body, query):
         batch = repo.load_batch(params["bid"])
+        purpose = body.get("purpose")
+        if purpose not in (None, "qa", "visual"):
+            raise AppError("E_FIELD_INVALID", detail={"sub": "purpose"})
+        images = body.get("images")
+        vision = body.get("vision")
+        if purpose == "visual":
+            vision_service.validate_images(images)
+            if not isinstance(vision, dict):
+                raise AppError("E_FIELD_INVALID", detail={"sub": "vision"})
+            paper_id = vision.get("paper_id")
+            if paper_id is not None:
+                paths.check_paper_id(paper_id)
+            page = vision.get("page")
+            if page is not None and (
+                not isinstance(page, int) or isinstance(page, bool) or page < 1
+            ):
+                raise AppError("E_FIELD_INVALID", detail={"sub": "vision"})
+            lang = vision.get("lang")
+            if lang is not None and (not isinstance(lang, str) or not lang or len(lang) > 16):
+                raise AppError("E_FIELD_INVALID", detail={"sub": "vision"})
         return qa_service.ask(
             batch,
             body.get("question"),
@@ -365,6 +392,9 @@ class ApiHandler(BaseHTTPRequestHandler):
             session_id=body.get("session_id"),
             mode=body.get("mode") or "auto",
             max_quotes=body.get("max_quotes"),
+            purpose=purpose,
+            images=images,
+            vision=vision,
         )
 
     def api_qa_records(self, params, body, query):
@@ -410,6 +440,7 @@ class ApiHandler(BaseHTTPRequestHandler):
 
     def api_metadata_list(self, params, body, query):
         batch = repo.load_batch(params["bid"])
+        meta_enrich_service.ensure_batch_enriched(batch)
         filters = {
             "q": _q(query, "q"),
             "author": _q(query, "author"),
@@ -417,12 +448,19 @@ class ApiHandler(BaseHTTPRequestHandler):
             "venue": _q(query, "venue"),
             "status": _q(query, "status"),
         }
-        return meta_service.query_metadata(
+        result = meta_service.query_metadata(
             batch,
             filters,
             limit=_qi(query, "limit", 50),
             offset=_qi(query, "offset", 0),
         )
+        for item in result.get("items", []):
+            meta = item.get("meta") or {}
+            if "ai_attempted" in meta:
+                item["ai_attempted"] = meta.get("ai_attempted")
+            if "enrich_status" in meta:
+                item["enrich_status"] = meta.get("enrich_status")
+        return result
 
     def api_metadata_patch(self, params, body, query):
         batch = repo.load_batch(params["bid"])
@@ -574,6 +612,31 @@ class ApiHandler(BaseHTTPRequestHandler):
         if paper_ids is not None:
             for pid in paper_ids:
                 paths.check_paper_id(pid)
+        quotes = body.get("quotes")
+        normalized_quotes = None
+        if quotes is not None:
+            if not isinstance(quotes, list) or len(quotes) > 3:
+                raise AppError("E_FIELD_INVALID", detail={"sub": "quotes"})
+            normalized_quotes = []
+            for item in quotes:
+                if not isinstance(item, dict):
+                    raise AppError("E_FIELD_INVALID", detail={"sub": "quotes"})
+                paper_id = item.get("paper_id")
+                paths.check_paper_id(paper_id)
+                page = item.get("page")
+                if not isinstance(page, int) or isinstance(page, bool) or page < 1:
+                    raise AppError("E_FIELD_INVALID", detail={"sub": "quotes"})
+                para = item.get("para")
+                if para is not None and (
+                    not isinstance(para, int) or isinstance(para, bool) or para < 1
+                ):
+                    raise AppError("E_FIELD_INVALID", detail={"sub": "quotes"})
+                quote = item.get("quote")
+                if not isinstance(quote, str) or not (1 <= len(quote) <= 200):
+                    raise AppError("E_FIELD_INVALID", detail={"sub": "quotes"})
+                normalized_quotes.append(
+                    {"paper_id": paper_id, "page": page, "para": para, "quote": quote}
+                )
         trigger_source = body.get("trigger_source") or "api"
         if trigger_source not in ("button", "natural_language", "test_script", "api"):
             raise AppError("E_FIELD_INVALID", detail="trigger_source 取值非法")
@@ -592,6 +655,7 @@ class ApiHandler(BaseHTTPRequestHandler):
             force_regenerate=bool(body.get("force_regenerate")),
             filters=filters,
             environment=environment,
+            quotes=normalized_quotes,
         )
         status = 200
         if result.get("status") == "running" and result.get("task_id"):
@@ -646,6 +710,7 @@ _register("GET", "/api/v1/batches/{bid}", "batch_detail", "批次详情")
 _register("DELETE", "/api/v1/batches/{bid}", "batch_delete", "删除批次")
 _register("POST", "/api/v1/batches/{bid}/papers", "paper_upload", "论文入库")
 _register("GET", "/api/v1/batches/{bid}/papers/{pid}", "paper_detail", "论文详情")
+_register("GET", "/api/v1/batches/{bid}/papers/{pid}/source", "paper_source", "读取论文原文")
 _register("DELETE", "/api/v1/batches/{bid}/papers/{pid}", "paper_remove", "移除论文")
 _register(
     "POST", "/api/v1/batches/{bid}/papers/{pid}/reparse", "paper_reparse", "重新解析"
