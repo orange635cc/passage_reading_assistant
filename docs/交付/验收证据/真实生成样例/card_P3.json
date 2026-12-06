@@ -1,0 +1,480 @@
+{
+  "format_version": 1,
+  "card_id": "c_0651588c95c4",
+  "version": 1,
+  "status": "valid",
+  "mode": "model_reading",
+  "reading_revision": 3,
+  "paper_version": 1,
+  "header": {
+    "paper_id": "P3",
+    "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI",
+    "authors": [
+      "Hongchi Xia",
+      "Xuan Li",
+      "Zhaoshuo Li",
+      "Qianli Ma",
+      "Jiashu Xu",
+      "Ming-Yu Liu",
+      "Yin Cui",
+      "Tsung-Yi Lin",
+      "Wei-Chiu Ma",
+      "Shenlong Wang",
+      "Shuran Song",
+      "Fangyin Wei"
+    ],
+    "year": 2026,
+    "venue": "CVPR"
+  },
+  "sections": [
+    {
+      "name": "research_question",
+      "order": 0,
+      "items": [
+        {
+          "kind": "summary",
+          "text": "具身智能训练依赖大量真实交互数据，但真实世界采集既昂贵又缓慢，且受安全与可交互环境限制，因此需要可规模化、真实且可直接在模拟器中运行的三维场景作为替代数据源。",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 1,
+              "para": 25,
+              "quote": "Embodied AI is on the hunt for data. Unfortunately, while the web has powered large vision and language models [2, 37], neither the web nor the real world can resolve the pressing data needs of embodi",
+              "verified": true,
+              "label": "P3 · 第 1 页 · 第 25 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 1,
+              "para": 17,
+              "quote": "Real-world data collection for embodied agents remains costly and unsafe, calling for scalable, realistic, and simulator-ready 3D environments. However, existing scenegeneration systems often rely on",
+              "verified": true,
+              "label": "P3 · 第 1 页 · 第 17 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "作者提出理想的模拟数据要同时满足真实感、多样性、模拟可用性（物理稳定、可交互、兼容现代模拟器）和任务感知四点，而现有方法往往只覆盖其中一部分。",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 2,
+              "para": 17,
+              "quote": "ronments with safety guarantees[28].To effectively support embodied AI, simulated data must satisfy four desiderata: (i) Realism: the geometry, appearance, semantic structure, and physics of the simul",
+              "verified": true,
+              "label": "P3 · 第 2 页 · 第 17 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "论文指出既有场景生成系统的共同短板是流水线静态固定、缺乏三维落地与自校正，导致出现伪影或物理无效场景，无法直接用于机器人策略训练，这正是本文要填补的空白。",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 1,
+              "para": 17,
+              "quote": "Real-world data collection for embodied agents remains costly and unsafe, calling for scalable, realistic, and simulator-ready 3D environments. However, existing scenegeneration systems often rely on",
+              "verified": true,
+              "label": "P3 · 第 1 页 · 第 17 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 2,
+              "para": 19,
+              "quote": "tional graph” is fixed, preventing adaptive reasoning and self-",
+              "verified": true,
+              "label": "P3 · 第 2 页 · 第 19 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 2,
+              "para": 23,
+              "quote": "directly deployable in simulation due to missing physical attributes and the absence of simulator-in-the-loop verification. There are still major gaps in(1)physical grounding for interaction and (2) c",
+              "verified": true,
+              "label": "P3 · 第 2 页 · 第 23 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "method",
+      "order": 1,
+      "items": [
+        {
+          "kind": "summary",
+          "text": "SAGE 让一个 LLM 代理在 MCP 协议下充当客户端，按需动态调用场景初始化、资产放置/移动/移除等生成器工具，而非走写死的固定顺序，从而支持开放式词汇与细粒度编辑。",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 4,
+              "para": 3,
+              "quote": "3.1. Agent-driven Scene Generation SAGE operates under the Model Context Protocol(MCP), a standardized protocol for seamless interaction with external tools [29]. In this setup, the agent acts as the",
+              "verified": true,
+              "label": "P3 · 第 4 页 · 第 3 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 4,
+              "para": 8,
+              "quote": "sends a structured request through MCP. The server executes the corresponding operation, returns the result, which the agent incorporates as feedback to decide the next action. This setup enables adap",
+              "verified": true,
+              "label": "P3 · 第 4 页 · 第 8 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 4,
+              "para": 9,
+              "quote": "3.1.1. Generator The scene is constructed through a set of generator tools that",
+              "verified": true,
+              "label": "P3 · 第 4 页 · 第 9 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "为抑制逐个生成器叠加带来的误差，系统配置两个评审器：视觉评审基于多视角渲染提出增删与调整建议，物理评审把场景载入 Isaac Sim 检测稳定性与碰撞，二者驱动代理迭代自校正直至满足用户意图。",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 4,
+              "para": 10,
+              "quote": "Naively stacking different generators causes error accumulation from individual imperfections. Errors generally fall into two types: visual artifacts (e.g., missing or misplaced objects)and physical v",
+              "verified": true,
+              "label": "P3 · 第 4 页 · 第 10 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 4,
+              "para": 14,
+              "quote": "Visual Critic To evaluate and improve the layout quality and scene completeness, we introduce a visual critic.The critic takes the current scene configuration as input, i.e., object placements and mul",
+              "verified": true,
+              "label": "P3 · 第 4 页 · 第 14 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 4,
+              "para": 25,
+              "quote": "simulation-in-the-loop validation during generation. After each object addition, movement, or removal. the scene is loaded into Isaac Sim [32] to test its physical stability. We measure the pose chang",
+              "verified": true,
+              "label": "P3 · 第 4 页 · 第 25 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 5,
+              "para": 4,
+              "quote": "iterative validation loop, SAGE maintains near-perfect physical stability, ensuring that the resulting scenes are directly deployable for downstream embodied learning tasks.",
+              "verified": true,
+              "label": "P3 · 第 5 页 · 第 4 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "为把单场景扩成规模数据，作者做对象位姿、对象类别（由 LLM 改文本再用 TRELLIS 重生成资产）和场景布局三级增强，再用抓取位姿生成、Curobo 无碰撞运动规划与 RRT 导航合成演示，最后用扩散策略做模仿学习。",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 5,
+              "para": 19,
+              "quote": "To scale one generated scene into a diverse yet taskconsistent set of variants, we apply (1) task-relevant object augmentation (configuration, category) that diversifies",
+              "verified": true,
+              "label": "P3 · 第 5 页 · 第 19 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 5,
+              "para": 22,
+              "quote": "irrelevant scene augmentation to enrich the rest of the scenes.Object Configuration-level The pose of each taskrelevant object (e.g., the target to be picked, placed on, or navigated toward) is resamp",
+              "verified": true,
+              "label": "P3 · 第 5 页 · 第 22 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 5,
+              "para": 23,
+              "quote": "Object Category-level Given the text description of each task-relevant object from the generation stage, we employ an LLM-based text augmentation to produce variations in geometry and texture(e.g., sh",
+              "verified": true,
+              "label": "P3 · 第 5 页 · 第 23 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 5,
+              "para": 20,
+              "quote": "Mobile Manipulation This task is composed of navigation with object pick-and-place in between. For the navigation motions, we adopt RRT[19]for robot path planning, generating collision-free trajectori",
+              "verified": true,
+              "label": "P3 · 第 5 页 · 第 20 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 5,
+              "para": 25,
+              "quote": "3.2.3. Policy Learning Given the large-scale action data generated from motion planning, we employ imitation learning to train generalizable policies from these demonstrations.Specifically, we use Dif",
+              "verified": true,
+              "label": "P3 · 第 5 页 · 第 25 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "data",
+      "order": 2,
+      "items": [
+        {
+          "kind": "summary",
+          "text": "实现在开源模型自托管 API 上完成，代理与集成 LLM 用 gpt-oss-120b，视觉语言推理用 Qwen3-VL-30B-A3B-Instruct，3D 资产生成用 TRELLIS、地面墙面纹理用 MatFuse。",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 5,
+              "para": 37,
+              "quote": "Implementation Details SAGE integrates a series of large foundation models, including LLMs, VLMs, and specialized generators for 3D objects and background textures. We use open-source models hosted vi",
+              "verified": true,
+              "label": "P3 · 第 5 页 · 第 37 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 4,
+              "para": 4,
+              "quote": "with TRELLIS [58] given a text description. To make the object simulation-ready, we also leverage a VLM to estimate physical properties, including height to rescale the unit-sized object, mass for phy",
+              "verified": true,
+              "label": "P3 · 第 4 页 · 第 4 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 4,
+              "para": 16,
+              "quote": "generated by MatFuse [49], with a size assigned from the",
+              "verified": true,
+              "label": "P3 · 第 4 页 · 第 16 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "场景生成在卧室、厨房、客厅三类各取 10 个场景评分，视觉指标由 GPT-4.1 打 Realism/Functionality/Layout/Completeness 分，物理指标用 trimesh 算碰撞率、用 Isaac Sim 跑 120 步判稳定性，基线为 Holodeck 与 SceneWeaver。",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 6,
+              "para": 20,
+              "quote": "Table 2. Scene generation evaluation on common scene types. Scores averaged across 10 scenes per room type. SAGE consistently outperforms prior methods across all categories.",
+              "verified": true,
+              "label": "P3 · 第 6 页 · 第 20 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 6,
+              "para": 21,
+              "quote": "Metrics Following [61], we evaluate the visual quality and physical plausibility with scores averaged across 10 generated scenes per room type. Visual metrics cover Realism, Functionality, Layout, and",
+              "verified": true,
+              "label": "P3 · 第 6 页 · 第 21 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 6,
+              "para": 22,
+              "quote": "Baselines We compare against two state-of-the-art methods using their official codebases. Holodeck [60] is LLM-driven but lacks self-improvement due to its fixed generation pipeline. SceneWeaver[61]is",
+              "verified": true,
+              "label": "P3 · 第 6 页 · 第 22 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "策略学习在 Isaac Lab 于 L40S GPU 并行仿真，用 Robomimic 训练 Diffusion Policy；Pick-and-Place 采集超过 28k 演示、264 个物体，Mobile Manipulation 在 50 个场景采集近 50k 演示，成功率为三个留出场景各 90 次随机初始化的平均。",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 7,
+              "para": 18,
+              "quote": "spectively. We collect over 28k demonstrations for Pick-and-Place with 264 unique objects and nearly 50k demonstrations for Mobile Manipulation across 50 diverse scenes.",
+              "verified": true,
+              "label": "P3 · 第 7 页 · 第 18 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 7,
+              "para": 27,
+              "quote": "under increasing scene and demonstration counts.4.2.1. Setup Implementation Details We study two representative tasks:(1)Pick-and-Place with a Franka Emika Panda robot,(2) Mobile Manipulation using a",
+              "verified": true,
+              "label": "P3 · 第 7 页 · 第 27 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 7,
+              "para": 9,
+              "quote": "whereas the long-horizon Mobile Manipulation is decomposed into four sequential policies. Each policy is responsible for one stage of the task (see task description) and also predicts a termination si",
+              "verified": true,
+              "label": "P3 · 第 7 页 · 第 9 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conclusion",
+      "order": 3,
+      "items": [
+        {
+          "kind": "summary",
+          "text": "在常见房间类型上，SAGE 平均碰撞率 1.9%、稳定性 99.9%，均优于 Holodeck 的 22.0%/63.8% 与 SceneWeaver 的 32.8%/67.7%，视觉四项指标也全面领先，说明物理验证与自校正确实带来可部署性。",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 6,
+              "para": 19,
+              "quote": "Holodeck�60�30.3 7.5 6.7 5.0 6.5 22.0 63.8 Average SceneWeaver�61�24.4 8.6 8.9 7.3 7.2 32.8 67.7 SAGE(Ours)48.2 8.8 9.5 7.9 8.2 1.9 99.9",
+              "verified": true,
+              "label": "P3 · 第 6 页 · 第 19 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "消融显示单独加物理评审把碰撞率从 7.8% 降到 1.9%、稳定性升至 99.6%，两者同开时碰撞率 0.8%、稳定性 100.0%，作者据此声称两类评审互补且共同必要。",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 7,
+              "para": 16,
+              "quote": "✗✗35.3 8.5 9.2 7.5 7.3 7.8 80.3✓✗50.1 8.9 9.5 8.1 8.1 3.7 84.1✗✓36.8 8.8 9.3 7.7 7.8 1.9 99.6✓✓�53.7 8.9 9.6 8.0 8.2 0.8 100.0",
+              "verified": true,
+              "label": "P3 · 第 7 页 · 第 16 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 7,
+              "para": 22,
+              "quote": "are complementary and critical for generating realistic and physically stable scenes.",
+              "verified": true,
+              "label": "P3 · 第 7 页 · 第 22 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "仅用生成数据训练的策略随场景与演示数增加而提升，并逼近拥有全场景信息的特权代理；在跨基线场景测试中 SAGE 策略训练 39.1%、测试 24.7%，高于两个基线的约 13%~16%，作者认为体现出对未见物体与布局的泛化。",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 7,
+              "para": 25,
+              "quote": "Fig.6 and Fig.7, policy success rates increase with the number of scenes. Despite that the learned policy only has access to partial visual observations, it gradually converges towards the privileged",
+              "verified": true,
+              "label": "P3 · 第 7 页 · 第 25 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 8,
+              "para": 40,
+              "quote": "Baseline 2[60]13.5 16.2 13.1 SAGE(Ours)39.1 24.7 46.0 Table 5. Cross-Evaluation. SAGE policies generalize better on out-of-distribution scenes.SAGE even achieves higher success rates on baseline-gener",
+              "verified": true,
+              "label": "P3 · 第 8 页 · 第 40 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P3",
+              "page": 8,
+              "para": 44,
+              "quote": "scenes. To further demonstrate the generalizability of our trained policy, we test on baseline-generated held-out scenes as in Fig. 7. As the results in Tab. 5, despite a distribution shift favoring b",
+              "verified": true,
+              "label": "P3 · 第 8 页 · 第 44 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "limitation",
+      "order": 4,
+      "items": [
+        {
+          "kind": "summary",
+          "text": "作者承认当前范围集中在室内场景与刚体物理，扩展到室外环境以及铰接和可变形物体仍是未来工作。",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 8,
+              "para": 45,
+              "quote": "Limitations and future work. Our current scope emphasizes indoor scenes and rigid-body physics, and extending to outdoor settings as well as articulated and deformable objects is promising. Action gen",
+              "verified": true,
+              "label": "P3 · 第 8 页 · 第 45 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "动作生成目前只覆盖抓取、放置与导航的灵活组合，加入更多任务类型被作者列为自然的下一步，意味着现有数据管线对复杂操作任务的覆盖有限。",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 8,
+              "para": 45,
+              "quote": "Limitations and future work. Our current scope emphasizes indoor scenes and rigid-body physics, and extending to outdoor settings as well as articulated and deformable objects is promising. Action gen",
+              "verified": true,
+              "label": "P3 · 第 8 页 · 第 45 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "作者提出可与在线强化学习和真实机器人闭环验证结合以进一步提升性能，这反过来说明论文实验仅基于模仿学习与仿真，缺少真机闭环证据。",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 8,
+              "para": 45,
+              "quote": "Limitations and future work. Our current scope emphasizes indoor scenes and rigid-body physics, and extending to outdoor settings as well as articulated and deformable objects is promising. Action gen",
+              "verified": true,
+              "label": "P3 · 第 8 页 · 第 45 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "generated_at": "2026-12-06T16:28:47+08:00",
+  "reading": {
+    "paragraphs": 247,
+    "complete": true
+  }
+}

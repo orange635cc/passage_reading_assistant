@@ -1,0 +1,382 @@
+[
+  {
+    "id": "ses_dce51eb42ffe9MbVsSmJIeAl4A",
+    "parent_id": null,
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "全面了解项目与研发流程说明",
+    "time_created": 1796129821885,
+    "time_updated": 1796130096509,
+    "message_count": 4,
+    "text_tool_part_count": 6
+  },
+  {
+    "id": "ses_dce519d8bffeAZf20OEe7p6VX2",
+    "parent_id": "ses_dce51eb42ffe9MbVsSmJIeAl4A",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "全面探索项目结构 (@explore subagent)",
+    "time_created": 1796129841780,
+    "time_updated": 1796130077013,
+    "message_count": 9,
+    "text_tool_part_count": 86
+  },
+  {
+    "id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "parent_id": null,
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "复核报告问题修复与SAGE第8页串栏分析",
+    "time_created": 1796206581827,
+    "time_updated": 1796529098845,
+    "message_count": 1645,
+    "text_tool_part_count": 3014
+  },
+  {
+    "id": "ses_dc9be5ae7ffeNIiJo8r0RZvFwH",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "SAGE串栏修复需求规格设计 (@spec-requirement-agent subagent)",
+    "time_created": 1796206601496,
+    "time_updated": 1796206916992,
+    "message_count": 7,
+    "text_tool_part_count": 17
+  },
+  {
+    "id": "ses_dc9b90f90ffeTG1qlBsgSyguA0",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "SAGE串栏修复技术设计 (@spec-design-agent subagent)",
+    "time_created": 1796206948463,
+    "time_updated": 1796208082852,
+    "message_count": 26,
+    "text_tool_part_count": 50
+  },
+  {
+    "id": "ses_dc9a73854ffe7cqMOeEAzuB7RP",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "SAGE串栏修复任务规划 (@spec-task-agent subagent)",
+    "time_created": 1796208117675,
+    "time_updated": 1796208378799,
+    "message_count": 7,
+    "text_tool_part_count": 22
+  },
+  {
+    "id": "ses_dc96dc1e9ffeyGtc9ryfYY6y86",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "Agent接入需求规格设计 (@spec-requirement-agent subagent)",
+    "time_created": 1796211883542,
+    "time_updated": 1796212096762,
+    "message_count": 13,
+    "text_tool_part_count": 43
+  },
+  {
+    "id": "ses_dc95ccb2fffenDuTyDhZyLsF1x",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "Agent编排与技能接入需求规格 (@spec-requirement-agent subagent)",
+    "time_created": 1796212995281,
+    "time_updated": 1796213332011,
+    "message_count": 7,
+    "text_tool_part_count": 22
+  },
+  {
+    "id": "ses_dc9531d3cffeNqkXd0T3CqzfRM",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "Agent编排技术设计 (@spec-design-agent subagent)",
+    "time_created": 1796213629635,
+    "time_updated": 1796214176892,
+    "message_count": 23,
+    "text_tool_part_count": 68
+  },
+  {
+    "id": "ses_dc949a467ffeK8OipKP2TE9vMs",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "Agent编排编码任务规划 (@spec-task-agent subagent)",
+    "time_created": 1796214250392,
+    "time_updated": 1796214488736,
+    "message_count": 8,
+    "text_tool_part_count": 18
+  },
+  {
+    "id": "ses_dc8bbe5ffffeYB3HqIHYHGjE2u",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "翻译重启失效与概览检索修复需求规格 (@spec-requirement-agent subagent)",
+    "time_created": 1796223539713,
+    "time_updated": 1796223850943,
+    "message_count": 20,
+    "text_tool_part_count": 35
+  },
+  {
+    "id": "ses_dc8b59b60ffe0jynQEiQDzzA3A",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "r10两故障修复技术设计 (@spec-design-agent subagent)",
+    "time_created": 1796223952032,
+    "time_updated": 1796224603846,
+    "message_count": 17,
+    "text_tool_part_count": 45
+  },
+  {
+    "id": "ses_dc8ab41d7ffeMWrpc2eHrh4kyd",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "r10双故障修复任务规划 (@spec-task-agent subagent)",
+    "time_created": 1796224630313,
+    "time_updated": 1796225029947,
+    "message_count": 11,
+    "text_tool_part_count": 26
+  },
+  {
+    "id": "ses_dc8706f03ffeeNdS9WwZBC77vp",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "批次工作空间前端重构需求规格 (@spec-requirement-agent subagent)",
+    "time_created": 1796228485372,
+    "time_updated": 1796228750984,
+    "message_count": 12,
+    "text_tool_part_count": 40
+  },
+  {
+    "id": "ses_dc867b050ffejYt3GlhQKo4UbK",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "r11批次工作空间前端技术设计 (@spec-design-agent subagent)",
+    "time_created": 1796229058479,
+    "time_updated": 1796229551003,
+    "message_count": 21,
+    "text_tool_part_count": 69
+  },
+  {
+    "id": "ses_dc85d8ca0ffekm1Lh7bRnJBNp6",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "r11前端重构任务规划 (@spec-task-agent subagent)",
+    "time_created": 1796229722975,
+    "time_updated": 1796230106539,
+    "message_count": 8,
+    "text_tool_part_count": 20
+  },
+  {
+    "id": "ses_dc6568936ffekof343EL22wfVN",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "模型驱动意图判断需求规格 (@spec-requirement-agent subagent)",
+    "time_created": 1796263737033,
+    "time_updated": 1796263973597,
+    "message_count": 11,
+    "text_tool_part_count": 32
+  },
+  {
+    "id": "ses_dc6495cc0ffeYEptrNB1jL4ITy",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "r12模型意图判断技术设计 (@spec-design-agent subagent)",
+    "time_created": 1796264600383,
+    "time_updated": 1796265460019,
+    "message_count": 21,
+    "text_tool_part_count": 56
+  },
+  {
+    "id": "ses_dc63aaf7affe0JVc1NKSfW1bUe",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "r12模型意图判断任务规划 (@spec-task-agent subagent)",
+    "time_created": 1796265562245,
+    "time_updated": 1796265896774,
+    "message_count": 7,
+    "text_tool_part_count": 17
+  },
+  {
+    "id": "ses_dc603addeffe6r2GEnHMGkMglL",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "r13 需求规格设计 (@spec-requirement-agent subagent)",
+    "time_created": 1796269167137,
+    "time_updated": 1796269298696,
+    "message_count": 18,
+    "text_tool_part_count": 34
+  },
+  {
+    "id": "ses_dc5f1b5f1ffeSn68knU7n17rRb",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "r13 技术设计 (@spec-design-agent subagent)",
+    "time_created": 1796270344718,
+    "time_updated": 1796270351872,
+    "message_count": 5,
+    "text_tool_part_count": 19
+  },
+  {
+    "id": "ses_dc5ef4317ffeREzmIaY6JNjmoF",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "r13 技术设计 (@spec-design-agent subagent)",
+    "time_created": 1796270505192,
+    "time_updated": 1796270850025,
+    "message_count": 31,
+    "text_tool_part_count": 67
+  },
+  {
+    "id": "ses_dc5e75e01ffeZCclZ1L86UqMYU",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "r13 编码任务规划 (@spec-task-agent subagent)",
+    "time_created": 1796271022590,
+    "time_updated": 1796271376773,
+    "message_count": 47,
+    "text_tool_part_count": 63
+  },
+  {
+    "id": "ses_dc5cd9605ffeX1XFOIoL9U4qiQ",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "r14 需求规格设计 (@spec-requirement-agent subagent)",
+    "time_created": 1796272712186,
+    "time_updated": 1796272996079,
+    "message_count": 16,
+    "text_tool_part_count": 31
+  },
+  {
+    "id": "ses_dc5b82dabffeSEe0yY2gHz3872",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "补写 r14 需求规格 (@spec-requirement-agent subagent)",
+    "time_created": 1796274115156,
+    "time_updated": 1796274233187,
+    "message_count": 10,
+    "text_tool_part_count": 18
+  },
+  {
+    "id": "ses_dc5b55ae8ffe24w24T9Qx9FM2B",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "r14 实现方案创建 (@spec-design-agent subagent)",
+    "time_created": 1796274300183,
+    "time_updated": 1796274510508,
+    "message_count": 19,
+    "text_tool_part_count": 35
+  },
+  {
+    "id": "ses_dc5aa9bb2ffeVkkUrFsjCM3Swk",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "r14 编码任务规划 (@spec-task-agent subagent)",
+    "time_created": 1796275004493,
+    "time_updated": 1796275139574,
+    "message_count": 12,
+    "text_tool_part_count": 20
+  },
+  {
+    "id": "ses_dc5940593ffelxB0IzOFRfXHu0",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "调查 Agent 速读卡/比较链路 (@explore subagent)",
+    "time_created": 1796276484716,
+    "time_updated": 1796276628481,
+    "message_count": 18,
+    "text_tool_part_count": 55
+  },
+  {
+    "id": "ses_dc591a3e9ffeUuwDVh35kqP9h9",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "生成增量 r15 需求规格 (@spec-requirement-agent subagent)",
+    "time_created": 1796276640790,
+    "time_updated": 1796276708189,
+    "message_count": 16,
+    "text_tool_part_count": 34
+  },
+  {
+    "id": "ses_db91027abffesMFpuQize5xl4Z",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "生成增量 r15 需求规格（精简版） (@spec-requirement-agent subagent)",
+    "time_created": 1796486453333,
+    "time_updated": 1796486582409,
+    "message_count": 17,
+    "text_tool_part_count": 31
+  },
+  {
+    "id": "ses_db90ac795ffewgODiXoLLtunS0",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "生成增量 r15 技术设计 (@spec-design-agent subagent)",
+    "time_created": 1796486805610,
+    "time_updated": 1796486955934,
+    "message_count": 21,
+    "text_tool_part_count": 67
+  },
+  {
+    "id": "ses_db9071158ffemsEmxb44geOUrZ",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "生成增量 r15 编码任务清单 (@spec-task-agent subagent)",
+    "time_created": 1796487048871,
+    "time_updated": 1796487207888,
+    "message_count": 19,
+    "text_tool_part_count": 51
+  },
+  {
+    "id": "ses_db6ef4adeffeNJBQxX2bxW6Q4F",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "生成r16增量需求规格 (@spec-requirement-agent subagent)",
+    "time_created": 1796522161441,
+    "time_updated": 1796522935561,
+    "message_count": 102,
+    "text_tool_part_count": 199
+  },
+  {
+    "id": "ses_db6e2babeffeEvsCk9xwpHXc5d",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "生成r16技术设计 (@spec-design-agent subagent)",
+    "time_created": 1796522984769,
+    "time_updated": 1796523323383,
+    "message_count": 35,
+    "text_tool_part_count": 61
+  },
+  {
+    "id": "ses_db6d2b21fffem2xItFwfJAWRI1",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "生成r16编码任务清单 (@spec-task-agent subagent)",
+    "time_created": 1796524035552,
+    "time_updated": 1796524283202,
+    "message_count": 38,
+    "text_tool_part_count": 61
+  },
+  {
+    "id": "ses_db6a8525effewBQjeXSmfogJ0N",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "登记元数据AI提取需求增量 (@spec-requirement-agent subagent)",
+    "time_created": 1796526812578,
+    "time_updated": 1796526895095,
+    "message_count": 15,
+    "text_tool_part_count": 32
+  },
+  {
+    "id": "ses_db6a6ade4ffeQZXUEUcs9EwceF",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "生成r17实现方案设计 (@spec-design-agent subagent)",
+    "time_created": 1796526920219,
+    "time_updated": 1796527109144,
+    "message_count": 24,
+    "text_tool_part_count": 59
+  },
+  {
+    "id": "ses_db699856bffex8pR0F1BZcPSQT",
+    "parent_id": "ses_dc9bea7bdffeDO5p2iJFRQ8jZ0",
+    "directory": "C:\\Users\\Lenovo\\IDEProjects\\passage_reading",
+    "title": "生成r17编码任务清单 (@spec-task-agent subagent)",
+    "time_created": 1796527782548,
+    "time_updated": 1796527921162,
+    "message_count": 16,
+    "text_tool_part_count": 26
+  }
+]

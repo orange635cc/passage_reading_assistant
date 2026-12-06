@@ -1,0 +1,48 @@
+[
+  {
+    "name": "metadata_edit_filter_restore",
+    "ok": true,
+    "seconds": 0.11,
+    "result": {
+      "matching_paper": "P1"
+    }
+  },
+  {
+    "name": "lexicon_roundtrip",
+    "ok": true,
+    "seconds": 0.13,
+    "result": {
+      "created_updated_deleted": true
+    }
+  },
+  {
+    "name": "translation_real_api",
+    "ok": true,
+    "seconds": 0.05,
+    "result": {
+      "status": "ok",
+      "text": "受空间和布局常识约束的 ning 问题。为了用 VLM 解决该问题，我们提出了一种新的全局-局部树搜索算法。在全局层面，该方法放置每个对象 seque"
+    }
+  },
+  {
+    "name": "backup_export_import",
+    "ok": true,
+    "seconds": 1.23,
+    "result": {
+      "archive_bytes": 194947,
+      "papers_after_import": 5,
+      "merge_conflict_protected": true,
+      "replace_restored": true
+    }
+  },
+  {
+    "name": "pdf_upload_parse",
+    "ok": true,
+    "seconds": 2.49,
+    "result": {
+      "batch_id": "b_20261206163645_943e",
+      "pages": 10,
+      "source_unchanged": true
+    }
+  }
+]

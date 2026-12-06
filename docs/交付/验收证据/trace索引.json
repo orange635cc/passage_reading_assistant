@@ -1,0 +1,88 @@
+[
+  {
+    "file": "traces/tr_849db31aa81c.json",
+    "occurred_at": "2026-12-06T16:55:19+08:00",
+    "category": "speed_read",
+    "status": "success",
+    "termination_reason": "completed",
+    "source": "原项目真实trace",
+    "batch_id": "b_20261206154727_cd04",
+    "skill": {
+      "name": "paper-reading",
+      "hash": "df04f9e56427a32bf456e14f772bebe3d21ac0056b9301306b7c193a69008757"
+    },
+    "tool_calls": []
+  },
+  {
+    "file": "traces/tr_4520a000330b.json",
+    "occurred_at": "2026-12-06T22:17:44+08:00",
+    "category": "comparison",
+    "status": "success",
+    "termination_reason": "completed",
+    "source": "原项目真实trace",
+    "batch_id": "b_20261206221628_7712",
+    "skill": {
+      "name": "paper-comparison",
+      "hash": "9e80f5039d06c6a1d7079398c8af7ca31d94f0e31d09ecd2cc5e8e5e89537ae2"
+    },
+    "tool_calls": []
+  },
+  {
+    "file": "traces/tr_0214a958ef97.json",
+    "occurred_at": "2026-12-06T16:55:51+08:00",
+    "category": "metadata_query",
+    "status": "success",
+    "termination_reason": "completed",
+    "source": "原项目真实trace",
+    "batch_id": "b_20261206154727_cd04",
+    "skill": {
+      "name": null,
+      "hash": null
+    },
+    "tool_calls": [
+      {
+        "tool": "metadata_query",
+        "input_summary": "batch_id=b_20261206154727_cd04; paper_ids=['P1', 'P2', 'P3', 'P4', 'P5']",
+        "result_count": 5,
+        "elapsed_ms": 2,
+        "error": null
+      }
+    ]
+  },
+  {
+    "file": "traces/tr_c7178e8ac315.json",
+    "occurred_at": "2026-12-06T22:19:46+08:00",
+    "category": "paper_question",
+    "status": "success",
+    "termination_reason": "completed",
+    "source": "原项目真实trace",
+    "batch_id": "b_20261206221628_7712",
+    "skill": {
+      "name": null,
+      "hash": null
+    },
+    "tool_calls": []
+  },
+  {
+    "file": "traces/tr_9a946fd9f5dd.json",
+    "occurred_at": "2026-12-02T20:57:30+08:00",
+    "category": "out_of_scope",
+    "status": "rejected",
+    "termination_reason": "out_of_scope_rejected",
+    "source": "原项目真实trace",
+    "batch_id": "b_20261202205728_acdb",
+    "skill": {
+      "name": null,
+      "hash": null
+    },
+    "tool_calls": []
+  },
+  {
+    "file": "traces/tr_d47ffdcab0b3.json",
+    "category": "metadata_query",
+    "status": "success",
+    "source": "交付副本18931端口真实HTTP调用，不调用模型",
+    "batch_id": "b_20261206154727_cd04",
+    "termination_reason": "completed"
+  }
+]

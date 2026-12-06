@@ -1,0 +1,564 @@
+{
+  "format_version": 1,
+  "table_id": "t_a16617d4ee70",
+  "status": "valid",
+  "mode": "model_reading",
+  "dimensions": [
+    "method",
+    "dataset",
+    "metric",
+    "conclusion"
+  ],
+  "columns": [
+    {
+      "paper_id": "P1",
+      "title_short": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generat"
+    },
+    {
+      "paper_id": "P2",
+      "title_short": "LayoutGPT Compositional Visual Planning and Generation with "
+    }
+  ],
+  "rows": [
+    {
+      "dimension": "method",
+      "label": "方法"
+    },
+    {
+      "dimension": "dataset",
+      "label": "数据集"
+    },
+    {
+      "dimension": "metric",
+      "label": "指标"
+    },
+    {
+      "dimension": "conclusion",
+      "label": "结论"
+    }
+  ],
+  "cells": {
+    "method": {
+      "P1": {
+        "kind": "summary",
+        "text": "把3D室内场景生成视为受空间与摆放常识约束的规划问题，用视觉语言模型在“问题树”上搜索：全局层按对象逐个放置，每个对象生成最多k个候选摆放，采用深度优先搜索，若某层所有候选都失败则回溯到上一层重试；为降低搜索深度，先把场景按房间—区域—地面物体—支撑物体四级层次分解，不同区域各自独立生成，支撑物体挂在其承载物上。局部层再把单个对象的定位拆成三步（选择锚点哪一侧、确定行或列、确定另一轴），每步也保留多个候选并由VLM评估中间结果，任一步树内搜索失败即向上报告该对象无法放置。为让VLM感知空间，将俯视图离散为网格并用不同emoji填充单元格，VLM通过说出emoji名称来给出位置；方向则从面向锚点、背向锚点、同向、反向等规则中选择，锚点由VLM指定摆放规则（沿墙、居中、靠角）。",
+        "citations": [
+          {
+            "paper_id": "P1",
+            "page": 1,
+            "para": 10,
+            "quote": "ning problem subject to spatial and layout common sense constraints. To solve the problem with a VLM, we propose a new global-local tree search algorithm. Globally, the method places each object seque",
+            "verified": true,
+            "label": "P1 · 第 1 页 · 第 10 段",
+            "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+          },
+          {
+            "paper_id": "P1",
+            "page": 1,
+            "para": 13,
+            "quote": "depth of the tree, we decompose the scene structure hierar-",
+            "verified": true,
+            "label": "P1 · 第 1 页 · 第 13 段",
+            "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+          },
+          {
+            "paper_id": "P1",
+            "page": 1,
+            "para": 15,
+            "quote": "supported object level. The algorithm independently generates the floor objects in different regions and supported objects placed on different floor objects. Locally, we also decompose the sub-task, t",
+            "verified": true,
+            "label": "P1 · 第 1 页 · 第 15 段",
+            "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+          },
+          {
+            "paper_id": "P1",
+            "page": 1,
+            "para": 19,
+            "quote": "grid and fill each cell with diverse emojis to make to cells",
+            "verified": true,
+            "label": "P1 · 第 1 页 · 第 19 段",
+            "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+          },
+          {
+            "paper_id": "P1",
+            "page": 4,
+            "para": 7,
+            "quote": "5.1. Global Tree Search Given the object set S′and the edge set E defined in the hierarchical scene representation, we aim to reason the orientation and location of each object.For orientations, we pr",
+            "verified": true,
+            "label": "P1 · 第 4 页 · 第 7 段",
+            "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+          }
+        ],
+        "state": "present",
+        "note": ""
+      },
+      "P2": {
+        "kind": "summary",
+        "text": "提出免训练LayoutGPT：把布局表示为层叠样式表（CSS）风格的文本程序，每个对象一行，选择器为类别名，声明部分给出位置、尺寸等属性；2D用left/top/width/height，3D扩展为长宽高、朝向、深度等，并将数值归一化到固定画布尺度（最大256像素）以便LLM理解。提示由任务指令、归一化的CSS示例和通过检索选取的上下文示例组成：2D按CLIP文本相似度选示例，3D按房间长宽差选取最相似房间布局并倒序排列。LLM直接以自回归方式生成布局，无需微调；生成的布局再交给下游布局到图像模型（如GLIGEN、ReCo）出图，或在3D中按类别、位置、朝向、尺寸检索物体并渲染。方法还展示了稠密布局规划、文本引导局部补全与反事实提示等应用。",
+        "citations": [
+          {
+            "paper_id": "P2",
+            "page": 2,
+            "para": 3,
+            "quote": "While one could additionally integrate models that synthesize images with the guidance of layouts [56,27], keypoints [27], or sketches [20,57], users still have to create fine-grained inputs on their",
+            "verified": true,
+            "label": "P2 · 第 2 页 · 第 3 段",
+            "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+          },
+          {
+            "paper_id": "P2",
+            "page": 4,
+            "para": 3,
+            "quote": "As is shown in Fig. 2, LayoutGPT prompts consist of three main components: task instructions, and in-context exemplars in CSS structures with normalization.CSS Structures In autoregressive layout gene",
+            "verified": true,
+            "label": "P2 · 第 4 页 · 第 3 段",
+            "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+          },
+          {
+            "paper_id": "P2",
+            "page": 4,
+            "para": 5,
+            "quote": "Following previous work [1,54], we select supporting demonstration exemplars for in-context learning based on retrieval results. Given a test condition Cj and a support set of demonstrations D“␣tpCk,",
+            "verified": true,
+            "label": "P2 · 第 4 页 · 第 5 段",
+            "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+          },
+          {
+            "paper_id": "P2",
+            "page": 4,
+            "para": 7,
+            "quote": "demonstrations with the top-k least distance measures and construct them as exemplars following the CSS structure in Fig. 2. These supporting examples are provided to GPT-3.5/4 in reverse order, with",
+            "verified": true,
+            "label": "P2 · 第 4 页 · 第 7 段",
+            "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+          },
+          {
+            "paper_id": "P2",
+            "page": 5,
+            "para": 3,
+            "quote": "For text-conditioned image synthesis, we utilize a layout-to-image generation model to generate images based on the generated layouts. As for each object layout in 3D scene synthesis, we retrieve a 3D",
+            "verified": true,
+            "label": "P2 · 第 5 页 · 第 3 段",
+            "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+          }
+        ],
+        "state": "present",
+        "note": ""
+      }
+    },
+    "dataset": {
+      "P1": {
+        "kind": "summary",
+        "text": "输入提示由ChatGPT生成，覆盖浴室、卧室、厨房、客厅四类场景，每类按小/中/大房间尺寸与家具描述构造，共120条提示（每类30条）；物体模型从Objaverse-1.0检索，检索流程沿用HoloDeck，结合CLIP视觉相似度、Sentence-BERT文本相似度与尺寸差异。实验用OpenAI GPT-4o API；搜索宽度做效果与成本折中：全局锚点k=3、其他对象k=1，局部侧向判定k=2、其余k=1。对比对象为HoloDeck与AnyHome；注意AnyHome官方代码不含细化阶段，因此只得到其粗结果。",
+        "citations": [
+          {
+            "paper_id": "P1",
+            "page": 6,
+            "para": 2,
+            "quote": "6.1. Setup Input Prompts.We leverage ChatGPT to produce textual prompts for four types of scenes: bathroom, bedroom, kitchen, and living room. Each prompt consists of room size(one of small, medium, o",
+            "verified": true,
+            "label": "P1 · 第 6 页 · 第 2 段",
+            "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+          },
+          {
+            "paper_id": "P1",
+            "page": 6,
+            "para": 5,
+            "quote": "120 prompts, with 30 prompts for each scene type. All the generated samples in our experiments originate from these prompts. Table 1 illustrates some example inputs in our experiment generated by Chat",
+            "verified": true,
+            "label": "P1 · 第 6 页 · 第 5 段",
+            "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+          },
+          {
+            "paper_id": "P1",
+            "page": 4,
+            "para": 6,
+            "quote": "place beside, and place around.To get the 3D object models in the object set, we retrieve them from the Objaverse-1.0 database [6]. We adopt the process outlined in HoloDeck [37]. We use the CLIP mode",
+            "verified": true,
+            "label": "P1 · 第 4 页 · 第 6 段",
+            "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+          },
+          {
+            "paper_id": "P1",
+            "page": 6,
+            "para": 17,
+            "quote": "stage, we only got coarse results for AnyHome.",
+            "verified": true,
+            "label": "P1 · 第 6 页 · 第 17 段",
+            "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+          }
+        ],
+        "state": "present",
+        "note": ""
+      },
+      "P2": {
+        "kind": "summary",
+        "text": "2D侧自建NSR-1K基准，提示来自MSCOCO，分模板式与自然语言两类，覆盖单类别计数、双类别计数、数量比较的数值推理以及左右上下等空间关系，每类给出训练/验证/测试数量（例如单类别测试114条、自然语言空间测试84条等），每条提示都有对应真值图像与布局标注。3D侧使用按ATISS流程预处理后的3D-FRONT更新版：卧室4273个场景、客厅841个场景，仅评估矩形户型，最终卧室训练/验证/测试为3397/453/423，客厅为690/98/53；条件为房间类型与房间尺寸，而非自由文本描述。",
+        "citations": [
+          {
+            "paper_id": "P2",
+            "page": 5,
+            "para": 1,
+            "quote": "Table 1: Dataset statistics and examples of the NSR-1K benchmark for image layout planning and text-to-image (T2I) generation with an emphasis on numerical and spatial reasoning. Task Type Example Pro",
+            "verified": true,
+            "label": "P2 · 第 5 页 · 第 1 段",
+            "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+          },
+          {
+            "paper_id": "P2",
+            "page": 5,
+            "para": 7,
+            "quote": "Datasets & BenchmarksTo evaluate the generations in terms of specified counts and spatial locations, we propose NSR-1K, a benchmark that includes template-based and human-written (natural) prompts fro",
+            "verified": true,
+            "label": "P2 · 第 5 页 · 第 7 段",
+            "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+          },
+          {
+            "paper_id": "P2",
+            "page": 8,
+            "para": 6,
+            "quote": "Datasets & Benchmarks For indoor scene synthesis, we use an updated version of the 3D-FRONT dataset [12,13] following ATISS [38]. After applying the same pre-processing operations, we end up with 4273",
+            "verified": true,
+            "label": "P2 · 第 8 页 · 第 6 段",
+            "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+          },
+          {
+            "paper_id": "P2",
+            "page": 20,
+            "para": 4,
+            "quote": "Due to the limitation in datasets, the conditions are room type and room size instead of text descriptions. While ATISS [38] utilizes the floor plan image as the input condition, LLMs are not compatib",
+            "verified": true,
+            "label": "P2 · 第 20 页 · 第 4 段",
+            "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+          }
+        ],
+        "state": "present",
+        "note": ""
+      }
+    },
+    "metric": {
+      "P1": {
+        "kind": "summary",
+        "text": "定量上沿用HoloDeck的做法计算CLIP分数：用OpenCLIP的ViT-L/14（LAION-2B预训练）计算场景俯视渲染图与模板“a top-down view of [scene type]”的余弦相似度并乘100；另外做用户研究，用倒数排名衡量真实感与常识合理性，15名标注者对同一输入的不同方法结果排序，越接近1表示越常排第一。消融中把全局与局部树搜索的k都设为1以退化为链式思维，并与标准输入输出式（IO）及CoT比较，同时报告CLIP分数与倒数排名。",
+        "citations": [
+          {
+            "paper_id": "P1",
+            "page": 6,
+            "para": 5,
+            "quote": "120 prompts, with 30 prompts for each scene type. All the generated samples in our experiments originate from these prompts. Table 1 illustrates some example inputs in our experiment generated by Chat",
+            "verified": true,
+            "label": "P1 · 第 6 页 · 第 5 段",
+            "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+          },
+          {
+            "paper_id": "P1",
+            "page": 6,
+            "para": 7,
+            "quote": "down view of [scene type]”. We multiply the similarities by",
+            "verified": true,
+            "label": "P1 · 第 6 页 · 第 7 段",
+            "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+          },
+          {
+            "paper_id": "P1",
+            "page": 6,
+            "para": 8,
+            "quote": "100 as the CLIP score.To qualitatively measure the methods, we calculate the reciprocal rank. We first render the scenes from the topdown view for each scene with Blender. Subsequently, we pair the re",
+            "verified": true,
+            "label": "P1 · 第 6 页 · 第 8 段",
+            "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+          },
+          {
+            "paper_id": "P1",
+            "page": 8,
+            "para": 11,
+            "quote": "on the reasoning paradigms on this task. (1) First, we use a standard Input-Output (IO) method akin to LayoutGPT [8].The IO method uses the room’s type, size, and description as input to directly prod",
+            "verified": true,
+            "label": "P1 · 第 8 页 · 第 11 段",
+            "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+          }
+        ],
+        "state": "present",
+        "note": ""
+      },
+      "P2": {
+        "kind": "summary",
+        "text": "2D布局评估按类别计数与空间位置计算精确率、召回率和准确率（空间关系以包围盒中心按左右上下四类判定）；图像层面先用GLIP检测物体再按计数或空间关系算准确率，并报告CLIP余弦相似度作参考。3D场景合成沿用ATISS的指标：预测与真值家具类别分布的KL散度、四个相机角度渲染图的FID，以及家具超出户型边界的越界率。另外在HRS-Bench上用基于色相的判别器评估颜色绑定准确率，并在尺寸比较任务上报告准确率。",
+        "citations": [
+          {
+            "paper_id": "P2",
+            "page": 5,
+            "para": 7,
+            "quote": "Datasets & BenchmarksTo evaluate the generations in terms of specified counts and spatial locations, we propose NSR-1K, a benchmark that includes template-based and human-written (natural) prompts fro",
+            "verified": true,
+            "label": "P2 · 第 5 页 · 第 7 段",
+            "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+          },
+          {
+            "paper_id": "P2",
+            "page": 8,
+            "para": 6,
+            "quote": "Datasets & Benchmarks For indoor scene synthesis, we use an updated version of the 3D-FRONT dataset [12,13] following ATISS [38]. After applying the same pre-processing operations, we end up with 4273",
+            "verified": true,
+            "label": "P2 · 第 8 页 · 第 6 段",
+            "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+          },
+          {
+            "paper_id": "P2",
+            "page": 7,
+            "para": 1,
+            "quote": "Table 3: Color binding accuracy evaluated on prompts from HRS-Bench [2]. We follow the benchmark and use a hue-based classifier to identify the color of generated objects.Attribute binding Accuracy (%",
+            "verified": true,
+            "label": "P2 · 第 7 页 · 第 1 段",
+            "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+          },
+          {
+            "paper_id": "P2",
+            "page": 19,
+            "para": 7,
+            "quote": "Performance on Size Comparison Reasoning Task We evaluate LayoutGPT’s reasoning ability regarding object size. We use the standard HRS benchmark [2] which is designed for benchmarking compositional te",
+            "verified": true,
+            "label": "P2 · 第 19 页 · 第 7 段",
+            "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+          }
+        ],
+        "state": "present",
+        "note": ""
+      }
+    },
+    "conclusion": {
+      "P1": {
+        "kind": "summary",
+        "text": "作者声称其方法在多数场景类型的CLIP分数上优于HoloDeck与AnyHome；但厨房场景比HoloDeck低0.24，作者推测因厨房布局多为沿墙摆放、物体间空间关系不明显。用户研究中其平均倒数排名0.793，高于HoloDeck的0.596与AnyHome的0.443，作者称在卧室和客厅等空间关系明显的场景优势更大。消融显示完整方法平均倒数排名0.750，优于IO的0.396和CoT的0.686；但CLIP分数相对CoT平均仅提升0.21，且在浴室和卧室略低于CoT，作者归因于为控制成本设定了较小的k、搜索不充分，以及回溯会剪掉含失败对象的局部最优解，而CoT会忽略失败对象。",
+        "citations": [
+          {
+            "paper_id": "P1",
+            "page": 6,
+            "para": 6,
+            "quote": "As shown in Figure 5, our proposed method outperforms HoloDeck and AnyHome in most of the scene types.HoloDeck and AnyHome rely on pre-defined rules for object placement, limiting their flexibility. I",
+            "verified": true,
+            "label": "P1 · 第 6 页 · 第 6 段",
+            "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+          },
+          {
+            "paper_id": "P1",
+            "page": 6,
+            "para": 11,
+            "quote": "Method Bathroom Bedroom Kitchen Living room Average 0.421 0.422 0.528 0.401 0.443 AnyHome±0.16±0.19±0.26±0.15±0.20 0.660 0.577 0.585 0.563 0.596 HoloDeck±0.27±0.24±0.27±0.23±0.25 0.751 0.834 0.719 0.8",
+            "verified": true,
+            "label": "P1 · 第 6 页 · 第 11 段",
+            "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+          },
+          {
+            "paper_id": "P1",
+            "page": 8,
+            "para": 3,
+            "quote": "which stands for the samples generated by our approach ranking 1/0.793�=�1.26 among the annotators. In addition, our method gets+0.360 and+0.197 reciprocal rank improvements on average compared with A",
+            "verified": true,
+            "label": "P1 · 第 8 页 · 第 3 段",
+            "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+          },
+          {
+            "paper_id": "P1",
+            "page": 8,
+            "para": 9,
+            "quote": "for both global and local tree search modules to make our approach degrade to CoT.We illustrate the results of user studies in Table 3. It shows our reasoning method achieves 0.75 reciprocal rank on a",
+            "verified": true,
+            "label": "P1 · 第 8 页 · 第 9 段",
+            "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+          }
+        ],
+        "state": "present",
+        "note": ""
+      },
+      "P2": {
+        "kind": "summary",
+        "text": "2D方面，LayoutGPT相对LayoutTransformer大幅领先；图像级GLIP准确率比端到端文生图模型高20–40%，CLIP相似度相对高1–6%；布局准确率接近人类绘制（数值推理86.33%对92.56%，空间推理91.73%对91.17%），作者据此认为可减轻用户手绘布局负担，并指出布局准确率与GLIP准确率的差距说明瓶颈主要在下游布局到图像生成与GLIP定位。3D方面，其卧室与客厅越界率低于ATISS（43.26%对49.88%；64.16%对83.02%），FID也更低（卧室28.37对30.02；客厅76.34对85.40），但KL散度不如ATISS，作者解释为LLM倾向回避罕见家具且上下文示例数量限制了其对家具分布的把握；作者还观察到客厅物体更多（约11对5）且训练样本仅690，属低资源场景。",
+        "citations": [
+          {
+            "paper_id": "P2",
+            "page": 6,
+            "para": 5,
+            "quote": "Quantitative Results As shown in Table 2, among the variants of LayoutGPT (#6-#9), GPT-3.5 achieves the best performance in numerical reasoning while GPT-4 performs the best in generating correct spat",
+            "verified": true,
+            "label": "P2 · 第 6 页 · 第 5 段",
+            "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+          },
+          {
+            "paper_id": "P2",
+            "page": 9,
+            "para": 3,
+            "quote": "For both bedrooms and living rooms planning, LayoutGPT attains lower out-of-bound rates than ATISS (bedrooms: 43.26% vs. 49.88%; living rooms: 64.16% vs. 83.02%), which verifies Layout-GPT’s spatial r",
+            "verified": true,
+            "label": "P2 · 第 9 页 · 第 3 段",
+            "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+          },
+          {
+            "paper_id": "P2",
+            "page": 9,
+            "para": 1,
+            "quote": "Table 5: Comparison of LayoutGPT with ATISS on indoor scene synthesis. “Random Scenes” means randomly sampling one training scene from the in-context demonstrations for each inference room sample. (*",
+            "verified": true,
+            "label": "P2 · 第 9 页 · 第 1 段",
+            "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+          }
+        ],
+        "state": "present",
+        "note": ""
+      }
+    }
+  },
+  "summary": [
+    {
+      "kind": "summary",
+      "text": "两者都绕开对3D场景数据集的有监督训练，把大模型当作布局规划器：P1用GPT-4o在显式的候选树上回溯搜索以纠正错误，P2用GPT-3.5/4通过上下文示例与CSS结构化表示一次前向生成布局。因而P1强调推理时搜索与错误恢复，P2强调提示表示与示例检索，二者的改进杠杆不同。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 1,
+          "para": 8,
+          "quote": "Large Vision-Language Models (VLMs), such as GPT-4, have achieved remarkable success across various fields.However, there are few studies on 3D indoor scene gener-",
+          "verified": true,
+          "label": "P1 · 第 1 页 · 第 8 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 4,
+          "para": 10,
+          "quote": "it as a tree search problem. To solve this, we propose our global tree search method to globally maintain this process.The global tree search method can be described as: (1) decompose the thoughts, (2",
+          "verified": true,
+          "label": "P1 · 第 4 页 · 第 10 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P2",
+          "page": 2,
+          "para": 3,
+          "quote": "While one could additionally integrate models that synthesize images with the guidance of layouts [56,27], keypoints [27], or sketches [20,57], users still have to create fine-grained inputs on their",
+          "verified": true,
+          "label": "P2 · 第 2 页 · 第 3 段",
+          "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+        },
+        {
+          "paper_id": "P2",
+          "page": 4,
+          "para": 3,
+          "quote": "As is shown in Fig. 2, LayoutGPT prompts consist of three main components: task instructions, and in-context exemplars in CSS structures with normalization.CSS Structures In autoregressive layout gene",
+          "verified": true,
+          "label": "P2 · 第 4 页 · 第 3 段",
+          "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "两者都重视中间表示对缩小语义鸿沟的作用，但方向相反：P1构造房间—区域—地面物体—支撑物体的层级场景表示以降低搜索深度；P2构造CSS程序化表示并做数值归一化，使每个属性值的物理含义对LLM可读。前者服务搜索效率，后者服务LLM对数值的理解。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 2,
+          "para": 1,
+          "quote": "fer 3D layouts from language based on common knowledge of indoor furnishing. For example, Feng et al. [8] propose LayoutGPT to generate the dimension, location, and orientation parameters for each obj",
+          "verified": true,
+          "label": "P1 · 第 2 页 · 第 1 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P2",
+          "page": 4,
+          "para": 3,
+          "quote": "As is shown in Fig. 2, LayoutGPT prompts consist of three main components: task instructions, and in-context exemplars in CSS structures with normalization.CSS Structures In autoregressive layout gene",
+          "verified": true,
+          "label": "P2 · 第 4 页 · 第 3 段",
+          "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+        },
+        {
+          "paper_id": "P2",
+          "page": 15,
+          "para": 2,
+          "quote": "In this section, we provide a detailed description of our prompt construction and instantiate instructions examples.Task instructions As is shown in Table 7, the specific task instructions start with",
+          "verified": true,
+          "label": "P2 · 第 15 页 · 第 2 段",
+          "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "评测覆盖面不同且不可直接横比：P1只做3D室内场景，用CLIP分数与15人用户研究的倒数排名对比HoloDeck与AnyHome；P2横跨2D图像布局与3D场景合成，2D用精确率/召回率/准确率、GLIP准确率与CLIP，3D用KL散度、FID与越界率并对比ATISS。两者指标与对比基线不同，不应把数字排成统一名次。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 6,
+          "para": 5,
+          "quote": "120 prompts, with 30 prompts for each scene type. All the generated samples in our experiments originate from these prompts. Table 1 illustrates some example inputs in our experiment generated by Chat",
+          "verified": true,
+          "label": "P1 · 第 6 页 · 第 5 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 6,
+          "para": 8,
+          "quote": "100 as the CLIP score.To qualitatively measure the methods, we calculate the reciprocal rank. We first render the scenes from the topdown view for each scene with Blender. Subsequently, we pair the re",
+          "verified": true,
+          "label": "P1 · 第 6 页 · 第 8 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P2",
+          "page": 5,
+          "para": 7,
+          "quote": "Datasets & BenchmarksTo evaluate the generations in terms of specified counts and spatial locations, we propose NSR-1K, a benchmark that includes template-based and human-written (natural) prompts fro",
+          "verified": true,
+          "label": "P2 · 第 5 页 · 第 7 段",
+          "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+        },
+        {
+          "paper_id": "P2",
+          "page": 8,
+          "para": 6,
+          "quote": "Datasets & Benchmarks For indoor scene synthesis, we use an updated version of the 3D-FRONT dataset [12,13] following ATISS [38]. After applying the same pre-processing operations, we end up with 4273",
+          "verified": true,
+          "label": "P2 · 第 8 页 · 第 6 段",
+          "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "两者在3D上暴露的短板可互补解释：P1作者承认较小k与回溯剪枝会牺牲局部解，导致CLIP分数相对CoT提升有限；P2作者承认其KL散度弱于ATISS，原因是上下文示例有限与对罕见家具的回避。前者指向搜索预算与剪枝策略，后者指向示例覆盖与分布拟合，均是未来可改进点。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 8,
+          "para": 9,
+          "quote": "for both global and local tree search modules to make our approach degrade to CoT.We illustrate the results of user studies in Table 3. It shows our reasoning method achieves 0.75 reciprocal rank on a",
+          "verified": true,
+          "label": "P1 · 第 8 页 · 第 9 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P2",
+          "page": 9,
+          "para": 3,
+          "quote": "For both bedrooms and living rooms planning, LayoutGPT attains lower out-of-bound rates than ATISS (bedrooms: 43.26% vs. 49.88%; living rooms: 64.16% vs. 83.02%), which verifies Layout-GPT’s spatial r",
+          "verified": true,
+          "label": "P2 · 第 9 页 · 第 3 段",
+          "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+        }
+      ]
+    }
+  ],
+  "caveats": [],
+  "generated_at": "2026-12-06T16:29:12+08:00",
+  "source_versions": {
+    "P1": 1,
+    "P2": 1
+  },
+  "reading": {
+    "paragraphs": 499,
+    "complete": true
+  }
+}

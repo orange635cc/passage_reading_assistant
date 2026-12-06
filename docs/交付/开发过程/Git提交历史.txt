@@ -1,0 +1,20 @@
+commit bb90d137d259636c4877ca72c70a54d4a458e98e
+Date: 2026-12-06T11:51:07+08:00
+Subject: feat: 原文侧栏、视觉解析、Agent 增强与元数据增强识别（r13–r17）
+
+commit 85a5a83e059b85891bf492625b6f24962e87d2ae
+Date: 2026-12-03T11:35:48+08:00
+Subject: 模型优先意图判断与 Agent 面板缺陷修复（r12）
+
+commit f5179873ec4f8ab12340ae25852d87dcedf6c28a
+Date: 2026-12-03T09:54:26+08:00
+Subject: 批次工作空间前端布局与交互重构（r11）
+
+commit 7413aa978233a45a906b68628c71c6e9f39f9081
+Date: 2026-12-03T00:18:02+08:00
+Subject: Agent 统一编排与双故障修复（r9 + r10）
+
+commit f2aa70723d0d2ed88b6edbdc767429920ef90fa4
+Date: 2026-12-02T19:53:23+08:00
+Subject: 文献阅读助手：本地单机 PDF 解析与阅读辅助服务
+

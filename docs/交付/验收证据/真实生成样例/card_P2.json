@@ -1,0 +1,433 @@
+{
+  "format_version": 1,
+  "card_id": "c_b63ab1267818",
+  "version": 1,
+  "status": "valid",
+  "mode": "model_reading",
+  "reading_revision": 3,
+  "paper_version": 1,
+  "header": {
+    "paper_id": "P2",
+    "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models",
+    "authors": [
+      "Feng"
+    ],
+    "year": 2023,
+    "venue": "未识别"
+  },
+  "sections": [
+    {
+      "name": "research_question",
+      "order": 0,
+      "items": [
+        {
+          "kind": "summary",
+          "text": "文本到图像与3D场景生成模型常难以忠实反映文本中的数量、位置和尺寸等组合性约束，而精确布局输入虽能提升可控性，却给用户带来繁重负担。论文因此提出让大语言模型仅凭文本条件自动生成布局，充当视觉规划器，以在用户效率与生成忠实度之间取得平衡。",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 1,
+              "para": 6,
+              "quote": "Attaining a high degree of user controllability in visual generation often requires intricate, fine-grained inputs like layouts. However, such inputs impose a substantial burden on users when compared",
+              "verified": true,
+              "label": "P2 · 第 1 页 · 第 6 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P2",
+              "page": 2,
+              "para": 2,
+              "quote": "Can Large Language Models (LLMs) comprehend visual concepts and generate plausible arrangments in visual spaces? Recently, LLMs have shown significant advancement in various reasoning skills[50,49] th",
+              "verified": true,
+              "label": "P2 · 第 2 页 · 第 2 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P2",
+              "page": 2,
+              "para": 3,
+              "quote": "While one could additionally integrate models that synthesize images with the guidance of layouts [56,27], keypoints [27], or sketches [20,57], users still have to create fine-grained inputs on their",
+              "verified": true,
+              "label": "P2 · 第 2 页 · 第 3 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "既有布局生成模型多依赖离散类别且对复杂文本推理能力有限，而现有LLM与图像生成模型协作的系统多限于程序调用或语言数据增强，未能通过布局中间表示提升组合忠实度。这构成了论文要填补的方法空白。",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 2,
+              "para": 2,
+              "quote": "Can Large Language Models (LLMs) comprehend visual concepts and generate plausible arrangments in visual spaces? Recently, LLMs have shown significant advancement in various reasoning skills[50,49] th",
+              "verified": true,
+              "label": "P2 · 第 2 页 · 第 2 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P2",
+              "page": 3,
+              "para": 2,
+              "quote": "Image Layout Generation Layout generation has been an important task for automatic graphical design for various scenarios, including indoor scenes [40,46], document layouts [59,60,15], and graphical u",
+              "verified": true,
+              "label": "P2 · 第 3 页 · 第 2 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "该问题的重要性在于：若LLM能理解视觉常识并生成可靠布局，就能把细粒度空间控制从用户手工绘制转交给语言模型，同时为2D图像与3D室内场景提供统一规划接口。",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 1,
+              "para": 6,
+              "quote": "Attaining a high degree of user controllability in visual generation often requires intricate, fine-grained inputs like layouts. However, such inputs impose a substantial burden on users when compared",
+              "verified": true,
+              "label": "P2 · 第 1 页 · 第 6 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P2",
+              "page": 2,
+              "para": 3,
+              "quote": "While one could additionally integrate models that synthesize images with the guidance of layouts [56,27], keypoints [27], or sketches [20,57], users still have to create fine-grained inputs on their",
+              "verified": true,
+              "label": "P2 · 第 2 页 · 第 3 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P2",
+              "page": 2,
+              "para": 6,
+              "quote": "•Experimental results show that LayoutGPT effectively improves counting and spatial relations faithfulness in 2D image generation and achieves strong performance in 3D indoor scene synthesis. Our expe",
+              "verified": true,
+              "label": "P2 · 第 2 页 · 第 6 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "method",
+      "order": 1,
+      "items": [
+        {
+          "kind": "summary",
+          "text": "LayoutGPT把场景中的每个物体表示为“类别+位置+尺寸（+朝向）”的元组，并将布局写成CSS样式程序：类别作选择器，位置与尺寸映射为left、top、width、height等属性。这样做的动机是让LLM利用代码训练中习得的格式理解每个数值的物理含义，而非面对无标注的扁平数值序列。",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 3,
+              "para": 6,
+              "quote": "Given a condition C, the goal of layout generation is to predict a set of tuples O“␣toj|j“1,2,ψ.ψ.ψ.ψ,ψnu where each tuple oj denotes the layout information of a 2D or 3D bounding box of object j. In",
+              "verified": true,
+              "label": "P2 · 第 3 页 · 第 6 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P2",
+              "page": 3,
+              "para": 8,
+              "quote": "3D scene synthesis, C specifies the room type and room size, oj consists of category cj, location",
+              "verified": true,
+              "label": "P2 · 第 3 页 · 第 8 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P2",
+              "page": 4,
+              "para": 3,
+              "quote": "As is shown in Fig. 2, LayoutGPT prompts consist of three main components: task instructions, and in-context exemplars in CSS structures with normalization.CSS Structures In autoregressive layout gene",
+              "verified": true,
+              "label": "P2 · 第 4 页 · 第 3 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "提示由任务指令、规范化处理和上下文示例三部分构成：数值按固定尺度归一化到最大256px，示例则通过检索选取与测试条件最相似的样本，并以最相似者置于末尾的顺序提供给GPT-3.5/4。3D任务中距离按房间长宽差度量，2D任务中用CLIP文本-图像相似度检索。",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 4,
+              "para": 3,
+              "quote": "As is shown in Fig. 2, LayoutGPT prompts consist of three main components: task instructions, and in-context exemplars in CSS structures with normalization.CSS Structures In autoregressive layout gene",
+              "verified": true,
+              "label": "P2 · 第 4 页 · 第 3 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P2",
+              "page": 4,
+              "para": 5,
+              "quote": "Following previous work [1,54], we select supporting demonstration exemplars for in-context learning based on retrieval results. Given a test condition Cj and a support set of demonstrations D“␣tpCk,",
+              "verified": true,
+              "label": "P2 · 第 4 页 · 第 5 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P2",
+              "page": 4,
+              "para": 7,
+              "quote": "demonstrations with the top-k least distance measures and construct them as exemplars following the CSS structure in Fig. 2. These supporting examples are provided to GPT-3.5/4 in reverse order, with",
+              "verified": true,
+              "label": "P2 · 第 4 页 · 第 7 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "生成布局后，2D图像任务将布局交给区域控制图像生成模型（如GLIGEN）出图；3D任务则按预测类别、位置、朝向和尺寸检索3D物体并直接渲染场景。整个方法无需训练，仅靠上下文学习注入视觉常识。",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 2,
+              "para": 3,
+              "quote": "While one could additionally integrate models that synthesize images with the guidance of layouts [56,27], keypoints [27], or sketches [20,57], users still have to create fine-grained inputs on their",
+              "verified": true,
+              "label": "P2 · 第 2 页 · 第 3 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P2",
+              "page": 5,
+              "para": 3,
+              "quote": "For text-conditioned image synthesis, we utilize a layout-to-image generation model to generate images based on the generated layouts. As for each object layout in 3D scene synthesis, we retrieve a 3D",
+              "verified": true,
+              "label": "P2 · 第 5 页 · 第 3 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "data",
+      "order": 2,
+      "items": [
+        {
+          "kind": "summary",
+          "text": "2D评估提出NSR-1K基准，提示来自MSCOCO，分数值推理与空间推理两类，含模板生成和自然语言提示；数值子任务覆盖单类别、双类别和比较关系，空间子任务覆盖左、右、上、下四类关系。评估同时报告布局层面的精确率、召回率、准确率以及图像层面的GLIP检测准确率和CLIP相似度。",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 2,
+              "para": 5,
+              "quote": "•We propose N umerical and S patial R easoning (NSR-1K) benchmark that includes prompts characterizing counting and positional relations for text-to-image generation.",
+              "verified": true,
+              "label": "P2 · 第 2 页 · 第 5 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P2",
+              "page": 5,
+              "para": 1,
+              "quote": "Table 1: Dataset statistics and examples of the NSR-1K benchmark for image layout planning and text-to-image (T2I) generation with an emphasis on numerical and spatial reasoning. Task Type Example Pro",
+              "verified": true,
+              "label": "P2 · 第 5 页 · 第 1 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P2",
+              "page": 5,
+              "para": 7,
+              "quote": "Datasets & BenchmarksTo evaluate the generations in terms of specified counts and spatial locations, we propose NSR-1K, a benchmark that includes template-based and human-written (natural) prompts fro",
+              "verified": true,
+              "label": "P2 · 第 5 页 · 第 7 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "2D实验对比端到端T2I模型（Stable Diffusion、Attend-and-Excite）、两阶段系统（LayoutTransformer+GLIGEN）以及真值布局和人工绘制布局作为上界；每个提示生成五份布局/图像，数值推理共3810张、空间推理共1415张。",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 5,
+              "para": 9,
+              "quote": "generate layouts first and then apply GLIGEN [27] as the layout-to-image model. We also evaluate ground truth layouts and human-drawn layouts as the theoretical upper bounds. The human-drawn layouts a",
+              "verified": true,
+              "label": "P2 · 第 5 页 · 第 9 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P2",
+              "page": 15,
+              "para": 5,
+              "quote": "For each prompt, we generate five different layouts/images using baselines or LayoutGPT and thus result in 3810 images for numerical reasoning and 1415 images for spatial reasoning in all reported eva",
+              "verified": true,
+              "label": "P2 · 第 15 页 · 第 5 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "3D室内场景实验使用预处理后的3D-FRONT数据集，含4273个卧室场景和841个客厅场景，仅保留矩形平面图，最终卧室训练/验证/测试为3397/453/423，客厅为690/98/53；评估指标包括家具类别分布的KL散度、四视角渲染的FID以及越界率。",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 8,
+              "para": 6,
+              "quote": "Datasets & Benchmarks For indoor scene synthesis, we use an updated version of the 3D-FRONT dataset [12,13] following ATISS [38]. After applying the same pre-processing operations, we end up with 4273",
+              "verified": true,
+              "label": "P2 · 第 8 页 · 第 6 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conclusion",
+      "order": 3,
+      "items": [
+        {
+          "kind": "summary",
+          "text": "在2D数值与空间推理上，LayoutGPT显著优于监督式LayoutTransformer：例如GPT-3.5布局准确率数值86.33%、空间82.54%，而LayoutTransformer分别为22.26%和6.36%；与下游图像模型结合后，GLIP图像准确率比端到端T2I模型高20–40%。",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 6,
+              "para": 2,
+              "quote": "TextÑLayoutÑImage 5 LayoutTransformer [17] 75.70 61.69 22.26 40.55 0.247 6.36 28.13 0.241 6 LayoutGPT (GPT-3.5)94.81 96.49 86.33 51.20 0.258 82.54 52.86 0.264 7 LayoutGPT (Codex) 90.19 88.29 72.02 46.",
+              "verified": true,
+              "label": "P2 · 第 6 页 · 第 2 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P2",
+              "page": 6,
+              "para": 5,
+              "quote": "Quantitative Results As shown in Table 2, among the variants of LayoutGPT (#6-#9), GPT-3.5 achieves the best performance in numerical reasoning while GPT-4 performs the best in generating correct spat",
+              "verified": true,
+              "label": "P2 · 第 6 页 · 第 5 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "LayoutGPT的布局准确率接近人工用户：数值推理86.33%对92.56%，空间推理91.73%对91.17%，说明其有潜力替用户自动绘制布局；但布局准确率与GLIP图像准确率之间的差距表明瓶颈主要在下游布局引导图像生成与检测环节。",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 6,
+              "para": 5,
+              "quote": "Quantitative Results As shown in Table 2, among the variants of LayoutGPT (#6-#9), GPT-3.5 achieves the best performance in numerical reasoning while GPT-4 performs the best in generating correct spat",
+              "verified": true,
+              "label": "P2 · 第 6 页 · 第 5 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "3D场景合成中，LayoutGPT相比监督式ATISS取得更低的越界率（卧室43.26%对49.88%，客厅约64%对83.02%）和更低FID（卧室28.37对30.02，客厅76.34对85.40），但KL散度更高，说明其家具类别分布拟合不如ATISS。",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 9,
+              "para": 1,
+              "quote": "Table 5: Comparison of LayoutGPT with ATISS on indoor scene synthesis. “Random Scenes” means randomly sampling one training scene from the in-context demonstrations for each inference room sample. (*",
+              "verified": true,
+              "label": "P2 · 第 9 页 · 第 1 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P2",
+              "page": 9,
+              "para": 3,
+              "quote": "For both bedrooms and living rooms planning, LayoutGPT attains lower out-of-bound rates than ATISS (bedrooms: 43.26% vs. 49.88%; living rooms: 64.16% vs. 83.02%), which verifies Layout-GPT’s spatial r",
+              "verified": true,
+              "label": "P2 · 第 9 页 · 第 3 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "limitation",
+      "order": 4,
+      "items": [
+        {
+          "kind": "summary",
+          "text": "作者承认当前工作主要覆盖2D/3D边界框布局，仅对关键点做了初步尝试，分割掩码、深度图等其他空间控制方式尚未整合；且方法聚焦视觉生成，缺少处理分类、理解等更广泛视觉任务的统一框架。",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 23,
+              "para": 2,
+              "quote": "generation, such as segmentation masks and depth maps. Future work could explore integrating LLMs with these alternative visual control mechanisms to broaden the scope of visual planning capabilities.",
+              "verified": true,
+              "label": "P2 · 第 23 页 · 第 2 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "3D场景合成中LayoutGPT的KL散度高于ATISS，作者归因于上下文示例数量有限、模型倾向回避示例中少见的家具，导致对整体家具分布观测不足；此外归一化不当会使LLM直接复制示例数值，造成越界。",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 9,
+              "para": 3,
+              "quote": "For both bedrooms and living rooms planning, LayoutGPT attains lower out-of-bound rates than ATISS (bedrooms: 43.26% vs. 49.88%; living rooms: 64.16% vs. 83.02%), which verifies Layout-GPT’s spatial r",
+              "verified": true,
+              "label": "P2 · 第 9 页 · 第 3 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P2",
+              "page": 10,
+              "para": 12,
+              "quote": "that normalization (#4) is the most critical component for suppressing the out-of-bound rate while the CSS structure is also effective. We observe that LLMs occasionally copy attribute values directly",
+              "verified": true,
+              "label": "P2 · 第 10 页 · 第 12 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "论文报告了典型失败案例：双类别或比较类数值提示下模型倾向于预测过小边界框以塞入有限画布，进而使下游图像模型难以在区域内正确放置物体；3D场景中仍会出现越界、物体重叠以及床头柜同侧摆放等错误。",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 19,
+              "para": 9,
+              "quote": "Fig. 12 shows typical failure cases in numerical and spatial relations. As previously discussed, we observe in Table 10 that numerical prompts that involves two type of objects (“Two Categories”and “C",
+              "verified": true,
+              "label": "P2 · 第 19 页 · 第 9 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P2",
+              "page": 21,
+              "para": 8,
+              "quote": "While LayoutGPT achieves comparable results as ATISS, LayoutGPT cannot avoid typical failure cases as shown in Fig. 14, such as out-of-bound furniture and overlapped objects. Fig. 14 (right)shows an i",
+              "verified": true,
+              "label": "P2 · 第 21 页 · 第 8 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "generated_at": "2026-12-06T16:28:41+08:00",
+  "reading": {
+    "paragraphs": 302,
+    "complete": true
+  }
+}

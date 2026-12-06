@@ -1,0 +1,83 @@
+{
+  "trace_id": "tr_4520a000330b",
+  "occurred_at": "2026-12-06T22:17:44+08:00",
+  "trigger_source": "natural_language",
+  "intent": {
+    "category": "comparison",
+    "judge_method": "rule",
+    "reason": "rule:comparison:差异"
+  },
+  "batch_id": "b_20261206221628_7712",
+  "paper_ids": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5"
+  ],
+  "source_versions": {
+    "P1": 1,
+    "P2": 1,
+    "P3": 1,
+    "P4": 1,
+    "P5": 1
+  },
+  "skill": {
+    "name": "paper-comparison",
+    "hash": "9e80f5039d06c6a1d7079398c8af7ca31d94f0e31d09ecd2cc5e8e5e89537ae2"
+  },
+  "tool_calls": [],
+  "mode": "model_reading",
+  "steps": [
+    {
+      "step": 1,
+      "action": "load_skill",
+      "outcome": "paper-comparison",
+      "elapsed_ms": 3
+    },
+    {
+      "step": 2,
+      "action": "load_skill",
+      "outcome": "ok hash=9e80f503…537ae2",
+      "elapsed_ms": 4
+    },
+    {
+      "step": 3,
+      "action": "validate_scope",
+      "outcome": "papers=['P1', 'P2', 'P3', 'P4', 'P5'] versions={'P1': 1, 'P2': 1, 'P3': 1, 'P4': 1, 'P5': 1}",
+      "elapsed_ms": 4
+    },
+    {
+      "step": 4,
+      "action": "generate_async",
+      "outcome": "task=k_aa428261ca95",
+      "elapsed_ms": 4
+    },
+    {
+      "step": 5,
+      "action": "citation_check",
+      "outcome": "total=96 verified=96 removed=0",
+      "elapsed_ms": 62295
+    }
+  ],
+  "citation_check": {
+    "total": 96,
+    "verified": 96,
+    "removed": 0
+  },
+  "result_id": "t_bb121577f954",
+  "status": "success",
+  "termination_reason": "completed",
+  "environment": "production",
+  "format_version": 1,
+  "task_id": "k_aa428261ca95",
+  "finished_at": "2026-12-06T22:18:41+08:00",
+  "adaptations": [
+    "比较矩阵缺证据单元格沿用既有口径呈现（含历史文案兼容）",
+    "技能驱动链路的缺证据文案采用技能口径「未在当前可读证据中检索到充分依据」；历史数据文案保持兼容读取（AR-22 双口径）"
+  ],
+  "result_ref": {
+    "type": "table",
+    "table_id": "t_bb121577f954"
+  }
+}

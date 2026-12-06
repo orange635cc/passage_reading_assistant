@@ -1,0 +1,48 @@
+{
+  "route": "conversation",
+  "status": "success",
+  "message": "P1、P2的对比表正在生成。",
+  "planner": "model",
+  "responses": [
+    {
+      "trace_id": "tr_f0698c32328e",
+      "intent": {
+        "category": "comparison",
+        "judge_method": "rule",
+        "reason": "rule:comparison:action",
+        "paper_ids": [
+          "P1",
+          "P2"
+        ]
+      },
+      "route": "comparison",
+      "status": "running",
+      "termination_reason": null,
+      "mode": "model_reading",
+      "skill": {
+        "name": "paper-comparison",
+        "hash": "9e80f5039d06c6a1d7079398c8af7ca31d94f0e31d09ecd2cc5e8e5e89537ae2"
+      },
+      "tool_calls": [],
+      "citation_check": {
+        "total": 0,
+        "verified": 0,
+        "removed": 0
+      },
+      "result_id": null,
+      "task_id": "k_05b4661738f4",
+      "adaptations": [],
+      "elapsed_ms": 5019,
+      "notice": "生成任务进行中，请轮询 GET /api/v1/tasks/k_05b4661738f4 获取终态。"
+    }
+  ],
+  "operations": [
+    {
+      "action": "compare",
+      "paper_ids": [
+        "P1",
+        "P2"
+      ]
+    }
+  ]
+}

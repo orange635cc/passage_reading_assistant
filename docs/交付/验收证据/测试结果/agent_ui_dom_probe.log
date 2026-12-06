@@ -1,0 +1,4 @@
+PASS: quote payload + sent bubble + immediate clear + failure restore + QA feature delivery/reopen + per-paper PDF buttons
+PASS: actual workspace receives QA, selects feature tab, and refreshes on consecutive Agent requests
+PASS: pending Agent card task completes and refreshes the actual feature view without reopening batch
+PASS: comparison and metadata tool results select and fill the actual feature views

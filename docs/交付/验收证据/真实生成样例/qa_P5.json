@@ -1,0 +1,923 @@
+{
+  "mode": "model_reading",
+  "degraded": false,
+  "scope": {
+    "papers": [
+      "P5"
+    ],
+    "pages_searched": 11,
+    "determination": "hit"
+  },
+  "groups": [
+    {
+      "title": "回答",
+      "paper_id": "",
+      "points": [
+        {
+          "kind": "summary",
+          "text": "论文针对的问题：具身智能训练依赖3D模拟环境，但现有环境靠人工设计、3D扫描或硬编码程序化生成，需要大量专业人力，场景类型和多样性有限；近期文本驱动3D生成方法又常有网格畸变等伪影，且缺乏具身智能所需的可交互性，或只针对户型、物体摆放等单一子任务、依赖特定数据集。HOLODECK旨在用文本提示全自动生成多样、可定制、可交互的3D具身环境。",
+          "citations": [
+            {
+              "paper_id": "P5",
+              "page": 2,
+              "para": 3,
+              "quote": "The predominant approach in training embodied agents involves learning in simulators [7,20,23,35,40,51]. Generating realistic, diverse, and interactive 3D environments plays a crucial role in the succ",
+              "verified": true,
+              "label": "P5 · 第 2 页 · 第 3 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 3,
+              "para": 2,
+              "quote": "as 3D-FRONT [11] restricts their applicability. Recently,Large Language Models (LLMs) were shown to be useful in generating 3D scene layouts [9,26]. However, their methods of having LLMs directly outp",
+              "verified": true,
+              "label": "P5 · 第 3 页 · 第 2 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 2,
+              "para": 4,
+              "quote": "the desk for “a fan of Star Wars”. Beyond object selection and layout design, HOLODECK showcases its versatility in style customization, such as creating a scene in a “Victorianstyle” by applying appr",
+              "verified": true,
+              "label": "P5 · 第 2 页 · 第 4 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "总体思路：HOLODECK构建在AI2-THOR之上并引入Objaverse资产库（含PROC THOR资产共51,464个标注资产），以GPT-4作为常识与空间知识来源，把一句话描述逐模块转化为场景的低层参数；每个模块的提示由任务描述、输出格式和单样本示例三部分组成。",
+          "citations": [
+            {
+              "paper_id": "P5",
+              "page": 3,
+              "para": 4,
+              "quote": "HOLODECK is a promptable system based on AI2-THOR [6,23], enriched with massive assets from Objaverse [8], which can produce diverse, customized, and interactive Embodied AI environments with the guid",
+              "verified": true,
+              "label": "P5 · 第 3 页 · 第 4 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 6,
+              "para": 4,
+              "quote": "Leveraging Objaverse Assets, HOLODECK is able to support the creation of diverse and customized scenes. We curate a subset of assets suitable for indoor design from Objaverse 1.0. These assets are fur",
+              "verified": true,
+              "label": "P5 · 第 6 页 · 第 4 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 4,
+              "para": 4,
+              "quote": "Overall Prompt Design. Each module in Figure 2 takes information from a language model and converts it to elements included in the final layout. An LLM prompt is designed for each module with three el",
+              "verified": true,
+              "label": "P5 · 第 4 页 · 第 4 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "四个构造模块依次工作：(1)地板与墙体模块让GPT-4以矩形四角坐标直接给出多房间户型，并从236种材质×148种颜色中选择地板墙面材质；(2)门窗模块分别查询LLM生成门洞窗洞，匹配40种门样式、21种窗型并可调尺寸、高度、数量；(3)物体选择模块由LLM给出物体描述与尺寸（如“60×60×180 cm的猫爬架”），用CLIP视觉相似度、Sentence-BERT文本相似度和包围盒尺寸从Objaverse检索最匹配资产；(4)基于约束的布局模块负责物体位置与朝向。",
+          "citations": [
+            {
+              "paper_id": "P5",
+              "page": 4,
+              "para": 7,
+              "quote": "modules to yield low-level specifications of the scene.The Floor & Wall Module, illustrated in the first panel of Figure 2, is responsible for creating floor plans, constructing wall structures, and s",
+              "verified": true,
+              "label": "P5 · 第 4 页 · 第 7 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 4,
+              "para": 5,
+              "quote": "prompt-appropriate, intricate, multi-room floor plans.This module also chooses materials for the floors and walls, which is crucial for enhancing the realism of environments. HOLODECK can match LLM pr",
+              "verified": true,
+              "label": "P5 · 第 4 页 · 第 5 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 4,
+              "para": 10,
+              "quote": "The Doorway & Window Module, illustrated in the second panel of Figure 2, is responsible for proposing room connections and windows. Each of these two properties is queried separately from the LLM. Th",
+              "verified": true,
+              "label": "P5 · 第 4 页 · 第 10 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 5,
+              "para": 4,
+              "quote": "objects in the scene. Queries are constructed with LLM-proposed descriptions and dimensions, like “multi-level cat tower, 60×60×180 (cm)” to retrieve the optimal asset from Objaverse. The retrieval fu",
+              "verified": true,
+              "label": "P5 · 第 5 页 · 第 4 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "布局机制是本文方法核心：不让LLM直接输出绝对坐标（易出界、碰撞），而让LLM生成物体间空间关系约束——预定义五类十种约束（全局edge/middle，距离near/far，位置in front of/above等，对齐center aligned，旋转face to），为每个物体选约束子集构成房间场景图；约束被分为软约束（允许在不可满足时违反）和硬约束（禁止碰撞、物体须在房间边界内）。求解时先把约束转成数学条件，由LLM指定锚点物体，再用深度优先搜索自回归地为其余物体找满足全部硬约束的放置；在固定30秒内多次执行得到多个候选布局，返回满足约束总数最多的一个；线性约束下也可用MILP求解器（实验中用DFS）。",
+          "citations": [
+            {
+              "paper_id": "P5",
+              "page": 5,
+              "para": 13,
+              "quote": "directly provide the absolute value of the object’s bounding box. However, when attempting to place a diverse lot of assets within environments, this method frequently leads to out-of-boundary errors",
+              "verified": true,
+              "label": "P5 · 第 5 页 · 第 13 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 5,
+              "para": 14,
+              "quote": "x or y coordinate). To find layouts that satisfy constraints sampled by LLMs, we adopt an optimization algorithm to place objects autoregressively. The algorithm first uses LLM to identify an anchor o",
+              "verified": true,
+              "label": "P5 · 第 5 页 · 第 14 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 5,
+              "para": 5,
+              "quote": "of, above, on top of; (4) Alignment: center aligned and (5)Rotation: face to. LLM selects a subset of constraints for each object, forming a scene graph for the room (examples shown in Figure 7). Thos",
+              "verified": true,
+              "label": "P5 · 第 5 页 · 第 5 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 5,
+              "para": 8,
+              "quote": "ensure that all objects are within the room’s boundaries.",
+              "verified": true,
+              "label": "P5 · 第 5 页 · 第 8 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 5,
+              "para": 15,
+              "quote": "prompt as shown in Figure 8.(30 seconds) to get multiple candidate layouts and return the",
+              "verified": true,
+              "label": "P5 · 第 5 页 · 第 15 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "实验验证：680名研究生参与三项用户研究。(a)住宅场景与PROC THOR对比，120对场景中HOLODECK在资产选择59.8%、布局连贯性56.9%、总体偏好64.4%上占优，CLIP分数也大幅超过PROC THOR并接近人工设计的iTHOR；(b)在MIT Scenes的52类场景上评分，HOLODECK在超过一半（28/52）的场景类型上得分高于PROC THOR在住宅场景的表现；(c)布局消融显示约束方法的平均倒数排名0.706，优于LLM直接给绝对坐标（0.364）、随机（0.369）和贴墙（0.645），绝对坐标法因碰撞和出界常被评差。",
+          "citations": [
+            {
+              "paper_id": "P5",
+              "page": 6,
+              "para": 6,
+              "quote": "We conduct comprehensive human evaluations to assess the quality of HOLODECK scenes, with a total of 680 graduate students participating in three user studies: (1) a comparative analysis on residentia",
+              "verified": true,
+              "label": "P5 · 第 6 页 · 第 6 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 6,
+              "para": 9,
+              "quote": "as the prompt to generate the scenes. We pair scenes of the same scene type from the two systems, resulting in 120 paired scenes for human evaluation. For each paired scene, we display two shuffled to",
+              "verified": true,
+              "label": "P5 · 第 6 页 · 第 9 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 6,
+              "para": 10,
+              "quote": "Humans prefer HOLODECK over PROC THOR. Figure 9 presents a clear preference for HOLODECK in the comparative human evaluation against PROC THOR, with a majority of annotators favoring HOLODECK for Asse",
+              "verified": true,
+              "label": "P5 · 第 6 页 · 第 10 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 7,
+              "para": 21,
+              "quote": "pared to PROC THOR’s performance in residential scenes,HOLODECK achieves higher human preference scores over half of (28 out of 52) the diverse scenes. Given that PROC-THOR relies on human-defined rul",
+              "verified": true,
+              "label": "P5 · 第 7 页 · 第 21 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 7,
+              "para": 9,
+              "quote": "CONSTRAINT 0.696 0.745 0.654 0.728 0.706",
+              "verified": true,
+              "label": "P5 · 第 7 页 · 第 9 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "具身应用：作者构建了由两位数字艺术家设计的NOVELTY THOR基准（Office、Daycare、Music Room、Gym、Arcade五类共10个场景、92种物体），用PROC THOR-10K预训练的ObjectNav模型，在HOLODECK为每类自动生成的100个场景上微调后零样本评测。表2中+HOLODECK平均Success 20.40%、SPL 0.127，优于+OBJAVERSE（18.40%/0.110）、PROC THOR（4.11%/0.015）和随机（3.71%/0.037）；在Office、Daycare、Music Room上优势明显，在Gym和Arcade上与+OBJAVERSE相近，作者将其归因于两者差异主要在物体摆放。",
+          "citations": [
+            {
+              "paper_id": "P5",
+              "page": 8,
+              "para": 11,
+              "quote": "As illustrated in Figure 12, one application of HOLODECK is",
+              "verified": true,
+              "label": "P5 · 第 8 页 · 第 11 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 8,
+              "para": 19,
+              "quote": "igate toward a specific object category. As existing benchmarks [5,6,38] for ObjectNav consider only household environments and support a very limited collection of object types (16 object types in to",
+              "verified": true,
+              "label": "P5 · 第 8 页 · 第 19 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 8,
+              "para": 2,
+              "quote": "Method Success SPL Success SPL Success SPL Success SPL Success SPL Success SPL",
+              "verified": true,
+              "label": "P5 · 第 8 页 · 第 2 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 8,
+              "para": 6,
+              "quote": "18.79 0.101 13.21 0.076 17.02 0.093 18.40 0.110 11.84 0.069 20.40 0.127",
+              "verified": true,
+              "label": "P5 · 第 8 页 · 第 6 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 8,
+              "para": 14,
+              "quote": "on average and surpasses baselines with considerable margins on Office, Daycare, and Music Room. On Gym and",
+              "verified": true,
+              "label": "P5 · 第 8 页 · 第 14 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "局限（多为作者自述与实验观察）：(1)HOLODECK在需要复杂布局的场景（如restaurant）或Objaverse中缺少特有资产的场景（如牙科诊所的“牙科X光机”）上表现吃力，作者提出未来需扩充资产并引入更复杂的布局算法；(2)受PROC THOR框架限制，需要游泳池、地铁等特殊结构的场景类型在评测中被过滤；(3)门窗模块受限的样式数量与资产库覆盖面构成隐含边界；(4)布局搜索是在30秒固定时间内返回候选，属于启发式求解，不保证全局最优。",
+          "citations": [
+            {
+              "paper_id": "P5",
+              "page": 7,
+              "para": 24,
+              "quote": "gles with scenes requiring more complex layouts such as",
+              "verified": true,
+              "label": "P5 · 第 7 页 · 第 24 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 7,
+              "para": 25,
+              "quote": "Constraint-based layout is more reliable. Table 1 reports the Mean Reciprocal Rank of different layout design meth-",
+              "verified": true,
+              "label": "P5 · 第 7 页 · 第 25 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 7,
+              "para": 29,
+              "quote": "work can improve the system by incorporating more assets and introducing more sophisticated layout algorithms.",
+              "verified": true,
+              "label": "P5 · 第 7 页 · 第 29 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 6,
+              "para": 21,
+              "quote": "Limited by the PROC THOR framework, we filter those scenes types that require special structures such as swimming pool, subway, etc.",
+              "verified": true,
+              "label": "P5 · 第 6 页 · 第 21 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P5",
+              "page": 5,
+              "para": 15,
+              "quote": "prompt as shown in Figure 8.(30 seconds) to get multiple candidate layouts and return the",
+              "verified": true,
+              "label": "P5 · 第 5 页 · 第 15 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "points": [
+    {
+      "kind": "summary",
+      "text": "论文针对的问题：具身智能训练依赖3D模拟环境，但现有环境靠人工设计、3D扫描或硬编码程序化生成，需要大量专业人力，场景类型和多样性有限；近期文本驱动3D生成方法又常有网格畸变等伪影，且缺乏具身智能所需的可交互性，或只针对户型、物体摆放等单一子任务、依赖特定数据集。HOLODECK旨在用文本提示全自动生成多样、可定制、可交互的3D具身环境。",
+      "citations": [
+        {
+          "paper_id": "P5",
+          "page": 2,
+          "para": 3,
+          "quote": "The predominant approach in training embodied agents involves learning in simulators [7,20,23,35,40,51]. Generating realistic, diverse, and interactive 3D environments plays a crucial role in the succ",
+          "verified": true,
+          "label": "P5 · 第 2 页 · 第 3 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 3,
+          "para": 2,
+          "quote": "as 3D-FRONT [11] restricts their applicability. Recently,Large Language Models (LLMs) were shown to be useful in generating 3D scene layouts [9,26]. However, their methods of having LLMs directly outp",
+          "verified": true,
+          "label": "P5 · 第 3 页 · 第 2 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 2,
+          "para": 4,
+          "quote": "the desk for “a fan of Star Wars”. Beyond object selection and layout design, HOLODECK showcases its versatility in style customization, such as creating a scene in a “Victorianstyle” by applying appr",
+          "verified": true,
+          "label": "P5 · 第 2 页 · 第 4 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "总体思路：HOLODECK构建在AI2-THOR之上并引入Objaverse资产库（含PROC THOR资产共51,464个标注资产），以GPT-4作为常识与空间知识来源，把一句话描述逐模块转化为场景的低层参数；每个模块的提示由任务描述、输出格式和单样本示例三部分组成。",
+      "citations": [
+        {
+          "paper_id": "P5",
+          "page": 3,
+          "para": 4,
+          "quote": "HOLODECK is a promptable system based on AI2-THOR [6,23], enriched with massive assets from Objaverse [8], which can produce diverse, customized, and interactive Embodied AI environments with the guid",
+          "verified": true,
+          "label": "P5 · 第 3 页 · 第 4 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 6,
+          "para": 4,
+          "quote": "Leveraging Objaverse Assets, HOLODECK is able to support the creation of diverse and customized scenes. We curate a subset of assets suitable for indoor design from Objaverse 1.0. These assets are fur",
+          "verified": true,
+          "label": "P5 · 第 6 页 · 第 4 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 4,
+          "para": 4,
+          "quote": "Overall Prompt Design. Each module in Figure 2 takes information from a language model and converts it to elements included in the final layout. An LLM prompt is designed for each module with three el",
+          "verified": true,
+          "label": "P5 · 第 4 页 · 第 4 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "四个构造模块依次工作：(1)地板与墙体模块让GPT-4以矩形四角坐标直接给出多房间户型，并从236种材质×148种颜色中选择地板墙面材质；(2)门窗模块分别查询LLM生成门洞窗洞，匹配40种门样式、21种窗型并可调尺寸、高度、数量；(3)物体选择模块由LLM给出物体描述与尺寸（如“60×60×180 cm的猫爬架”），用CLIP视觉相似度、Sentence-BERT文本相似度和包围盒尺寸从Objaverse检索最匹配资产；(4)基于约束的布局模块负责物体位置与朝向。",
+      "citations": [
+        {
+          "paper_id": "P5",
+          "page": 4,
+          "para": 7,
+          "quote": "modules to yield low-level specifications of the scene.The Floor & Wall Module, illustrated in the first panel of Figure 2, is responsible for creating floor plans, constructing wall structures, and s",
+          "verified": true,
+          "label": "P5 · 第 4 页 · 第 7 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 4,
+          "para": 5,
+          "quote": "prompt-appropriate, intricate, multi-room floor plans.This module also chooses materials for the floors and walls, which is crucial for enhancing the realism of environments. HOLODECK can match LLM pr",
+          "verified": true,
+          "label": "P5 · 第 4 页 · 第 5 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 4,
+          "para": 10,
+          "quote": "The Doorway & Window Module, illustrated in the second panel of Figure 2, is responsible for proposing room connections and windows. Each of these two properties is queried separately from the LLM. Th",
+          "verified": true,
+          "label": "P5 · 第 4 页 · 第 10 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 5,
+          "para": 4,
+          "quote": "objects in the scene. Queries are constructed with LLM-proposed descriptions and dimensions, like “multi-level cat tower, 60×60×180 (cm)” to retrieve the optimal asset from Objaverse. The retrieval fu",
+          "verified": true,
+          "label": "P5 · 第 5 页 · 第 4 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "布局机制是本文方法核心：不让LLM直接输出绝对坐标（易出界、碰撞），而让LLM生成物体间空间关系约束——预定义五类十种约束（全局edge/middle，距离near/far，位置in front of/above等，对齐center aligned，旋转face to），为每个物体选约束子集构成房间场景图；约束被分为软约束（允许在不可满足时违反）和硬约束（禁止碰撞、物体须在房间边界内）。求解时先把约束转成数学条件，由LLM指定锚点物体，再用深度优先搜索自回归地为其余物体找满足全部硬约束的放置；在固定30秒内多次执行得到多个候选布局，返回满足约束总数最多的一个；线性约束下也可用MILP求解器（实验中用DFS）。",
+      "citations": [
+        {
+          "paper_id": "P5",
+          "page": 5,
+          "para": 13,
+          "quote": "directly provide the absolute value of the object’s bounding box. However, when attempting to place a diverse lot of assets within environments, this method frequently leads to out-of-boundary errors",
+          "verified": true,
+          "label": "P5 · 第 5 页 · 第 13 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 5,
+          "para": 14,
+          "quote": "x or y coordinate). To find layouts that satisfy constraints sampled by LLMs, we adopt an optimization algorithm to place objects autoregressively. The algorithm first uses LLM to identify an anchor o",
+          "verified": true,
+          "label": "P5 · 第 5 页 · 第 14 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 5,
+          "para": 5,
+          "quote": "of, above, on top of; (4) Alignment: center aligned and (5)Rotation: face to. LLM selects a subset of constraints for each object, forming a scene graph for the room (examples shown in Figure 7). Thos",
+          "verified": true,
+          "label": "P5 · 第 5 页 · 第 5 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 5,
+          "para": 8,
+          "quote": "ensure that all objects are within the room’s boundaries.",
+          "verified": true,
+          "label": "P5 · 第 5 页 · 第 8 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 5,
+          "para": 15,
+          "quote": "prompt as shown in Figure 8.(30 seconds) to get multiple candidate layouts and return the",
+          "verified": true,
+          "label": "P5 · 第 5 页 · 第 15 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "实验验证：680名研究生参与三项用户研究。(a)住宅场景与PROC THOR对比，120对场景中HOLODECK在资产选择59.8%、布局连贯性56.9%、总体偏好64.4%上占优，CLIP分数也大幅超过PROC THOR并接近人工设计的iTHOR；(b)在MIT Scenes的52类场景上评分，HOLODECK在超过一半（28/52）的场景类型上得分高于PROC THOR在住宅场景的表现；(c)布局消融显示约束方法的平均倒数排名0.706，优于LLM直接给绝对坐标（0.364）、随机（0.369）和贴墙（0.645），绝对坐标法因碰撞和出界常被评差。",
+      "citations": [
+        {
+          "paper_id": "P5",
+          "page": 6,
+          "para": 6,
+          "quote": "We conduct comprehensive human evaluations to assess the quality of HOLODECK scenes, with a total of 680 graduate students participating in three user studies: (1) a comparative analysis on residentia",
+          "verified": true,
+          "label": "P5 · 第 6 页 · 第 6 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 6,
+          "para": 9,
+          "quote": "as the prompt to generate the scenes. We pair scenes of the same scene type from the two systems, resulting in 120 paired scenes for human evaluation. For each paired scene, we display two shuffled to",
+          "verified": true,
+          "label": "P5 · 第 6 页 · 第 9 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 6,
+          "para": 10,
+          "quote": "Humans prefer HOLODECK over PROC THOR. Figure 9 presents a clear preference for HOLODECK in the comparative human evaluation against PROC THOR, with a majority of annotators favoring HOLODECK for Asse",
+          "verified": true,
+          "label": "P5 · 第 6 页 · 第 10 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 7,
+          "para": 21,
+          "quote": "pared to PROC THOR’s performance in residential scenes,HOLODECK achieves higher human preference scores over half of (28 out of 52) the diverse scenes. Given that PROC-THOR relies on human-defined rul",
+          "verified": true,
+          "label": "P5 · 第 7 页 · 第 21 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 7,
+          "para": 9,
+          "quote": "CONSTRAINT 0.696 0.745 0.654 0.728 0.706",
+          "verified": true,
+          "label": "P5 · 第 7 页 · 第 9 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "具身应用：作者构建了由两位数字艺术家设计的NOVELTY THOR基准（Office、Daycare、Music Room、Gym、Arcade五类共10个场景、92种物体），用PROC THOR-10K预训练的ObjectNav模型，在HOLODECK为每类自动生成的100个场景上微调后零样本评测。表2中+HOLODECK平均Success 20.40%、SPL 0.127，优于+OBJAVERSE（18.40%/0.110）、PROC THOR（4.11%/0.015）和随机（3.71%/0.037）；在Office、Daycare、Music Room上优势明显，在Gym和Arcade上与+OBJAVERSE相近，作者将其归因于两者差异主要在物体摆放。",
+      "citations": [
+        {
+          "paper_id": "P5",
+          "page": 8,
+          "para": 11,
+          "quote": "As illustrated in Figure 12, one application of HOLODECK is",
+          "verified": true,
+          "label": "P5 · 第 8 页 · 第 11 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 8,
+          "para": 19,
+          "quote": "igate toward a specific object category. As existing benchmarks [5,6,38] for ObjectNav consider only household environments and support a very limited collection of object types (16 object types in to",
+          "verified": true,
+          "label": "P5 · 第 8 页 · 第 19 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 8,
+          "para": 2,
+          "quote": "Method Success SPL Success SPL Success SPL Success SPL Success SPL Success SPL",
+          "verified": true,
+          "label": "P5 · 第 8 页 · 第 2 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 8,
+          "para": 6,
+          "quote": "18.79 0.101 13.21 0.076 17.02 0.093 18.40 0.110 11.84 0.069 20.40 0.127",
+          "verified": true,
+          "label": "P5 · 第 8 页 · 第 6 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 8,
+          "para": 14,
+          "quote": "on average and surpasses baselines with considerable margins on Office, Daycare, and Music Room. On Gym and",
+          "verified": true,
+          "label": "P5 · 第 8 页 · 第 14 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "局限（多为作者自述与实验观察）：(1)HOLODECK在需要复杂布局的场景（如restaurant）或Objaverse中缺少特有资产的场景（如牙科诊所的“牙科X光机”）上表现吃力，作者提出未来需扩充资产并引入更复杂的布局算法；(2)受PROC THOR框架限制，需要游泳池、地铁等特殊结构的场景类型在评测中被过滤；(3)门窗模块受限的样式数量与资产库覆盖面构成隐含边界；(4)布局搜索是在30秒固定时间内返回候选，属于启发式求解，不保证全局最优。",
+      "citations": [
+        {
+          "paper_id": "P5",
+          "page": 7,
+          "para": 24,
+          "quote": "gles with scenes requiring more complex layouts such as",
+          "verified": true,
+          "label": "P5 · 第 7 页 · 第 24 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 7,
+          "para": 25,
+          "quote": "Constraint-based layout is more reliable. Table 1 reports the Mean Reciprocal Rank of different layout design meth-",
+          "verified": true,
+          "label": "P5 · 第 7 页 · 第 25 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 7,
+          "para": 29,
+          "quote": "work can improve the system by incorporating more assets and introducing more sophisticated layout algorithms.",
+          "verified": true,
+          "label": "P5 · 第 7 页 · 第 29 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 6,
+          "para": 21,
+          "quote": "Limited by the PROC THOR framework, we filter those scenes types that require special structures such as swimming pool, subway, etc.",
+          "verified": true,
+          "label": "P5 · 第 6 页 · 第 21 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P5",
+          "page": 5,
+          "para": 15,
+          "quote": "prompt as shown in Figure 8.(30 seconds) to get multiple candidate layouts and return the",
+          "verified": true,
+          "label": "P5 · 第 5 页 · 第 15 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        }
+      ]
+    }
+  ],
+  "citations": [
+    {
+      "paper_id": "P5",
+      "page": 2,
+      "para": 3,
+      "quote": "The predominant approach in training embodied agents involves learning in simulators [7,20,23,35,40,51]. Generating realistic, diverse, and interactive 3D environments plays a crucial role in the succ",
+      "verified": true,
+      "label": "P5 · 第 2 页 · 第 3 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 3,
+      "para": 2,
+      "quote": "as 3D-FRONT [11] restricts their applicability. Recently,Large Language Models (LLMs) were shown to be useful in generating 3D scene layouts [9,26]. However, their methods of having LLMs directly outp",
+      "verified": true,
+      "label": "P5 · 第 3 页 · 第 2 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 2,
+      "para": 4,
+      "quote": "the desk for “a fan of Star Wars”. Beyond object selection and layout design, HOLODECK showcases its versatility in style customization, such as creating a scene in a “Victorianstyle” by applying appr",
+      "verified": true,
+      "label": "P5 · 第 2 页 · 第 4 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 3,
+      "para": 4,
+      "quote": "HOLODECK is a promptable system based on AI2-THOR [6,23], enriched with massive assets from Objaverse [8], which can produce diverse, customized, and interactive Embodied AI environments with the guid",
+      "verified": true,
+      "label": "P5 · 第 3 页 · 第 4 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 6,
+      "para": 4,
+      "quote": "Leveraging Objaverse Assets, HOLODECK is able to support the creation of diverse and customized scenes. We curate a subset of assets suitable for indoor design from Objaverse 1.0. These assets are fur",
+      "verified": true,
+      "label": "P5 · 第 6 页 · 第 4 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 4,
+      "para": 4,
+      "quote": "Overall Prompt Design. Each module in Figure 2 takes information from a language model and converts it to elements included in the final layout. An LLM prompt is designed for each module with three el",
+      "verified": true,
+      "label": "P5 · 第 4 页 · 第 4 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 4,
+      "para": 7,
+      "quote": "modules to yield low-level specifications of the scene.The Floor & Wall Module, illustrated in the first panel of Figure 2, is responsible for creating floor plans, constructing wall structures, and s",
+      "verified": true,
+      "label": "P5 · 第 4 页 · 第 7 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 4,
+      "para": 5,
+      "quote": "prompt-appropriate, intricate, multi-room floor plans.This module also chooses materials for the floors and walls, which is crucial for enhancing the realism of environments. HOLODECK can match LLM pr",
+      "verified": true,
+      "label": "P5 · 第 4 页 · 第 5 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 4,
+      "para": 10,
+      "quote": "The Doorway & Window Module, illustrated in the second panel of Figure 2, is responsible for proposing room connections and windows. Each of these two properties is queried separately from the LLM. Th",
+      "verified": true,
+      "label": "P5 · 第 4 页 · 第 10 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 5,
+      "para": 4,
+      "quote": "objects in the scene. Queries are constructed with LLM-proposed descriptions and dimensions, like “multi-level cat tower, 60×60×180 (cm)” to retrieve the optimal asset from Objaverse. The retrieval fu",
+      "verified": true,
+      "label": "P5 · 第 5 页 · 第 4 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 5,
+      "para": 13,
+      "quote": "directly provide the absolute value of the object’s bounding box. However, when attempting to place a diverse lot of assets within environments, this method frequently leads to out-of-boundary errors",
+      "verified": true,
+      "label": "P5 · 第 5 页 · 第 13 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 5,
+      "para": 14,
+      "quote": "x or y coordinate). To find layouts that satisfy constraints sampled by LLMs, we adopt an optimization algorithm to place objects autoregressively. The algorithm first uses LLM to identify an anchor o",
+      "verified": true,
+      "label": "P5 · 第 5 页 · 第 14 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 5,
+      "para": 5,
+      "quote": "of, above, on top of; (4) Alignment: center aligned and (5)Rotation: face to. LLM selects a subset of constraints for each object, forming a scene graph for the room (examples shown in Figure 7). Thos",
+      "verified": true,
+      "label": "P5 · 第 5 页 · 第 5 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 5,
+      "para": 8,
+      "quote": "ensure that all objects are within the room’s boundaries.",
+      "verified": true,
+      "label": "P5 · 第 5 页 · 第 8 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 5,
+      "para": 15,
+      "quote": "prompt as shown in Figure 8.(30 seconds) to get multiple candidate layouts and return the",
+      "verified": true,
+      "label": "P5 · 第 5 页 · 第 15 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 6,
+      "para": 6,
+      "quote": "We conduct comprehensive human evaluations to assess the quality of HOLODECK scenes, with a total of 680 graduate students participating in three user studies: (1) a comparative analysis on residentia",
+      "verified": true,
+      "label": "P5 · 第 6 页 · 第 6 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 6,
+      "para": 9,
+      "quote": "as the prompt to generate the scenes. We pair scenes of the same scene type from the two systems, resulting in 120 paired scenes for human evaluation. For each paired scene, we display two shuffled to",
+      "verified": true,
+      "label": "P5 · 第 6 页 · 第 9 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 6,
+      "para": 10,
+      "quote": "Humans prefer HOLODECK over PROC THOR. Figure 9 presents a clear preference for HOLODECK in the comparative human evaluation against PROC THOR, with a majority of annotators favoring HOLODECK for Asse",
+      "verified": true,
+      "label": "P5 · 第 6 页 · 第 10 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 7,
+      "para": 21,
+      "quote": "pared to PROC THOR’s performance in residential scenes,HOLODECK achieves higher human preference scores over half of (28 out of 52) the diverse scenes. Given that PROC-THOR relies on human-defined rul",
+      "verified": true,
+      "label": "P5 · 第 7 页 · 第 21 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 7,
+      "para": 9,
+      "quote": "CONSTRAINT 0.696 0.745 0.654 0.728 0.706",
+      "verified": true,
+      "label": "P5 · 第 7 页 · 第 9 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 8,
+      "para": 11,
+      "quote": "As illustrated in Figure 12, one application of HOLODECK is",
+      "verified": true,
+      "label": "P5 · 第 8 页 · 第 11 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 8,
+      "para": 19,
+      "quote": "igate toward a specific object category. As existing benchmarks [5,6,38] for ObjectNav consider only household environments and support a very limited collection of object types (16 object types in to",
+      "verified": true,
+      "label": "P5 · 第 8 页 · 第 19 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 8,
+      "para": 2,
+      "quote": "Method Success SPL Success SPL Success SPL Success SPL Success SPL Success SPL",
+      "verified": true,
+      "label": "P5 · 第 8 页 · 第 2 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 8,
+      "para": 6,
+      "quote": "18.79 0.101 13.21 0.076 17.02 0.093 18.40 0.110 11.84 0.069 20.40 0.127",
+      "verified": true,
+      "label": "P5 · 第 8 页 · 第 6 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 8,
+      "para": 14,
+      "quote": "on average and surpasses baselines with considerable margins on Office, Daycare, and Music Room. On Gym and",
+      "verified": true,
+      "label": "P5 · 第 8 页 · 第 14 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 7,
+      "para": 24,
+      "quote": "gles with scenes requiring more complex layouts such as",
+      "verified": true,
+      "label": "P5 · 第 7 页 · 第 24 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 7,
+      "para": 25,
+      "quote": "Constraint-based layout is more reliable. Table 1 reports the Mean Reciprocal Rank of different layout design meth-",
+      "verified": true,
+      "label": "P5 · 第 7 页 · 第 25 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 7,
+      "para": 29,
+      "quote": "work can improve the system by incorporating more assets and introducing more sophisticated layout algorithms.",
+      "verified": true,
+      "label": "P5 · 第 7 页 · 第 29 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 6,
+      "para": 21,
+      "quote": "Limited by the PROC THOR framework, we filter those scenes types that require special structures such as swimming pool, subway, etc.",
+      "verified": true,
+      "label": "P5 · 第 6 页 · 第 21 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P5",
+      "page": 5,
+      "para": 15,
+      "quote": "prompt as shown in Figure 8.(30 seconds) to get multiple candidate layouts and return the",
+      "verified": true,
+      "label": "P5 · 第 5 页 · 第 15 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    }
+  ],
+  "notice": "",
+  "reading": {
+    "paragraphs": 166,
+    "complete": true
+  },
+  "record_id": "q_a21db0e2997f"
+}

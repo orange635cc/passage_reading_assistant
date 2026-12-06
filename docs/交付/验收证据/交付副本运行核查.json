@@ -1,0 +1,47 @@
+[
+  {
+    "check": "packaged_server_health",
+    "ok": true
+  },
+  {
+    "check": "five_papers_loaded",
+    "ok": true
+  },
+  {
+    "check": "P1_pdf_hash_and_five_section_card",
+    "ok": true
+  },
+  {
+    "check": "P2_pdf_hash_and_five_section_card",
+    "ok": true
+  },
+  {
+    "check": "P3_pdf_hash_and_five_section_card",
+    "ok": true
+  },
+  {
+    "check": "P4_pdf_hash_and_five_section_card",
+    "ok": true
+  },
+  {
+    "check": "P5_pdf_hash_and_five_section_card",
+    "ok": true
+  },
+  {
+    "check": "local_pdfjs_assets",
+    "ok": true
+  },
+  {
+    "check": "five_real_retrieval_queries_and_literal_source_validation",
+    "ok": true,
+    "total_citations": 29
+  },
+  {
+    "check": "metadata_tool_and_real_trace",
+    "ok": true
+  },
+  {
+    "check": "no_credential_explicit_model_configuration_error",
+    "ok": true
+  }
+]

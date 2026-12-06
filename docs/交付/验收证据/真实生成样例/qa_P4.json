@@ -1,0 +1,947 @@
+{
+  "mode": "model_reading",
+  "degraded": false,
+  "scope": {
+    "papers": [
+      "P4"
+    ],
+    "pages_searched": 10,
+    "determination": "hit"
+  },
+  "groups": [
+    {
+      "title": "回答",
+      "paper_id": "",
+      "points": [
+        {
+          "kind": "summary",
+          "text": "论文针对的任务是开放宇宙（open-universe）3D布局生成：给定自然语言布局指令、四面墙限定的空间和一组无标注3D网格资产，生成既物理合理（无碰撞、在边界内）又语义连贯（符合语言指令）的场景布局。作者指出已有方法难以兼顾两者：LayoutGPT等数值位姿预测方法常产生对象碰撞或越界（S12, S14, S39），Holodeck等基于空间关系加约束求解的方法在对象多、约束刚性时难以找到可行解或丢失语义细节（S42, S45）。",
+          "citations": [
+            {
+              "paper_id": "P4",
+              "page": 1,
+              "para": 12,
+              "quote": "Figure 1. From unlabeled 3D assets and language instruction, L AYOUT VLM generates scene layouts that are physically plausible and",
+              "verified": true,
+              "label": "P4 · 第 1 页 · 第 12 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 2,
+              "para": 14,
+              "quote": "ods are often constrained by prede\u0002ned object categories and patterns of object placements learned from synthetic scene datasets [13], preventing them from achieving the diversity of scene layouts se",
+              "verified": true,
+              "label": "P4 · 第 2 页 · 第 14 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 2,
+              "para": 17,
+              "quote": "to improve physical plausibility by predicting spatial relations between assets and solving a constraint optimization problem. However, these approaches either struggle to \u0002nd feasible solutions for s",
+              "verified": true,
+              "label": "P4 · 第 2 页 · 第 17 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 2,
+              "para": 20,
+              "quote": "or output layouts that lack the semantic nuances speci\u0002ed in",
+              "verified": true,
+              "label": "P4 · 第 2 页 · 第 20 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 2,
+              "para": 11,
+              "quote": "agents with enhanced spatial reasoning abilities. In this paper, we advance this goal by addressing open-universe layout generation, which involves creating diverse layouts based on unlabeled 3D asset",
+              "verified": true,
+              "label": "P4 · 第 2 页 · 第 11 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "核心思路是用VLM生成两种互补的场景布局表示：数值位姿估计（作为优化初值）和带可微目标函数的空间关系（用于在优化中保持语义）。最终通过优化求解 argmin Σ L_semantic + L_physics，其中L_semantic只保留初值下已满足的空间关系（自洽解码），L_physics用Distance-IoU损失做碰撞规避（S46, S56, S75, S83, S84, S86）。",
+          "citations": [
+            {
+              "paper_id": "P4",
+              "page": 2,
+              "para": 21,
+              "quote": "the language instructions.In this paper, we introduce L AYOUT VLM, an openuniverse layout generation method that effectively achieves both physical plausibility and semantic alignment. Our approach le",
+              "verified": true,
+              "label": "P4 · 第 2 页 · 第 21 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 3,
+              "para": 9,
+              "quote": "solving a constraint satisfaction problem with search [5]. between assets (and walls). This representation is then used to produce the \u0002nal object placements through optimization:2.2. Vision­Language",
+              "verified": true,
+              "label": "P4 · 第 3 页 · 第 9 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 4,
+              "para": 16,
+              "quote": "where Lsemantic is the objective function decoded from the scene layout representation and Lphysics is the objective function we employ to ensure physical plausibility.In the following sections, we \u0002r",
+              "verified": true,
+              "label": "P4 · 第 4 页 · 第 16 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 5,
+              "para": 4,
+              "quote": "To generate a scene from the estimated object poses and differentiable constraints, we jointly optimize all objects according to the speci\u0002ed constraints over a set number of iterations. In addition t",
+              "verified": true,
+              "label": "P4 · 第 5 页 · 第 4 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 5,
+              "para": 5,
+              "quote": "XN XN Lphysics=LDIoU(pi,�p j,�b i,�b j).(2)",
+              "verified": true,
+              "label": "P4 · 第 5 页 · 第 5 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "空间关系共五类：两个位置目标（distance、on_top_of）、两个朝向目标（align_with、point_towards）、一个与墙相关的目标（against_wall），每类对应基于对象位姿的可微代价函数，且不依赖固定参考系（如in_front_of/left_of），而用对象间相对位姿（S33, S34, S35, S79）。",
+          "citations": [
+            {
+              "paper_id": "P4",
+              "page": 2,
+              "para": 8,
+              "quote": "Table 1. Spatial Relation De\u0002nition. We de\u0002ne \u0002ve spatial relations that determine how objects are placed relative to each other and within",
+              "verified": true,
+              "label": "P4 · 第 2 页 · 第 8 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 2,
+              "para": 9,
+              "quote": "the room. Each constraint is associated with a differentiable cost function based on the object poses, which can be used for optimization.",
+              "verified": true,
+              "label": "P4 · 第 2 页 · 第 9 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 2,
+              "para": 10,
+              "quote": "Our spatial relations related to rotation do not require a \u0002xed reference frame and instead are based on relative poses between objects.",
+              "verified": true,
+              "label": "P4 · 第 2 页 · 第 10 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 4,
+              "para": 20,
+              "quote": "Differentiable Spatial Relations.The goal of these spatial relations is twofold: (a) to capture the semantics of the input language instruction and (b) to preserve these semantics during optimization",
+              "verified": true,
+              "label": "P4 · 第 4 页 · 第 20 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "为提升VLM空间定位精度，方法使用两类视觉提示：3D空间中每2米间隔的坐标点和坐标系可视化，以及用方向箭头标注每个对象的前向朝向（这对生成align_with、point_towards等旋转约束是必要的）；此外先由LLM按文本描述将资产分组、逐组放置并每组前重新渲染场景（S81, S88）。",
+          "citations": [
+            {
+              "paper_id": "P4",
+              "page": 5,
+              "para": 2,
+              "quote": "Visual Prompting.Figure 3 illustrates our VLM-based scene representation generation process. The VLM's input includes rendered images of the 3D scene and individual asset views. Prior research has sho",
+              "verified": true,
+              "label": "P4 · 第 5 页 · 第 2 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 5,
+              "para": 9,
+              "quote": "to address context length limitations when handling many 3D assets. Then, we place assets in groups, one group at a time. Before generating each group, we re-render the 3D scene to help the VLM identi",
+              "verified": true,
+              "label": "P4 · 第 5 页 · 第 9 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "自洽解码（self-consistent decoding）与标准自洽性不同：标准自洽性是从多条同格式推理路径中选最一致的答案，而这里要求VLM输出的两种表示互相自洽，即只保留在预测数值位姿下也满足的空间关系，从而在物理修正时仅保留最关键语义（S91）。",
+          "citations": [
+            {
+              "paper_id": "P4",
+              "page": 5,
+              "para": 12,
+              "quote": "Self-Consistent Decoding. One key challenge is that VLMs struggle with spatial planning; while they may successfully generate spatial relations for pairs of objects, they tend to fail at accounting fo",
+              "verified": true,
+              "label": "P4 · 第 5 页 · 第 12 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "优化使用投影梯度下降（PGD），每隔固定迭代次数将资产投影回物理边界内，从而把对象限制在边界内并避免不必要交叉（S86）。",
+          "citations": [
+            {
+              "paper_id": "P4",
+              "page": 5,
+              "para": 7,
+              "quote": "Eq.1 and Eq.2 form the \u0002nal objective function for the optimization problem. We use projected gradient descent(PGD) to optimize for this objective, projecting assets within the physical boundary every",
+              "verified": true,
+              "label": "P4 · 第 5 页 · 第 7 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "实验在11种房间类型上评测（每类3个房间、每房间最多80个资产），指标包括碰撞自由分数CF、边界内分数IB、位置/旋转一致性Pos./Rot.、以及GPT-4o评分的物理接地语义对齐PSA。作者报告平均PSA较最佳基线I-Design提升40.8，并称在减少越界对象的同时保持较高位置与旋转一致性（S95, S99, S138, S156, S157, S158）。",
+          "citations": [
+            {
+              "paper_id": "P4",
+              "page": 5,
+              "para": 16,
+              "quote": "5.1. Experimental Setup Evaluation. In our evaluation, we assess models' abilities in 1) open-vocabulary language instructions, 2) predicting layouts for objects beyond prede\u0002ned categories, and 3) ge",
+              "verified": true,
+              "label": "P4 · 第 5 页 · 第 16 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 5,
+              "para": 20,
+              "quote": "types, with three rooms per type and up to 80 assets per room. Each test case includes human-veri\u0002ed, pre-processed 3D assets sourced from Objaverse [33], language instructions generated by GPT-4, and",
+              "verified": true,
+              "label": "P4 · 第 5 页 · 第 20 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 6,
+              "para": 39,
+              "quote": "layouts based on top-down and side-view renderings and",
+              "verified": true,
+              "label": "P4 · 第 6 页 · 第 39 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 7,
+              "para": 7,
+              "quote": "PSA is calculated simply the GPT-4o rating weighted by physical plausibility. Scores range from 0 to 100, with higher scores indicating better performance. We conduct human study to validate our metri",
+              "verified": true,
+              "label": "P4 · 第 7 页 · 第 7 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 7,
+              "para": 8,
+              "quote": "5.2. Benchmark Performance Our method achieves signi\u0002cantly improved performance over existing methods, as shown in Table 2. Averaging over 11 room types, it improves the PSA score by 40.8 compared to",
+              "verified": true,
+              "label": "P4 · 第 7 页 · 第 8 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "消融显示：去掉视觉输入仍保留优化流程，但性能低于使用VLM；去掉自洽性和去掉优化都损害物理可行性与布局连贯性；去掉空间约束时IB降到14.1、PSA降到6.7，说明仅靠VLM不足，空间约束对物理有效性（尤其防重叠）关键，好的数值初始化则有助于语义分数（S160, S162, S163, S183）。",
+          "citations": [
+            {
+              "paper_id": "P4",
+              "page": 8,
+              "para": 2,
+              "quote": "YOUTL A VLM 81.8±2.5 94.9±2.2 77.5±0.9 73.1±1.1 58.8±3.4 Ablating the key components in LayoutVLM w/o Visual Image 67.2±1.1 94.9±0.8 79.1±1.3 74.0±1.2 48.2±1.5 w/o Self-Consistency 71.2±2.5 92.9±2.2 7",
+              "verified": true,
+              "label": "P4 · 第 8 页 · 第 2 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 8,
+              "para": 4,
+              "quote": "w/o Numerical Init. 74.7±4.0 86.6±2.6 69.5±0.1 65.4±1.4 41.0±1.7 w/o (Spatial) Const. 75.8±2.5 14.1±3.0 70.4±1.3 67.3±0.9 6.7±1.6",
+              "verified": true,
+              "label": "P4 · 第 8 页 · 第 4 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 8,
+              "para": 5,
+              "quote": "poses and spatial relations-is essential for generating practical layouts. Finally, we observe that self-consistency takes advantage of our scene representation to help ensure that placements met both",
+              "verified": true,
+              "label": "P4 · 第 8 页 · 第 5 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 8,
+              "para": 25,
+              "quote": "poses, without performing optimization. As shown in Table 3, the results con\u0002rm the effectiveness of our method's design. Although w/o Visual still uses the same optimization process, which improves p",
+              "verified": true,
+              "label": "P4 · 第 8 页 · 第 25 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "论文明确指出的局限是：由于VLM初始化不理想，方法偶尔会生成无效布局（S184）。此外，基于3D-Front数据的微调评估只在住宅类房间（卧室、客厅、餐厅）上验证，作者据此说明开放词汇模型仍有改进空间（S168, S178）。",
+          "citations": [
+            {
+              "paper_id": "P4",
+              "page": 8,
+              "para": 26,
+              "quote": "In this paper, we present L AYOUT VLM, a framework that uses a VLM to produce two complementary representations and enforce mutual consistency for better spatial reasoning.While L AYOUT VLM shows prom",
+              "verified": true,
+              "label": "P4 · 第 8 页 · 第 26 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 8,
+              "para": 10,
+              "quote": "In this experiment, we investigate whether \u0002ne-tuning pretrained VLMs with our scene layout representation improves physical feasibility and semantic coherence. Speci\u0002cally, we compare this approach w",
+              "verified": true,
+              "label": "P4 · 第 8 页 · 第 10 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 8,
+              "para": 20,
+              "quote": "eralization capability. We extract the ground-truth layouts from 3D scenes by selecting de\u0002ned spatial relations higher than predetermined thresholds. The language instructions are generated based on",
+              "verified": true,
+              "label": "P4 · 第 8 页 · 第 20 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "points": [
+    {
+      "kind": "summary",
+      "text": "论文针对的任务是开放宇宙（open-universe）3D布局生成：给定自然语言布局指令、四面墙限定的空间和一组无标注3D网格资产，生成既物理合理（无碰撞、在边界内）又语义连贯（符合语言指令）的场景布局。作者指出已有方法难以兼顾两者：LayoutGPT等数值位姿预测方法常产生对象碰撞或越界（S12, S14, S39），Holodeck等基于空间关系加约束求解的方法在对象多、约束刚性时难以找到可行解或丢失语义细节（S42, S45）。",
+      "citations": [
+        {
+          "paper_id": "P4",
+          "page": 1,
+          "para": 12,
+          "quote": "Figure 1. From unlabeled 3D assets and language instruction, L AYOUT VLM generates scene layouts that are physically plausible and",
+          "verified": true,
+          "label": "P4 · 第 1 页 · 第 12 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 2,
+          "para": 14,
+          "quote": "ods are often constrained by prede\u0002ned object categories and patterns of object placements learned from synthetic scene datasets [13], preventing them from achieving the diversity of scene layouts se",
+          "verified": true,
+          "label": "P4 · 第 2 页 · 第 14 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 2,
+          "para": 17,
+          "quote": "to improve physical plausibility by predicting spatial relations between assets and solving a constraint optimization problem. However, these approaches either struggle to \u0002nd feasible solutions for s",
+          "verified": true,
+          "label": "P4 · 第 2 页 · 第 17 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 2,
+          "para": 20,
+          "quote": "or output layouts that lack the semantic nuances speci\u0002ed in",
+          "verified": true,
+          "label": "P4 · 第 2 页 · 第 20 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 2,
+          "para": 11,
+          "quote": "agents with enhanced spatial reasoning abilities. In this paper, we advance this goal by addressing open-universe layout generation, which involves creating diverse layouts based on unlabeled 3D asset",
+          "verified": true,
+          "label": "P4 · 第 2 页 · 第 11 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "核心思路是用VLM生成两种互补的场景布局表示：数值位姿估计（作为优化初值）和带可微目标函数的空间关系（用于在优化中保持语义）。最终通过优化求解 argmin Σ L_semantic + L_physics，其中L_semantic只保留初值下已满足的空间关系（自洽解码），L_physics用Distance-IoU损失做碰撞规避（S46, S56, S75, S83, S84, S86）。",
+      "citations": [
+        {
+          "paper_id": "P4",
+          "page": 2,
+          "para": 21,
+          "quote": "the language instructions.In this paper, we introduce L AYOUT VLM, an openuniverse layout generation method that effectively achieves both physical plausibility and semantic alignment. Our approach le",
+          "verified": true,
+          "label": "P4 · 第 2 页 · 第 21 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 3,
+          "para": 9,
+          "quote": "solving a constraint satisfaction problem with search [5]. between assets (and walls). This representation is then used to produce the \u0002nal object placements through optimization:2.2. Vision­Language",
+          "verified": true,
+          "label": "P4 · 第 3 页 · 第 9 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 4,
+          "para": 16,
+          "quote": "where Lsemantic is the objective function decoded from the scene layout representation and Lphysics is the objective function we employ to ensure physical plausibility.In the following sections, we \u0002r",
+          "verified": true,
+          "label": "P4 · 第 4 页 · 第 16 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 5,
+          "para": 4,
+          "quote": "To generate a scene from the estimated object poses and differentiable constraints, we jointly optimize all objects according to the speci\u0002ed constraints over a set number of iterations. In addition t",
+          "verified": true,
+          "label": "P4 · 第 5 页 · 第 4 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 5,
+          "para": 5,
+          "quote": "XN XN Lphysics=LDIoU(pi,�p j,�b i,�b j).(2)",
+          "verified": true,
+          "label": "P4 · 第 5 页 · 第 5 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "空间关系共五类：两个位置目标（distance、on_top_of）、两个朝向目标（align_with、point_towards）、一个与墙相关的目标（against_wall），每类对应基于对象位姿的可微代价函数，且不依赖固定参考系（如in_front_of/left_of），而用对象间相对位姿（S33, S34, S35, S79）。",
+      "citations": [
+        {
+          "paper_id": "P4",
+          "page": 2,
+          "para": 8,
+          "quote": "Table 1. Spatial Relation De\u0002nition. We de\u0002ne \u0002ve spatial relations that determine how objects are placed relative to each other and within",
+          "verified": true,
+          "label": "P4 · 第 2 页 · 第 8 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 2,
+          "para": 9,
+          "quote": "the room. Each constraint is associated with a differentiable cost function based on the object poses, which can be used for optimization.",
+          "verified": true,
+          "label": "P4 · 第 2 页 · 第 9 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 2,
+          "para": 10,
+          "quote": "Our spatial relations related to rotation do not require a \u0002xed reference frame and instead are based on relative poses between objects.",
+          "verified": true,
+          "label": "P4 · 第 2 页 · 第 10 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 4,
+          "para": 20,
+          "quote": "Differentiable Spatial Relations.The goal of these spatial relations is twofold: (a) to capture the semantics of the input language instruction and (b) to preserve these semantics during optimization",
+          "verified": true,
+          "label": "P4 · 第 4 页 · 第 20 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "为提升VLM空间定位精度，方法使用两类视觉提示：3D空间中每2米间隔的坐标点和坐标系可视化，以及用方向箭头标注每个对象的前向朝向（这对生成align_with、point_towards等旋转约束是必要的）；此外先由LLM按文本描述将资产分组、逐组放置并每组前重新渲染场景（S81, S88）。",
+      "citations": [
+        {
+          "paper_id": "P4",
+          "page": 5,
+          "para": 2,
+          "quote": "Visual Prompting.Figure 3 illustrates our VLM-based scene representation generation process. The VLM's input includes rendered images of the 3D scene and individual asset views. Prior research has sho",
+          "verified": true,
+          "label": "P4 · 第 5 页 · 第 2 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 5,
+          "para": 9,
+          "quote": "to address context length limitations when handling many 3D assets. Then, we place assets in groups, one group at a time. Before generating each group, we re-render the 3D scene to help the VLM identi",
+          "verified": true,
+          "label": "P4 · 第 5 页 · 第 9 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "自洽解码（self-consistent decoding）与标准自洽性不同：标准自洽性是从多条同格式推理路径中选最一致的答案，而这里要求VLM输出的两种表示互相自洽，即只保留在预测数值位姿下也满足的空间关系，从而在物理修正时仅保留最关键语义（S91）。",
+      "citations": [
+        {
+          "paper_id": "P4",
+          "page": 5,
+          "para": 12,
+          "quote": "Self-Consistent Decoding. One key challenge is that VLMs struggle with spatial planning; while they may successfully generate spatial relations for pairs of objects, they tend to fail at accounting fo",
+          "verified": true,
+          "label": "P4 · 第 5 页 · 第 12 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "优化使用投影梯度下降（PGD），每隔固定迭代次数将资产投影回物理边界内，从而把对象限制在边界内并避免不必要交叉（S86）。",
+      "citations": [
+        {
+          "paper_id": "P4",
+          "page": 5,
+          "para": 7,
+          "quote": "Eq.1 and Eq.2 form the \u0002nal objective function for the optimization problem. We use projected gradient descent(PGD) to optimize for this objective, projecting assets within the physical boundary every",
+          "verified": true,
+          "label": "P4 · 第 5 页 · 第 7 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "实验在11种房间类型上评测（每类3个房间、每房间最多80个资产），指标包括碰撞自由分数CF、边界内分数IB、位置/旋转一致性Pos./Rot.、以及GPT-4o评分的物理接地语义对齐PSA。作者报告平均PSA较最佳基线I-Design提升40.8，并称在减少越界对象的同时保持较高位置与旋转一致性（S95, S99, S138, S156, S157, S158）。",
+      "citations": [
+        {
+          "paper_id": "P4",
+          "page": 5,
+          "para": 16,
+          "quote": "5.1. Experimental Setup Evaluation. In our evaluation, we assess models' abilities in 1) open-vocabulary language instructions, 2) predicting layouts for objects beyond prede\u0002ned categories, and 3) ge",
+          "verified": true,
+          "label": "P4 · 第 5 页 · 第 16 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 5,
+          "para": 20,
+          "quote": "types, with three rooms per type and up to 80 assets per room. Each test case includes human-veri\u0002ed, pre-processed 3D assets sourced from Objaverse [33], language instructions generated by GPT-4, and",
+          "verified": true,
+          "label": "P4 · 第 5 页 · 第 20 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 6,
+          "para": 39,
+          "quote": "layouts based on top-down and side-view renderings and",
+          "verified": true,
+          "label": "P4 · 第 6 页 · 第 39 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 7,
+          "para": 7,
+          "quote": "PSA is calculated simply the GPT-4o rating weighted by physical plausibility. Scores range from 0 to 100, with higher scores indicating better performance. We conduct human study to validate our metri",
+          "verified": true,
+          "label": "P4 · 第 7 页 · 第 7 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 7,
+          "para": 8,
+          "quote": "5.2. Benchmark Performance Our method achieves signi\u0002cantly improved performance over existing methods, as shown in Table 2. Averaging over 11 room types, it improves the PSA score by 40.8 compared to",
+          "verified": true,
+          "label": "P4 · 第 7 页 · 第 8 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "消融显示：去掉视觉输入仍保留优化流程，但性能低于使用VLM；去掉自洽性和去掉优化都损害物理可行性与布局连贯性；去掉空间约束时IB降到14.1、PSA降到6.7，说明仅靠VLM不足，空间约束对物理有效性（尤其防重叠）关键，好的数值初始化则有助于语义分数（S160, S162, S163, S183）。",
+      "citations": [
+        {
+          "paper_id": "P4",
+          "page": 8,
+          "para": 2,
+          "quote": "YOUTL A VLM 81.8±2.5 94.9±2.2 77.5±0.9 73.1±1.1 58.8±3.4 Ablating the key components in LayoutVLM w/o Visual Image 67.2±1.1 94.9±0.8 79.1±1.3 74.0±1.2 48.2±1.5 w/o Self-Consistency 71.2±2.5 92.9±2.2 7",
+          "verified": true,
+          "label": "P4 · 第 8 页 · 第 2 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 8,
+          "para": 4,
+          "quote": "w/o Numerical Init. 74.7±4.0 86.6±2.6 69.5±0.1 65.4±1.4 41.0±1.7 w/o (Spatial) Const. 75.8±2.5 14.1±3.0 70.4±1.3 67.3±0.9 6.7±1.6",
+          "verified": true,
+          "label": "P4 · 第 8 页 · 第 4 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 8,
+          "para": 5,
+          "quote": "poses and spatial relations-is essential for generating practical layouts. Finally, we observe that self-consistency takes advantage of our scene representation to help ensure that placements met both",
+          "verified": true,
+          "label": "P4 · 第 8 页 · 第 5 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 8,
+          "para": 25,
+          "quote": "poses, without performing optimization. As shown in Table 3, the results con\u0002rm the effectiveness of our method's design. Although w/o Visual still uses the same optimization process, which improves p",
+          "verified": true,
+          "label": "P4 · 第 8 页 · 第 25 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "论文明确指出的局限是：由于VLM初始化不理想，方法偶尔会生成无效布局（S184）。此外，基于3D-Front数据的微调评估只在住宅类房间（卧室、客厅、餐厅）上验证，作者据此说明开放词汇模型仍有改进空间（S168, S178）。",
+      "citations": [
+        {
+          "paper_id": "P4",
+          "page": 8,
+          "para": 26,
+          "quote": "In this paper, we present L AYOUT VLM, a framework that uses a VLM to produce two complementary representations and enforce mutual consistency for better spatial reasoning.While L AYOUT VLM shows prom",
+          "verified": true,
+          "label": "P4 · 第 8 页 · 第 26 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 8,
+          "para": 10,
+          "quote": "In this experiment, we investigate whether \u0002ne-tuning pretrained VLMs with our scene layout representation improves physical feasibility and semantic coherence. Speci\u0002cally, we compare this approach w",
+          "verified": true,
+          "label": "P4 · 第 8 页 · 第 10 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 8,
+          "para": 20,
+          "quote": "eralization capability. We extract the ground-truth layouts from 3D scenes by selecting de\u0002ned spatial relations higher than predetermined thresholds. The language instructions are generated based on",
+          "verified": true,
+          "label": "P4 · 第 8 页 · 第 20 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        }
+      ]
+    }
+  ],
+  "citations": [
+    {
+      "paper_id": "P4",
+      "page": 1,
+      "para": 12,
+      "quote": "Figure 1. From unlabeled 3D assets and language instruction, L AYOUT VLM generates scene layouts that are physically plausible and",
+      "verified": true,
+      "label": "P4 · 第 1 页 · 第 12 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 2,
+      "para": 14,
+      "quote": "ods are often constrained by prede\u0002ned object categories and patterns of object placements learned from synthetic scene datasets [13], preventing them from achieving the diversity of scene layouts se",
+      "verified": true,
+      "label": "P4 · 第 2 页 · 第 14 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 2,
+      "para": 17,
+      "quote": "to improve physical plausibility by predicting spatial relations between assets and solving a constraint optimization problem. However, these approaches either struggle to \u0002nd feasible solutions for s",
+      "verified": true,
+      "label": "P4 · 第 2 页 · 第 17 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 2,
+      "para": 20,
+      "quote": "or output layouts that lack the semantic nuances speci\u0002ed in",
+      "verified": true,
+      "label": "P4 · 第 2 页 · 第 20 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 2,
+      "para": 11,
+      "quote": "agents with enhanced spatial reasoning abilities. In this paper, we advance this goal by addressing open-universe layout generation, which involves creating diverse layouts based on unlabeled 3D asset",
+      "verified": true,
+      "label": "P4 · 第 2 页 · 第 11 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 2,
+      "para": 21,
+      "quote": "the language instructions.In this paper, we introduce L AYOUT VLM, an openuniverse layout generation method that effectively achieves both physical plausibility and semantic alignment. Our approach le",
+      "verified": true,
+      "label": "P4 · 第 2 页 · 第 21 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 3,
+      "para": 9,
+      "quote": "solving a constraint satisfaction problem with search [5]. between assets (and walls). This representation is then used to produce the \u0002nal object placements through optimization:2.2. Vision­Language",
+      "verified": true,
+      "label": "P4 · 第 3 页 · 第 9 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 4,
+      "para": 16,
+      "quote": "where Lsemantic is the objective function decoded from the scene layout representation and Lphysics is the objective function we employ to ensure physical plausibility.In the following sections, we \u0002r",
+      "verified": true,
+      "label": "P4 · 第 4 页 · 第 16 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 5,
+      "para": 4,
+      "quote": "To generate a scene from the estimated object poses and differentiable constraints, we jointly optimize all objects according to the speci\u0002ed constraints over a set number of iterations. In addition t",
+      "verified": true,
+      "label": "P4 · 第 5 页 · 第 4 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 5,
+      "para": 5,
+      "quote": "XN XN Lphysics=LDIoU(pi,�p j,�b i,�b j).(2)",
+      "verified": true,
+      "label": "P4 · 第 5 页 · 第 5 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 2,
+      "para": 8,
+      "quote": "Table 1. Spatial Relation De\u0002nition. We de\u0002ne \u0002ve spatial relations that determine how objects are placed relative to each other and within",
+      "verified": true,
+      "label": "P4 · 第 2 页 · 第 8 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 2,
+      "para": 9,
+      "quote": "the room. Each constraint is associated with a differentiable cost function based on the object poses, which can be used for optimization.",
+      "verified": true,
+      "label": "P4 · 第 2 页 · 第 9 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 2,
+      "para": 10,
+      "quote": "Our spatial relations related to rotation do not require a \u0002xed reference frame and instead are based on relative poses between objects.",
+      "verified": true,
+      "label": "P4 · 第 2 页 · 第 10 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 4,
+      "para": 20,
+      "quote": "Differentiable Spatial Relations.The goal of these spatial relations is twofold: (a) to capture the semantics of the input language instruction and (b) to preserve these semantics during optimization",
+      "verified": true,
+      "label": "P4 · 第 4 页 · 第 20 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 5,
+      "para": 2,
+      "quote": "Visual Prompting.Figure 3 illustrates our VLM-based scene representation generation process. The VLM's input includes rendered images of the 3D scene and individual asset views. Prior research has sho",
+      "verified": true,
+      "label": "P4 · 第 5 页 · 第 2 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 5,
+      "para": 9,
+      "quote": "to address context length limitations when handling many 3D assets. Then, we place assets in groups, one group at a time. Before generating each group, we re-render the 3D scene to help the VLM identi",
+      "verified": true,
+      "label": "P4 · 第 5 页 · 第 9 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 5,
+      "para": 12,
+      "quote": "Self-Consistent Decoding. One key challenge is that VLMs struggle with spatial planning; while they may successfully generate spatial relations for pairs of objects, they tend to fail at accounting fo",
+      "verified": true,
+      "label": "P4 · 第 5 页 · 第 12 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 5,
+      "para": 7,
+      "quote": "Eq.1 and Eq.2 form the \u0002nal objective function for the optimization problem. We use projected gradient descent(PGD) to optimize for this objective, projecting assets within the physical boundary every",
+      "verified": true,
+      "label": "P4 · 第 5 页 · 第 7 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 5,
+      "para": 16,
+      "quote": "5.1. Experimental Setup Evaluation. In our evaluation, we assess models' abilities in 1) open-vocabulary language instructions, 2) predicting layouts for objects beyond prede\u0002ned categories, and 3) ge",
+      "verified": true,
+      "label": "P4 · 第 5 页 · 第 16 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 5,
+      "para": 20,
+      "quote": "types, with three rooms per type and up to 80 assets per room. Each test case includes human-veri\u0002ed, pre-processed 3D assets sourced from Objaverse [33], language instructions generated by GPT-4, and",
+      "verified": true,
+      "label": "P4 · 第 5 页 · 第 20 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 6,
+      "para": 39,
+      "quote": "layouts based on top-down and side-view renderings and",
+      "verified": true,
+      "label": "P4 · 第 6 页 · 第 39 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 7,
+      "para": 7,
+      "quote": "PSA is calculated simply the GPT-4o rating weighted by physical plausibility. Scores range from 0 to 100, with higher scores indicating better performance. We conduct human study to validate our metri",
+      "verified": true,
+      "label": "P4 · 第 7 页 · 第 7 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 7,
+      "para": 8,
+      "quote": "5.2. Benchmark Performance Our method achieves signi\u0002cantly improved performance over existing methods, as shown in Table 2. Averaging over 11 room types, it improves the PSA score by 40.8 compared to",
+      "verified": true,
+      "label": "P4 · 第 7 页 · 第 8 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 8,
+      "para": 2,
+      "quote": "YOUTL A VLM 81.8±2.5 94.9±2.2 77.5±0.9 73.1±1.1 58.8±3.4 Ablating the key components in LayoutVLM w/o Visual Image 67.2±1.1 94.9±0.8 79.1±1.3 74.0±1.2 48.2±1.5 w/o Self-Consistency 71.2±2.5 92.9±2.2 7",
+      "verified": true,
+      "label": "P4 · 第 8 页 · 第 2 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 8,
+      "para": 4,
+      "quote": "w/o Numerical Init. 74.7±4.0 86.6±2.6 69.5±0.1 65.4±1.4 41.0±1.7 w/o (Spatial) Const. 75.8±2.5 14.1±3.0 70.4±1.3 67.3±0.9 6.7±1.6",
+      "verified": true,
+      "label": "P4 · 第 8 页 · 第 4 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 8,
+      "para": 5,
+      "quote": "poses and spatial relations-is essential for generating practical layouts. Finally, we observe that self-consistency takes advantage of our scene representation to help ensure that placements met both",
+      "verified": true,
+      "label": "P4 · 第 8 页 · 第 5 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 8,
+      "para": 25,
+      "quote": "poses, without performing optimization. As shown in Table 3, the results con\u0002rm the effectiveness of our method's design. Although w/o Visual still uses the same optimization process, which improves p",
+      "verified": true,
+      "label": "P4 · 第 8 页 · 第 25 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 8,
+      "para": 26,
+      "quote": "In this paper, we present L AYOUT VLM, a framework that uses a VLM to produce two complementary representations and enforce mutual consistency for better spatial reasoning.While L AYOUT VLM shows prom",
+      "verified": true,
+      "label": "P4 · 第 8 页 · 第 26 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 8,
+      "para": 10,
+      "quote": "In this experiment, we investigate whether \u0002ne-tuning pretrained VLMs with our scene layout representation improves physical feasibility and semantic coherence. Speci\u0002cally, we compare this approach w",
+      "verified": true,
+      "label": "P4 · 第 8 页 · 第 10 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 8,
+      "para": 20,
+      "quote": "eralization capability. We extract the ground-truth layouts from 3D scenes by selecting de\u0002ned spatial relations higher than predetermined thresholds. The language instructions are generated based on",
+      "verified": true,
+      "label": "P4 · 第 8 页 · 第 20 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    }
+  ],
+  "notice": "",
+  "reading": {
+    "paragraphs": 192,
+    "complete": true
+  },
+  "record_id": "q_6c7c66f1480d"
+}

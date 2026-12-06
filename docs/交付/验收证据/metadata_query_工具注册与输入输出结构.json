@@ -1,0 +1,32 @@
+[
+  {
+    "name": "metadata_query",
+    "description": "按 q/author/year/venue/status 组合（AND 语义）查询批次内论文元数据",
+    "input_schema": {
+      "type": "object",
+      "fields": {
+        "q": "string，标题关键词（可选）",
+        "author": "string，作者包含匹配（可选）",
+        "year": "四位数字年份（可选）",
+        "venue": "string，出版物包含匹配（可选）",
+        "status": "readable/failed/unsupported/interrupted（可选）",
+        "limit": "integer 1-200，默认 50",
+        "offset": "integer ≥0，默认 0",
+        "paper_ids": "论文编号数组（可选，限制查询范围）"
+      }
+    },
+    "output_schema": {
+      "type": "object",
+      "fields": {
+        "items": "论文元数据清单（paper_id/status/meta/sources/conflicts）",
+        "total": "integer，命中总数",
+        "limit": "integer",
+        "offset": "integer"
+      }
+    },
+    "error_codes": [
+      "E_FIELD_INVALID",
+      "E_NOT_FOUND"
+    ]
+  }
+]

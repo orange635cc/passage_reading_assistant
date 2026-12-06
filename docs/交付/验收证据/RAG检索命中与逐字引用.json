@@ -1,0 +1,2784 @@
+[
+  {
+    "question": "What are the method and experimental results?",
+    "paper_id": "P1",
+    "mode": "retrieval",
+    "citations": [
+      {
+        "paper_id": "P1",
+        "page": 5,
+        "para": 25,
+        "quote": "In this section, we present our experimental results on",
+        "verified": true,
+        "label": "P1 · 第 5 页 · 第 25 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P1",
+        "page": 1,
+        "para": 20,
+        "quote": "distinct. We prompt the VLM with the emoji grid and the VLM produces a reasonable location for the object by describing the position with the name of emojis. The quantitative and qualitative experimen",
+        "verified": true,
+        "label": "P1 · 第 1 页 · 第 20 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P1",
+        "page": 8,
+        "para": 13,
+        "quote": "In this paper, we proposed a global-local tree search method to boost the reasoning process of VLMs to generate layouts for 3D scenes. To bridge the semantic gap between natural language instructions",
+        "verified": true,
+        "label": "P1 · 第 8 页 · 第 13 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P1",
+        "page": 1,
+        "para": 24,
+        "quote": "based on the errors, leading to a non-realistic layout, such as exceeding the room. In contrast, the tree-like method can modify the output if a mistake occurs, resulting in a more realistic layout.",
+        "verified": true,
+        "label": "P1 · 第 1 页 · 第 24 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P1",
+        "page": 6,
+        "para": 17,
+        "quote": "stage, we only got coarse results for AnyHome.",
+        "verified": true,
+        "label": "P1 · 第 6 页 · 第 17 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P1",
+        "page": 7,
+        "para": 3,
+        "quote": "textures for the rooms. The results are rendered with the Blender’s Cycles engine.",
+        "verified": true,
+        "label": "P1 · 第 7 页 · 第 3 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      }
+    ],
+    "response": {
+      "mode": "retrieval",
+      "retrieval_strategy": "lexical",
+      "degraded": false,
+      "scope": {
+        "papers": [
+          "P1"
+        ],
+        "pages_searched": 10,
+        "determination": "hit"
+      },
+      "groups": [
+        {
+          "paper_id": "P1",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation",
+          "points": [
+            {
+              "kind": "quote",
+              "text": "In this section, we present our experimental results on",
+              "citations": [
+                {
+                  "paper_id": "P1",
+                  "page": 5,
+                  "para": 25,
+                  "quote": "In this section, we present our experimental results on",
+                  "verified": true,
+                  "label": "P1 · 第 5 页 · 第 25 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "distinct. We prompt the VLM with the emoji grid and the VLM produces a reasonable location for the object by describing the position with the name of emojis. The quantitative and qualitative experimen",
+              "citations": [
+                {
+                  "paper_id": "P1",
+                  "page": 1,
+                  "para": 20,
+                  "quote": "distinct. We prompt the VLM with the emoji grid and the VLM produces a reasonable location for the object by describing the position with the name of emojis. The quantitative and qualitative experimen",
+                  "verified": true,
+                  "label": "P1 · 第 1 页 · 第 20 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "In this paper, we proposed a global-local tree search method to boost the reasoning process of VLMs to generate layouts for 3D scenes. To bridge the semantic gap between natural language instructions ",
+              "citations": [
+                {
+                  "paper_id": "P1",
+                  "page": 8,
+                  "para": 13,
+                  "quote": "In this paper, we proposed a global-local tree search method to boost the reasoning process of VLMs to generate layouts for 3D scenes. To bridge the semantic gap between natural language instructions",
+                  "verified": true,
+                  "label": "P1 · 第 8 页 · 第 13 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "based on the errors, leading to a non-realistic layout, such as exceeding the room. In contrast, the tree-like method can modify the output if a mistake occurs, resulting in a more realistic layout.",
+              "citations": [
+                {
+                  "paper_id": "P1",
+                  "page": 1,
+                  "para": 24,
+                  "quote": "based on the errors, leading to a non-realistic layout, such as exceeding the room. In contrast, the tree-like method can modify the output if a mistake occurs, resulting in a more realistic layout.",
+                  "verified": true,
+                  "label": "P1 · 第 1 页 · 第 24 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "stage, we only got coarse results for AnyHome.",
+              "citations": [
+                {
+                  "paper_id": "P1",
+                  "page": 6,
+                  "para": 17,
+                  "quote": "stage, we only got coarse results for AnyHome.",
+                  "verified": true,
+                  "label": "P1 · 第 6 页 · 第 17 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "textures for the rooms. The results are rendered with the Blender’s Cycles engine.",
+              "citations": [
+                {
+                  "paper_id": "P1",
+                  "page": 7,
+                  "para": 3,
+                  "quote": "textures for the rooms. The results are rendered with the Blender’s Cycles engine.",
+                  "verified": true,
+                  "label": "P1 · 第 7 页 · 第 3 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            }
+          ]
+        }
+      ],
+      "points": [
+        {
+          "kind": "quote",
+          "text": "In this section, we present our experimental results on",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 5,
+              "para": 25,
+              "quote": "In this section, we present our experimental results on",
+              "verified": true,
+              "label": "P1 · 第 5 页 · 第 25 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "distinct. We prompt the VLM with the emoji grid and the VLM produces a reasonable location for the object by describing the position with the name of emojis. The quantitative and qualitative experimen",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 1,
+              "para": 20,
+              "quote": "distinct. We prompt the VLM with the emoji grid and the VLM produces a reasonable location for the object by describing the position with the name of emojis. The quantitative and qualitative experimen",
+              "verified": true,
+              "label": "P1 · 第 1 页 · 第 20 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "In this paper, we proposed a global-local tree search method to boost the reasoning process of VLMs to generate layouts for 3D scenes. To bridge the semantic gap between natural language instructions ",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 8,
+              "para": 13,
+              "quote": "In this paper, we proposed a global-local tree search method to boost the reasoning process of VLMs to generate layouts for 3D scenes. To bridge the semantic gap between natural language instructions",
+              "verified": true,
+              "label": "P1 · 第 8 页 · 第 13 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "based on the errors, leading to a non-realistic layout, such as exceeding the room. In contrast, the tree-like method can modify the output if a mistake occurs, resulting in a more realistic layout.",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 1,
+              "para": 24,
+              "quote": "based on the errors, leading to a non-realistic layout, such as exceeding the room. In contrast, the tree-like method can modify the output if a mistake occurs, resulting in a more realistic layout.",
+              "verified": true,
+              "label": "P1 · 第 1 页 · 第 24 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "stage, we only got coarse results for AnyHome.",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 6,
+              "para": 17,
+              "quote": "stage, we only got coarse results for AnyHome.",
+              "verified": true,
+              "label": "P1 · 第 6 页 · 第 17 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "textures for the rooms. The results are rendered with the Blender’s Cycles engine.",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 7,
+              "para": 3,
+              "quote": "textures for the rooms. The results are rendered with the Blender’s Cycles engine.",
+              "verified": true,
+              "label": "P1 · 第 7 页 · 第 3 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        }
+      ],
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 5,
+          "para": 25,
+          "quote": "In this section, we present our experimental results on",
+          "verified": true,
+          "label": "P1 · 第 5 页 · 第 25 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P1",
+          "page": 1,
+          "para": 20,
+          "quote": "distinct. We prompt the VLM with the emoji grid and the VLM produces a reasonable location for the object by describing the position with the name of emojis. The quantitative and qualitative experimen",
+          "verified": true,
+          "label": "P1 · 第 1 页 · 第 20 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P1",
+          "page": 8,
+          "para": 13,
+          "quote": "In this paper, we proposed a global-local tree search method to boost the reasoning process of VLMs to generate layouts for 3D scenes. To bridge the semantic gap between natural language instructions",
+          "verified": true,
+          "label": "P1 · 第 8 页 · 第 13 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P1",
+          "page": 1,
+          "para": 24,
+          "quote": "based on the errors, leading to a non-realistic layout, such as exceeding the room. In contrast, the tree-like method can modify the output if a mistake occurs, resulting in a more realistic layout.",
+          "verified": true,
+          "label": "P1 · 第 1 页 · 第 24 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P1",
+          "page": 6,
+          "para": 17,
+          "quote": "stage, we only got coarse results for AnyHome.",
+          "verified": true,
+          "label": "P1 · 第 6 页 · 第 17 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P1",
+          "page": 7,
+          "para": 3,
+          "quote": "textures for the rooms. The results are rendered with the Blender’s Cycles engine.",
+          "verified": true,
+          "label": "P1 · 第 7 页 · 第 3 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        }
+      ],
+      "notice": "检索摘录模式：仅返回原文逐字摘录，未生成改写内容。",
+      "translation_summary": {
+        "total": 12,
+        "ok": 0,
+        "pending": 12,
+        "quota_exceeded": 0,
+        "failed": 0,
+        "timeout": 0,
+        "skipped": 0,
+        "absent": 0,
+        "chars": 0,
+        "enabled": true,
+        "degraded_reason": "offline"
+      },
+      "record_id": "q_6871afee6040"
+    }
+  },
+  {
+    "question": "What are the method and experimental results?",
+    "paper_id": "P2",
+    "mode": "retrieval",
+    "citations": [
+      {
+        "paper_id": "P2",
+        "page": 2,
+        "para": 6,
+        "quote": "•Experimental results show that LayoutGPT effectively improves counting and spatial relations faithfulness in 2D image generation and achieves strong performance in 3D indoor scene synthesis.",
+        "verified": true,
+        "label": "P2 · 第 2 页 · 第 6 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P2",
+        "page": 5,
+        "para": 5,
+        "quote": "In this section, we provide an extensive evaluation of LayoutGPT for 2D text-to-image (T2I) synthesis and compare it with SOTA T2I models/systems. An ablation study is conducted to demonstrate the eff",
+        "verified": true,
+        "label": "P2 · 第 5 页 · 第 5 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P2",
+        "page": 10,
+        "para": 26,
+        "quote": "to supervised methods. Besides, LayoutGPT can improve user efficiency in image generation and",
+        "verified": true,
+        "label": "P2 · 第 10 页 · 第 26 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P2",
+        "page": 3,
+        "para": 10,
+        "quote": "a discrete value, our method directly predicts the category text.",
+        "verified": true,
+        "label": "P2 · 第 3 页 · 第 10 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P2",
+        "page": 21,
+        "para": 8,
+        "quote": "While LayoutGPT achieves comparable results as ATISS, LayoutGPT cannot avoid typical failure cases as shown in Fig. 14, such as out-of-bound furniture and overlapped objects. Fig.",
+        "verified": true,
+        "label": "P2 · 第 21 页 · 第 8 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P2",
+        "page": 22,
+        "para": 51,
+        "quote": "keypoints, there exist various other methods for providing additional sp",
+        "verified": true,
+        "label": "P2 · 第 22 页 · 第 51 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      }
+    ],
+    "response": {
+      "mode": "retrieval",
+      "retrieval_strategy": "lexical",
+      "degraded": false,
+      "scope": {
+        "papers": [
+          "P2"
+        ],
+        "pages_searched": 26,
+        "determination": "hit"
+      },
+      "groups": [
+        {
+          "paper_id": "P2",
+          "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models",
+          "points": [
+            {
+              "kind": "quote",
+              "text": "•Experimental results show that LayoutGPT effectively improves counting and spatial relations faithfulness in 2D image generation and achieves strong performance in 3D indoor scene synthesis.",
+              "citations": [
+                {
+                  "paper_id": "P2",
+                  "page": 2,
+                  "para": 6,
+                  "quote": "•Experimental results show that LayoutGPT effectively improves counting and spatial relations faithfulness in 2D image generation and achieves strong performance in 3D indoor scene synthesis.",
+                  "verified": true,
+                  "label": "P2 · 第 2 页 · 第 6 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "In this section, we provide an extensive evaluation of LayoutGPT for 2D text-to-image (T2I) synthesis and compare it with SOTA T2I models/systems. An ablation study is conducted to demonstrate the eff",
+              "citations": [
+                {
+                  "paper_id": "P2",
+                  "page": 5,
+                  "para": 5,
+                  "quote": "In this section, we provide an extensive evaluation of LayoutGPT for 2D text-to-image (T2I) synthesis and compare it with SOTA T2I models/systems. An ablation study is conducted to demonstrate the eff",
+                  "verified": true,
+                  "label": "P2 · 第 5 页 · 第 5 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "to supervised methods. Besides, LayoutGPT can improve user efficiency in image generation and",
+              "citations": [
+                {
+                  "paper_id": "P2",
+                  "page": 10,
+                  "para": 26,
+                  "quote": "to supervised methods. Besides, LayoutGPT can improve user efficiency in image generation and",
+                  "verified": true,
+                  "label": "P2 · 第 10 页 · 第 26 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "a discrete value, our method directly predicts the category text.",
+              "citations": [
+                {
+                  "paper_id": "P2",
+                  "page": 3,
+                  "para": 10,
+                  "quote": "a discrete value, our method directly predicts the category text.",
+                  "verified": true,
+                  "label": "P2 · 第 3 页 · 第 10 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "While LayoutGPT achieves comparable results as ATISS, LayoutGPT cannot avoid typical failure cases as shown in Fig. 14, such as out-of-bound furniture and overlapped objects. Fig.",
+              "citations": [
+                {
+                  "paper_id": "P2",
+                  "page": 21,
+                  "para": 8,
+                  "quote": "While LayoutGPT achieves comparable results as ATISS, LayoutGPT cannot avoid typical failure cases as shown in Fig. 14, such as out-of-bound furniture and overlapped objects. Fig.",
+                  "verified": true,
+                  "label": "P2 · 第 21 页 · 第 8 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "keypoints, there exist various other methods for providing additional sp",
+              "citations": [
+                {
+                  "paper_id": "P2",
+                  "page": 22,
+                  "para": 51,
+                  "quote": "keypoints, there exist various other methods for providing additional sp",
+                  "verified": true,
+                  "label": "P2 · 第 22 页 · 第 51 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            }
+          ]
+        }
+      ],
+      "points": [
+        {
+          "kind": "quote",
+          "text": "•Experimental results show that LayoutGPT effectively improves counting and spatial relations faithfulness in 2D image generation and achieves strong performance in 3D indoor scene synthesis.",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 2,
+              "para": 6,
+              "quote": "•Experimental results show that LayoutGPT effectively improves counting and spatial relations faithfulness in 2D image generation and achieves strong performance in 3D indoor scene synthesis.",
+              "verified": true,
+              "label": "P2 · 第 2 页 · 第 6 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "In this section, we provide an extensive evaluation of LayoutGPT for 2D text-to-image (T2I) synthesis and compare it with SOTA T2I models/systems. An ablation study is conducted to demonstrate the eff",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 5,
+              "para": 5,
+              "quote": "In this section, we provide an extensive evaluation of LayoutGPT for 2D text-to-image (T2I) synthesis and compare it with SOTA T2I models/systems. An ablation study is conducted to demonstrate the eff",
+              "verified": true,
+              "label": "P2 · 第 5 页 · 第 5 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "to supervised methods. Besides, LayoutGPT can improve user efficiency in image generation and",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 10,
+              "para": 26,
+              "quote": "to supervised methods. Besides, LayoutGPT can improve user efficiency in image generation and",
+              "verified": true,
+              "label": "P2 · 第 10 页 · 第 26 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "a discrete value, our method directly predicts the category text.",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 3,
+              "para": 10,
+              "quote": "a discrete value, our method directly predicts the category text.",
+              "verified": true,
+              "label": "P2 · 第 3 页 · 第 10 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "While LayoutGPT achieves comparable results as ATISS, LayoutGPT cannot avoid typical failure cases as shown in Fig. 14, such as out-of-bound furniture and overlapped objects. Fig.",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 21,
+              "para": 8,
+              "quote": "While LayoutGPT achieves comparable results as ATISS, LayoutGPT cannot avoid typical failure cases as shown in Fig. 14, such as out-of-bound furniture and overlapped objects. Fig.",
+              "verified": true,
+              "label": "P2 · 第 21 页 · 第 8 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "keypoints, there exist various other methods for providing additional sp",
+          "citations": [
+            {
+              "paper_id": "P2",
+              "page": 22,
+              "para": 51,
+              "quote": "keypoints, there exist various other methods for providing additional sp",
+              "verified": true,
+              "label": "P2 · 第 22 页 · 第 51 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        }
+      ],
+      "citations": [
+        {
+          "paper_id": "P2",
+          "page": 2,
+          "para": 6,
+          "quote": "•Experimental results show that LayoutGPT effectively improves counting and spatial relations faithfulness in 2D image generation and achieves strong performance in 3D indoor scene synthesis.",
+          "verified": true,
+          "label": "P2 · 第 2 页 · 第 6 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P2",
+          "page": 5,
+          "para": 5,
+          "quote": "In this section, we provide an extensive evaluation of LayoutGPT for 2D text-to-image (T2I) synthesis and compare it with SOTA T2I models/systems. An ablation study is conducted to demonstrate the eff",
+          "verified": true,
+          "label": "P2 · 第 5 页 · 第 5 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P2",
+          "page": 10,
+          "para": 26,
+          "quote": "to supervised methods. Besides, LayoutGPT can improve user efficiency in image generation and",
+          "verified": true,
+          "label": "P2 · 第 10 页 · 第 26 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P2",
+          "page": 3,
+          "para": 10,
+          "quote": "a discrete value, our method directly predicts the category text.",
+          "verified": true,
+          "label": "P2 · 第 3 页 · 第 10 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P2",
+          "page": 21,
+          "para": 8,
+          "quote": "While LayoutGPT achieves comparable results as ATISS, LayoutGPT cannot avoid typical failure cases as shown in Fig. 14, such as out-of-bound furniture and overlapped objects. Fig.",
+          "verified": true,
+          "label": "P2 · 第 21 页 · 第 8 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P2",
+          "page": 22,
+          "para": 51,
+          "quote": "keypoints, there exist various other methods for providing additional sp",
+          "verified": true,
+          "label": "P2 · 第 22 页 · 第 51 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        }
+      ],
+      "notice": "检索摘录模式：仅返回原文逐字摘录，未生成改写内容。",
+      "translation_summary": {
+        "total": 12,
+        "ok": 0,
+        "pending": 12,
+        "quota_exceeded": 0,
+        "failed": 0,
+        "timeout": 0,
+        "skipped": 0,
+        "absent": 0,
+        "chars": 0,
+        "enabled": true,
+        "degraded_reason": "offline"
+      },
+      "record_id": "q_da9589f38ce6"
+    }
+  },
+  {
+    "question": "What are the method and experimental results?",
+    "paper_id": "P3",
+    "mode": "retrieval",
+    "citations": [
+      {
+        "paper_id": "P3",
+        "page": 8,
+        "para": 33,
+        "quote": "method not only converges significantly faster than the baselines but also approaches the performance of the privileged agent, demonstrating that high-quality, simulation-validated scenes can efficien",
+        "verified": true,
+        "label": "P3 · 第 8 页 · 第 33 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P3",
+        "page": 2,
+        "para": 3,
+        "quote": "Framework Method Open-Built-in Scene Grounded Self-Fine-grained Collision w/Physical Simulator-",
+        "verified": true,
+        "label": "P3 · 第 2 页 · 第 3 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P3",
+        "page": 6,
+        "para": 15,
+        "quote": "Room Visual Physics Type Method",
+        "verified": true,
+        "label": "P3 · 第 6 页 · 第 15 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P3",
+        "page": 7,
+        "para": 20,
+        "quote": "critics leads to the best results, confirming their joint importance in",
+        "verified": true,
+        "label": "P3 · 第 7 页 · 第 20 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P3",
+        "page": 2,
+        "para": 15,
+        "quote": "Table 1. Comparison of scene generation methods. Our agent-based method uniquely fulfills all criteria, enabling scalable generation of",
+        "verified": true,
+        "label": "P3 · 第 2 页 · 第 15 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P3",
+        "page": 9,
+        "para": 13,
+        "quote": "Wang, Hongkun Yu, and Jiawei Han. Large language models can self-improve. In Proceedings of the 2023 conference on empirical methods in natural language processing, pages 1051–1068, 2023. 3",
+        "verified": true,
+        "label": "P3 · 第 9 页 · 第 13 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P3",
+        "page": 5,
+        "para": 4,
+        "quote": "iterative validation loop, SAGE maintains near-perfect physical stability, ensu",
+        "verified": true,
+        "label": "P3 · 第 5 页 · 第 4 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      }
+    ],
+    "response": {
+      "mode": "retrieval",
+      "retrieval_strategy": "lexical",
+      "degraded": false,
+      "scope": {
+        "papers": [
+          "P3"
+        ],
+        "pages_searched": 11,
+        "determination": "hit"
+      },
+      "groups": [
+        {
+          "paper_id": "P3",
+          "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI",
+          "points": [
+            {
+              "kind": "quote",
+              "text": "method not only converges significantly faster than the baselines but also approaches the performance of the privileged agent, demonstrating that high-quality, simulation-validated scenes can efficien",
+              "citations": [
+                {
+                  "paper_id": "P3",
+                  "page": 8,
+                  "para": 33,
+                  "quote": "method not only converges significantly faster than the baselines but also approaches the performance of the privileged agent, demonstrating that high-quality, simulation-validated scenes can efficien",
+                  "verified": true,
+                  "label": "P3 · 第 8 页 · 第 33 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "Framework Method Open-Built-in Scene Grounded Self-Fine-grained Collision w/Physical Simulator-",
+              "citations": [
+                {
+                  "paper_id": "P3",
+                  "page": 2,
+                  "para": 3,
+                  "quote": "Framework Method Open-Built-in Scene Grounded Self-Fine-grained Collision w/Physical Simulator-",
+                  "verified": true,
+                  "label": "P3 · 第 2 页 · 第 3 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "Room Visual Physics Type Method",
+              "citations": [
+                {
+                  "paper_id": "P3",
+                  "page": 6,
+                  "para": 15,
+                  "quote": "Room Visual Physics Type Method",
+                  "verified": true,
+                  "label": "P3 · 第 6 页 · 第 15 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "critics leads to the best results, confirming their joint importance in",
+              "citations": [
+                {
+                  "paper_id": "P3",
+                  "page": 7,
+                  "para": 20,
+                  "quote": "critics leads to the best results, confirming their joint importance in",
+                  "verified": true,
+                  "label": "P3 · 第 7 页 · 第 20 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "Table 1. Comparison of scene generation methods. Our agent-based method uniquely fulfills all criteria, enabling scalable generation of",
+              "citations": [
+                {
+                  "paper_id": "P3",
+                  "page": 2,
+                  "para": 15,
+                  "quote": "Table 1. Comparison of scene generation methods. Our agent-based method uniquely fulfills all criteria, enabling scalable generation of",
+                  "verified": true,
+                  "label": "P3 · 第 2 页 · 第 15 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "Wang, Hongkun Yu, and Jiawei Han. Large language models can self-improve. In Proceedings of the 2023 conference on empirical methods in natural language processing, pages 1051–1068, 2023. 3",
+              "citations": [
+                {
+                  "paper_id": "P3",
+                  "page": 9,
+                  "para": 13,
+                  "quote": "Wang, Hongkun Yu, and Jiawei Han. Large language models can self-improve. In Proceedings of the 2023 conference on empirical methods in natural language processing, pages 1051–1068, 2023. 3",
+                  "verified": true,
+                  "label": "P3 · 第 9 页 · 第 13 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "iterative validation loop, SAGE maintains near-perfect physical stability, ensu",
+              "citations": [
+                {
+                  "paper_id": "P3",
+                  "page": 5,
+                  "para": 4,
+                  "quote": "iterative validation loop, SAGE maintains near-perfect physical stability, ensu",
+                  "verified": true,
+                  "label": "P3 · 第 5 页 · 第 4 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            }
+          ]
+        }
+      ],
+      "points": [
+        {
+          "kind": "quote",
+          "text": "method not only converges significantly faster than the baselines but also approaches the performance of the privileged agent, demonstrating that high-quality, simulation-validated scenes can efficien",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 8,
+              "para": 33,
+              "quote": "method not only converges significantly faster than the baselines but also approaches the performance of the privileged agent, demonstrating that high-quality, simulation-validated scenes can efficien",
+              "verified": true,
+              "label": "P3 · 第 8 页 · 第 33 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "Framework Method Open-Built-in Scene Grounded Self-Fine-grained Collision w/Physical Simulator-",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 2,
+              "para": 3,
+              "quote": "Framework Method Open-Built-in Scene Grounded Self-Fine-grained Collision w/Physical Simulator-",
+              "verified": true,
+              "label": "P3 · 第 2 页 · 第 3 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "Room Visual Physics Type Method",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 6,
+              "para": 15,
+              "quote": "Room Visual Physics Type Method",
+              "verified": true,
+              "label": "P3 · 第 6 页 · 第 15 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "critics leads to the best results, confirming their joint importance in",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 7,
+              "para": 20,
+              "quote": "critics leads to the best results, confirming their joint importance in",
+              "verified": true,
+              "label": "P3 · 第 7 页 · 第 20 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "Table 1. Comparison of scene generation methods. Our agent-based method uniquely fulfills all criteria, enabling scalable generation of",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 2,
+              "para": 15,
+              "quote": "Table 1. Comparison of scene generation methods. Our agent-based method uniquely fulfills all criteria, enabling scalable generation of",
+              "verified": true,
+              "label": "P3 · 第 2 页 · 第 15 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "Wang, Hongkun Yu, and Jiawei Han. Large language models can self-improve. In Proceedings of the 2023 conference on empirical methods in natural language processing, pages 1051–1068, 2023. 3",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 9,
+              "para": 13,
+              "quote": "Wang, Hongkun Yu, and Jiawei Han. Large language models can self-improve. In Proceedings of the 2023 conference on empirical methods in natural language processing, pages 1051–1068, 2023. 3",
+              "verified": true,
+              "label": "P3 · 第 9 页 · 第 13 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "iterative validation loop, SAGE maintains near-perfect physical stability, ensu",
+          "citations": [
+            {
+              "paper_id": "P3",
+              "page": 5,
+              "para": 4,
+              "quote": "iterative validation loop, SAGE maintains near-perfect physical stability, ensu",
+              "verified": true,
+              "label": "P3 · 第 5 页 · 第 4 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        }
+      ],
+      "citations": [
+        {
+          "paper_id": "P3",
+          "page": 8,
+          "para": 33,
+          "quote": "method not only converges significantly faster than the baselines but also approaches the performance of the privileged agent, demonstrating that high-quality, simulation-validated scenes can efficien",
+          "verified": true,
+          "label": "P3 · 第 8 页 · 第 33 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P3",
+          "page": 2,
+          "para": 3,
+          "quote": "Framework Method Open-Built-in Scene Grounded Self-Fine-grained Collision w/Physical Simulator-",
+          "verified": true,
+          "label": "P3 · 第 2 页 · 第 3 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P3",
+          "page": 6,
+          "para": 15,
+          "quote": "Room Visual Physics Type Method",
+          "verified": true,
+          "label": "P3 · 第 6 页 · 第 15 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P3",
+          "page": 7,
+          "para": 20,
+          "quote": "critics leads to the best results, confirming their joint importance in",
+          "verified": true,
+          "label": "P3 · 第 7 页 · 第 20 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P3",
+          "page": 2,
+          "para": 15,
+          "quote": "Table 1. Comparison of scene generation methods. Our agent-based method uniquely fulfills all criteria, enabling scalable generation of",
+          "verified": true,
+          "label": "P3 · 第 2 页 · 第 15 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P3",
+          "page": 9,
+          "para": 13,
+          "quote": "Wang, Hongkun Yu, and Jiawei Han. Large language models can self-improve. In Proceedings of the 2023 conference on empirical methods in natural language processing, pages 1051–1068, 2023. 3",
+          "verified": true,
+          "label": "P3 · 第 9 页 · 第 13 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P3",
+          "page": 5,
+          "para": 4,
+          "quote": "iterative validation loop, SAGE maintains near-perfect physical stability, ensu",
+          "verified": true,
+          "label": "P3 · 第 5 页 · 第 4 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        }
+      ],
+      "notice": "检索摘录模式：仅返回原文逐字摘录，未生成改写内容。",
+      "translation_summary": {
+        "total": 14,
+        "ok": 0,
+        "pending": 14,
+        "quota_exceeded": 0,
+        "failed": 0,
+        "timeout": 0,
+        "skipped": 0,
+        "absent": 0,
+        "chars": 0,
+        "enabled": true,
+        "degraded_reason": "offline"
+      },
+      "record_id": "q_ce2ea9bf531f"
+    }
+  },
+  {
+    "question": "What are the method and experimental results?",
+    "paper_id": "P4",
+    "mode": "retrieval",
+    "citations": [
+      {
+        "paper_id": "P4",
+        "page": 7,
+        "para": 7,
+        "quote": "PSA is calculated simply the GPT-4o rating weighted by physical plausibility. Scores range from 0 to 100, with higher scores indicating better performance. We conduct human study to validate our metri",
+        "verified": true,
+        "label": "P4 · 第 7 页 · 第 7 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P4",
+        "page": 5,
+        "para": 16,
+        "quote": "5.1. Experimental Setup Evaluation. In our evaluation, we assess models' abilities in 1) open-vocabulary language instructions, 2) predicting layouts for objects beyond prede\u0002ned categories, and 3) ge",
+        "verified": true,
+        "label": "P4 · 第 5 页 · 第 16 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P4",
+        "page": 8,
+        "para": 25,
+        "quote": "poses, without performing optimization. As shown in Table 3, the results con\u0002rm the effectiveness of our method's design. Although w/o Visual still uses the same optimization process, which improves p",
+        "verified": true,
+        "label": "P4 · 第 8 页 · 第 25 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P4",
+        "page": 2,
+        "para": 16,
+        "quote": "placements. Other methods, such as Holodeck [5], attempt",
+        "verified": true,
+        "label": "P4 · 第 2 页 · 第 16 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P4",
+        "page": 6,
+        "para": 24,
+        "quote": "Methods CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA",
+        "verified": true,
+        "label": "P4 · 第 6 页 · 第 24 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      }
+    ],
+    "response": {
+      "mode": "retrieval",
+      "retrieval_strategy": "lexical",
+      "degraded": false,
+      "scope": {
+        "papers": [
+          "P4"
+        ],
+        "pages_searched": 10,
+        "determination": "hit"
+      },
+      "groups": [
+        {
+          "paper_id": "P4",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models",
+          "points": [
+            {
+              "kind": "quote",
+              "text": "PSA is calculated simply the GPT-4o rating weighted by physical plausibility. Scores range from 0 to 100, with higher scores indicating better performance. We conduct human study to validate our metri",
+              "citations": [
+                {
+                  "paper_id": "P4",
+                  "page": 7,
+                  "para": 7,
+                  "quote": "PSA is calculated simply the GPT-4o rating weighted by physical plausibility. Scores range from 0 to 100, with higher scores indicating better performance. We conduct human study to validate our metri",
+                  "verified": true,
+                  "label": "P4 · 第 7 页 · 第 7 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "5.1. Experimental Setup Evaluation. In our evaluation, we assess models' abilities in 1) open-vocabulary language instructions, 2) predicting layouts for objects beyond prede\u0002ned categories, and 3) ge",
+              "citations": [
+                {
+                  "paper_id": "P4",
+                  "page": 5,
+                  "para": 16,
+                  "quote": "5.1. Experimental Setup Evaluation. In our evaluation, we assess models' abilities in 1) open-vocabulary language instructions, 2) predicting layouts for objects beyond prede\u0002ned categories, and 3) ge",
+                  "verified": true,
+                  "label": "P4 · 第 5 页 · 第 16 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "poses, without performing optimization. As shown in Table 3, the results con\u0002rm the effectiveness of our method's design. Although w/o Visual still uses the same optimization process, which improves p",
+              "citations": [
+                {
+                  "paper_id": "P4",
+                  "page": 8,
+                  "para": 25,
+                  "quote": "poses, without performing optimization. As shown in Table 3, the results con\u0002rm the effectiveness of our method's design. Although w/o Visual still uses the same optimization process, which improves p",
+                  "verified": true,
+                  "label": "P4 · 第 8 页 · 第 25 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "placements. Other methods, such as Holodeck [5], attempt",
+              "citations": [
+                {
+                  "paper_id": "P4",
+                  "page": 2,
+                  "para": 16,
+                  "quote": "placements. Other methods, such as Holodeck [5], attempt",
+                  "verified": true,
+                  "label": "P4 · 第 2 页 · 第 16 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "Methods CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA",
+              "citations": [
+                {
+                  "paper_id": "P4",
+                  "page": 6,
+                  "para": 24,
+                  "quote": "Methods CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA",
+                  "verified": true,
+                  "label": "P4 · 第 6 页 · 第 24 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            }
+          ]
+        }
+      ],
+      "points": [
+        {
+          "kind": "quote",
+          "text": "PSA is calculated simply the GPT-4o rating weighted by physical plausibility. Scores range from 0 to 100, with higher scores indicating better performance. We conduct human study to validate our metri",
+          "citations": [
+            {
+              "paper_id": "P4",
+              "page": 7,
+              "para": 7,
+              "quote": "PSA is calculated simply the GPT-4o rating weighted by physical plausibility. Scores range from 0 to 100, with higher scores indicating better performance. We conduct human study to validate our metri",
+              "verified": true,
+              "label": "P4 · 第 7 页 · 第 7 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "5.1. Experimental Setup Evaluation. In our evaluation, we assess models' abilities in 1) open-vocabulary language instructions, 2) predicting layouts for objects beyond prede\u0002ned categories, and 3) ge",
+          "citations": [
+            {
+              "paper_id": "P4",
+              "page": 5,
+              "para": 16,
+              "quote": "5.1. Experimental Setup Evaluation. In our evaluation, we assess models' abilities in 1) open-vocabulary language instructions, 2) predicting layouts for objects beyond prede\u0002ned categories, and 3) ge",
+              "verified": true,
+              "label": "P4 · 第 5 页 · 第 16 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "poses, without performing optimization. As shown in Table 3, the results con\u0002rm the effectiveness of our method's design. Although w/o Visual still uses the same optimization process, which improves p",
+          "citations": [
+            {
+              "paper_id": "P4",
+              "page": 8,
+              "para": 25,
+              "quote": "poses, without performing optimization. As shown in Table 3, the results con\u0002rm the effectiveness of our method's design. Although w/o Visual still uses the same optimization process, which improves p",
+              "verified": true,
+              "label": "P4 · 第 8 页 · 第 25 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "placements. Other methods, such as Holodeck [5], attempt",
+          "citations": [
+            {
+              "paper_id": "P4",
+              "page": 2,
+              "para": 16,
+              "quote": "placements. Other methods, such as Holodeck [5], attempt",
+              "verified": true,
+              "label": "P4 · 第 2 页 · 第 16 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "Methods CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA",
+          "citations": [
+            {
+              "paper_id": "P4",
+              "page": 6,
+              "para": 24,
+              "quote": "Methods CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA",
+              "verified": true,
+              "label": "P4 · 第 6 页 · 第 24 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        }
+      ],
+      "citations": [
+        {
+          "paper_id": "P4",
+          "page": 7,
+          "para": 7,
+          "quote": "PSA is calculated simply the GPT-4o rating weighted by physical plausibility. Scores range from 0 to 100, with higher scores indicating better performance. We conduct human study to validate our metri",
+          "verified": true,
+          "label": "P4 · 第 7 页 · 第 7 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P4",
+          "page": 5,
+          "para": 16,
+          "quote": "5.1. Experimental Setup Evaluation. In our evaluation, we assess models' abilities in 1) open-vocabulary language instructions, 2) predicting layouts for objects beyond prede\u0002ned categories, and 3) ge",
+          "verified": true,
+          "label": "P4 · 第 5 页 · 第 16 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P4",
+          "page": 8,
+          "para": 25,
+          "quote": "poses, without performing optimization. As shown in Table 3, the results con\u0002rm the effectiveness of our method's design. Although w/o Visual still uses the same optimization process, which improves p",
+          "verified": true,
+          "label": "P4 · 第 8 页 · 第 25 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P4",
+          "page": 2,
+          "para": 16,
+          "quote": "placements. Other methods, such as Holodeck [5], attempt",
+          "verified": true,
+          "label": "P4 · 第 2 页 · 第 16 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P4",
+          "page": 6,
+          "para": 24,
+          "quote": "Methods CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA CF IB Pos. Rot.PSA",
+          "verified": true,
+          "label": "P4 · 第 6 页 · 第 24 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        }
+      ],
+      "notice": "检索摘录模式：仅返回原文逐字摘录，未生成改写内容。",
+      "translation_summary": {
+        "total": 10,
+        "ok": 0,
+        "pending": 10,
+        "quota_exceeded": 0,
+        "failed": 0,
+        "timeout": 0,
+        "skipped": 0,
+        "absent": 0,
+        "chars": 0,
+        "enabled": true,
+        "degraded_reason": "offline"
+      },
+      "record_id": "q_7c8fd0290712"
+    }
+  },
+  {
+    "question": "What are the method and experimental results?",
+    "paper_id": "P5",
+    "mode": "retrieval",
+    "citations": [
+      {
+        "paper_id": "P5",
+        "page": 7,
+        "para": 34,
+        "quote": "boundary errors (see examples in the supplement), typically rated poorly by humans. These results endorse spatial relational constraints as a viable strategy for generating scenes that adhere to commo",
+        "verified": true,
+        "label": "P5 · 第 7 页 · 第 34 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P5",
+        "page": 8,
+        "para": 2,
+        "quote": "Method Success SPL Success SPL Success SPL Success SPL Success SPL Success SPL",
+        "verified": true,
+        "label": "P5 · 第 8 页 · 第 2 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P5",
+        "page": 8,
+        "para": 12,
+        "quote": "steps to navigate to 16 object categories. To adapt the agent to novel scenes without human-construct training data, we consider two methods: (1)+HOLODECK: we prompt8 HOLODECK to generate 100 scenes f",
+        "verified": true,
+        "label": "P5 · 第 8 页 · 第 12 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P5",
+        "page": 7,
+        "para": 31,
+        "quote": "4.3. Ablation Study on Layout Design walls. The ABSOLUTE method performs no better thanRAN-",
+        "verified": true,
+        "label": "P5 · 第 7 页 · 第 31 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      },
+      {
+        "paper_id": "P5",
+        "page": 7,
+        "para": 32,
+        "quote": "This user study aims to validate the effectiveness of HOLODECK’s constraint-based layout design method.Baselines. We consider four layout design methods: (1)CONSTRAINT: the layout design method of HOL",
+        "verified": true,
+        "label": "P5 · 第 7 页 · 第 32 段",
+        "quote_translation": null,
+        "translation_status": "pending",
+        "translation_lang": "zh",
+        "translation_meta": {
+          "chars": 0,
+          "engine": null,
+          "truncated": false
+        }
+      }
+    ],
+    "response": {
+      "mode": "retrieval",
+      "retrieval_strategy": "lexical",
+      "degraded": false,
+      "scope": {
+        "papers": [
+          "P5"
+        ],
+        "pages_searched": 11,
+        "determination": "hit"
+      },
+      "groups": [
+        {
+          "paper_id": "P5",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments",
+          "points": [
+            {
+              "kind": "quote",
+              "text": "boundary errors (see examples in the supplement), typically rated poorly by humans. These results endorse spatial relational constraints as a viable strategy for generating scenes that adhere to commo",
+              "citations": [
+                {
+                  "paper_id": "P5",
+                  "page": 7,
+                  "para": 34,
+                  "quote": "boundary errors (see examples in the supplement), typically rated poorly by humans. These results endorse spatial relational constraints as a viable strategy for generating scenes that adhere to commo",
+                  "verified": true,
+                  "label": "P5 · 第 7 页 · 第 34 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "Method Success SPL Success SPL Success SPL Success SPL Success SPL Success SPL",
+              "citations": [
+                {
+                  "paper_id": "P5",
+                  "page": 8,
+                  "para": 2,
+                  "quote": "Method Success SPL Success SPL Success SPL Success SPL Success SPL Success SPL",
+                  "verified": true,
+                  "label": "P5 · 第 8 页 · 第 2 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "steps to navigate to 16 object categories. To adapt the agent to novel scenes without human-construct training data, we consider two methods: (1)+HOLODECK: we prompt8 HOLODECK to generate 100 scenes f",
+              "citations": [
+                {
+                  "paper_id": "P5",
+                  "page": 8,
+                  "para": 12,
+                  "quote": "steps to navigate to 16 object categories. To adapt the agent to novel scenes without human-construct training data, we consider two methods: (1)+HOLODECK: we prompt8 HOLODECK to generate 100 scenes f",
+                  "verified": true,
+                  "label": "P5 · 第 8 页 · 第 12 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "4.3. Ablation Study on Layout Design walls. The ABSOLUTE method performs no better thanRAN-",
+              "citations": [
+                {
+                  "paper_id": "P5",
+                  "page": 7,
+                  "para": 31,
+                  "quote": "4.3. Ablation Study on Layout Design walls. The ABSOLUTE method performs no better thanRAN-",
+                  "verified": true,
+                  "label": "P5 · 第 7 页 · 第 31 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            },
+            {
+              "kind": "quote",
+              "text": "This user study aims to validate the effectiveness of HOLODECK’s constraint-based layout design method.Baselines. We consider four layout design methods: (1)CONSTRAINT: the layout design method of HOL",
+              "citations": [
+                {
+                  "paper_id": "P5",
+                  "page": 7,
+                  "para": 32,
+                  "quote": "This user study aims to validate the effectiveness of HOLODECK’s constraint-based layout design method.Baselines. We consider four layout design methods: (1)CONSTRAINT: the layout design method of HOL",
+                  "verified": true,
+                  "label": "P5 · 第 7 页 · 第 32 段",
+                  "quote_translation": null,
+                  "translation_status": "pending",
+                  "translation_lang": "zh",
+                  "translation_meta": {
+                    "chars": 0,
+                    "engine": null,
+                    "truncated": false
+                  }
+                }
+              ],
+              "translation": {
+                "status": "pending",
+                "text": null,
+                "chars": 0,
+                "engine": null
+              }
+            }
+          ]
+        }
+      ],
+      "points": [
+        {
+          "kind": "quote",
+          "text": "boundary errors (see examples in the supplement), typically rated poorly by humans. These results endorse spatial relational constraints as a viable strategy for generating scenes that adhere to commo",
+          "citations": [
+            {
+              "paper_id": "P5",
+              "page": 7,
+              "para": 34,
+              "quote": "boundary errors (see examples in the supplement), typically rated poorly by humans. These results endorse spatial relational constraints as a viable strategy for generating scenes that adhere to commo",
+              "verified": true,
+              "label": "P5 · 第 7 页 · 第 34 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "Method Success SPL Success SPL Success SPL Success SPL Success SPL Success SPL",
+          "citations": [
+            {
+              "paper_id": "P5",
+              "page": 8,
+              "para": 2,
+              "quote": "Method Success SPL Success SPL Success SPL Success SPL Success SPL Success SPL",
+              "verified": true,
+              "label": "P5 · 第 8 页 · 第 2 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "steps to navigate to 16 object categories. To adapt the agent to novel scenes without human-construct training data, we consider two methods: (1)+HOLODECK: we prompt8 HOLODECK to generate 100 scenes f",
+          "citations": [
+            {
+              "paper_id": "P5",
+              "page": 8,
+              "para": 12,
+              "quote": "steps to navigate to 16 object categories. To adapt the agent to novel scenes without human-construct training data, we consider two methods: (1)+HOLODECK: we prompt8 HOLODECK to generate 100 scenes f",
+              "verified": true,
+              "label": "P5 · 第 8 页 · 第 12 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "4.3. Ablation Study on Layout Design walls. The ABSOLUTE method performs no better thanRAN-",
+          "citations": [
+            {
+              "paper_id": "P5",
+              "page": 7,
+              "para": 31,
+              "quote": "4.3. Ablation Study on Layout Design walls. The ABSOLUTE method performs no better thanRAN-",
+              "verified": true,
+              "label": "P5 · 第 7 页 · 第 31 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        },
+        {
+          "kind": "quote",
+          "text": "This user study aims to validate the effectiveness of HOLODECK’s constraint-based layout design method.Baselines. We consider four layout design methods: (1)CONSTRAINT: the layout design method of HOL",
+          "citations": [
+            {
+              "paper_id": "P5",
+              "page": 7,
+              "para": 32,
+              "quote": "This user study aims to validate the effectiveness of HOLODECK’s constraint-based layout design method.Baselines. We consider four layout design methods: (1)CONSTRAINT: the layout design method of HOL",
+              "verified": true,
+              "label": "P5 · 第 7 页 · 第 32 段",
+              "quote_translation": null,
+              "translation_status": "pending",
+              "translation_lang": "zh",
+              "translation_meta": {
+                "chars": 0,
+                "engine": null,
+                "truncated": false
+              }
+            }
+          ],
+          "translation": {
+            "status": "pending",
+            "text": null,
+            "chars": 0,
+            "engine": null
+          }
+        }
+      ],
+      "citations": [
+        {
+          "paper_id": "P5",
+          "page": 7,
+          "para": 34,
+          "quote": "boundary errors (see examples in the supplement), typically rated poorly by humans. These results endorse spatial relational constraints as a viable strategy for generating scenes that adhere to commo",
+          "verified": true,
+          "label": "P5 · 第 7 页 · 第 34 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P5",
+          "page": 8,
+          "para": 2,
+          "quote": "Method Success SPL Success SPL Success SPL Success SPL Success SPL Success SPL",
+          "verified": true,
+          "label": "P5 · 第 8 页 · 第 2 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P5",
+          "page": 8,
+          "para": 12,
+          "quote": "steps to navigate to 16 object categories. To adapt the agent to novel scenes without human-construct training data, we consider two methods: (1)+HOLODECK: we prompt8 HOLODECK to generate 100 scenes f",
+          "verified": true,
+          "label": "P5 · 第 8 页 · 第 12 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P5",
+          "page": 7,
+          "para": 31,
+          "quote": "4.3. Ablation Study on Layout Design walls. The ABSOLUTE method performs no better thanRAN-",
+          "verified": true,
+          "label": "P5 · 第 7 页 · 第 31 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        },
+        {
+          "paper_id": "P5",
+          "page": 7,
+          "para": 32,
+          "quote": "This user study aims to validate the effectiveness of HOLODECK’s constraint-based layout design method.Baselines. We consider four layout design methods: (1)CONSTRAINT: the layout design method of HOL",
+          "verified": true,
+          "label": "P5 · 第 7 页 · 第 32 段",
+          "quote_translation": null,
+          "translation_status": "pending",
+          "translation_lang": "zh",
+          "translation_meta": {
+            "chars": 0,
+            "engine": null,
+            "truncated": false
+          }
+        }
+      ],
+      "notice": "检索摘录模式：仅返回原文逐字摘录，未生成改写内容。",
+      "translation_summary": {
+        "total": 10,
+        "ok": 0,
+        "pending": 10,
+        "quota_exceeded": 0,
+        "failed": 0,
+        "timeout": 0,
+        "skipped": 0,
+        "absent": 0,
+        "chars": 0,
+        "enabled": true,
+        "degraded_reason": "offline"
+      },
+      "record_id": "q_47e6a553e5c9"
+    }
+  }
+]

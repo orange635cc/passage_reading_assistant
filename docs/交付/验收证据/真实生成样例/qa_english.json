@@ -1,0 +1,773 @@
+{
+  "mode": "model_reading",
+  "degraded": false,
+  "scope": {
+    "papers": [
+      "P1"
+    ],
+    "pages_searched": 10,
+    "determination": "hit"
+  },
+  "groups": [
+    {
+      "title": "回答",
+      "paper_id": "",
+      "points": [
+        {
+          "kind": "summary",
+          "text": "论文针对VLM自回归式生成3D布局无法回溯、错误会累积的问题，将布局生成建模为树搜索：全局上按物体逐个放置，每个物体尝试多个候选，树的每层对应一个物体，同一层节点是该物体的候选摆放，根到末层的路径即一个布局解，目标是满足空间范围、摆放常识、不重叠和不悬空约束，失败时可回溯修正，这与链式推理形成对比。",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 2,
+              "para": 1,
+              "quote": "fer 3D layouts from language based on common knowledge of indoor furnishing. For example, Feng et al. [8] propose LayoutGPT to generate the dimension, location, and orientation parameters for each obj",
+              "verified": true,
+              "label": "P1 · 第 2 页 · 第 1 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P1",
+              "page": 1,
+              "para": 10,
+              "quote": "ning problem subject to spatial and layout common sense constraints. To solve the problem with a VLM, we propose a new global-local tree search algorithm. Globally, the method places each object seque",
+              "verified": true,
+              "label": "P1 · 第 1 页 · 第 10 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P1",
+              "page": 1,
+              "para": 11,
+              "quote": "multiple placements during each placement process, where",
+              "verified": true,
+              "label": "P1 · 第 1 页 · 第 11 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P1",
+              "page": 1,
+              "para": 24,
+              "quote": "based on the errors, leading to a non-realistic layout, such as exceeding the room. In contrast, the tree-like method can modify the output if a mistake occurs, resulting in a more realistic layout.",
+              "verified": true,
+              "label": "P1 · 第 1 页 · 第 24 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "为降低深树搜索成本，作者设计分层场景表示，将场景分解为房间层、区域层、地面物体层和支撑物体层，先在文本与场景之间构造代理表示P，再建模p(S|P)=p(S|P)p(P|x)；不同区域及不同地面物体上的支撑物体独立生成，从而减少搜索深度与计算开销。",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 3,
+              "para": 7,
+              "quote": "tic gap between the input and output, thus it is hard for the current method to directly map from x to S. Besides, both IO and CoT methods follow a left-to-right manner, which cannot modify previous d",
+              "verified": true,
+              "label": "P1 · 第 3 页 · 第 7 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P1",
+              "page": 1,
+              "para": 13,
+              "quote": "depth of the tree, we decompose the scene structure hierar-",
+              "verified": true,
+              "label": "P1 · 第 1 页 · 第 13 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P1",
+              "page": 1,
+              "para": 14,
+              "quote": "chically, i.e. room level, region level, floor object level, and",
+              "verified": true,
+              "label": "P1 · 第 1 页 · 第 14 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P1",
+              "page": 1,
+              "para": 15,
+              "quote": "supported object level. The algorithm independently generates the floor objects in different regions and supported objects placed on different floor objects. Locally, we also decompose the sub-task, t",
+              "verified": true,
+              "label": "P1 · 第 1 页 · 第 15 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P1",
+              "page": 2,
+              "para": 3,
+              "quote": "(1) We propose a novel global-local tree search method to enhance VLM reasoning for generating realistic 3D indoor scenes;(2) We design a hierarchical scene representation as a commonsense bridge betw",
+              "verified": true,
+              "label": "P1 · 第 2 页 · 第 3 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "全局树搜索是物体级求解器，把任务分解为逐物体放置：先在空区域放锚点物体，其余物体按尺寸降序放置；状态为已放置物体集合，结合与锚点的关系e_{i+1,a}，用局部树搜索作为thought generator最多生成k个候选，若某层无法生成可行候选则回溯父节点换候选，扩展用DFS；这模拟人逐件摆放并在不合理时调整前序决策的流程。",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 4,
+              "para": 17,
+              "quote": "Thought decomposition.As shown in Figure 3 (2), the tree is started from the region node and each layer represents an individual object. We decompose the task into the placement for each object. We in",
+              "verified": true,
+              "label": "P1 · 第 4 页 · 第 17 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P1",
+              "page": 4,
+              "para": 19,
+              "quote": "and a tree state si={o1,ψo2,·←·←·,ψoi}, we propose at most k alternative thoughts for the(i+�1)th object. That is,",
+              "verified": true,
+              "label": "P1 · 第 4 页 · 第 19 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P1",
+              "page": 4,
+              "para": 21,
+              "quote": "oi+1∼pθ(oi+1|si,ψei+1,a)(j=�1,·←·←·,ψk), where pθis a thought generator. The thought generator pθis the local tree search method, which will be introduced in Section 5.2.Search algorithm.We aim to exp",
+              "verified": true,
+              "label": "P1 · 第 4 页 · 第 21 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P1",
+              "page": 5,
+              "para": 7,
+              "quote": "oi+1 until succeeds. If all the k attempts fail, it suggests that the previous placements, o1,ψo2,·←·←·,ψoi, tend to be inappropriate. The algorithm then traces back to layer i and regards it fails in",
+              "verified": true,
+              "label": "P1 · 第 5 页 · 第 7 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P1",
+              "page": 3,
+              "para": 22,
+              "quote": "global-local tree search method to achieve this. It searches on the problem space, a tree, aiming at finding a solution for the placements of each object, and will trace back if it fails to go deeper",
+              "verified": true,
+              "label": "P1 · 第 3 页 · 第 22 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "局部树搜索是参数级求解器，把一个物体的位置确定分解为三步：先选该物体相对锚点的方位（左/右/上/下），再依据方位确定行或列，最后确定另一轴；每步用树搜索尝试多个备选并让VLM评估中间thought，最后一步检查新物体包围盒是否与其他物体相交；若在最大k次尝试内三步均失败，则向上报告该物体无法放置。",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 5,
+              "para": 18,
+              "quote": "determination as a tree search problem, named local tree search. The algorithm is described as follows:Thought decomposition.First, we determine the object should be placed on which side of the anchor",
+              "verified": true,
+              "label": "P1 · 第 5 页 · 第 18 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P1",
+              "page": 5,
+              "para": 9,
+              "quote": "sually prompt the VLM, as shown in Figure 4. The VLM is prompted to consider the layout common sense to generate reasonable thoughts. For side determination, the VLM should choose one of the side opti",
+              "verified": true,
+              "label": "P1 · 第 5 页 · 第 9 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "为让VLM具备空间感知，作者把俯视图离散为密集网格，用不同emoji填充单元格以区分位置，已存在物体画为矩形、锚点高亮为红色；VLM通过回答目标单元格的emoji名称来给出位置，从而把连续空间定位转为VLM擅长的符号选择问题。",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 4,
+              "para": 16,
+              "quote": "son a 3D scene with a VLM via p(S|P).To make the VLM reason spatially, which requires perceiving the scene, we feed textual-visual prompts to the VLM. Specifically, we discretize the top-down view of",
+              "verified": true,
+              "label": "P1 · 第 4 页 · 第 16 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P1",
+              "page": 1,
+              "para": 19,
+              "quote": "grid and fill each cell with diverse emojis to make to cells",
+              "verified": true,
+              "label": "P1 · 第 1 页 · 第 19 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P1",
+              "page": 1,
+              "para": 20,
+              "quote": "distinct. We prompt the VLM with the emoji grid and the VLM produces a reasonable location for the object by describing the position with the name of emojis. The quantitative and qualitative experimen",
+              "verified": true,
+              "label": "P1 · 第 1 页 · 第 20 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "搜索宽度k是在效果与API成本间的权衡：k太小可能找不到最优解，k太大会使搜索空间和调用成本过高；实验中全局搜索对锚点物体取k=3、对其他物体取k=1，局部搜索在方位判定步取k=2、其余步取k=1。",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 6,
+              "para": 5,
+              "quote": "120 prompts, with 30 prompts for each scene type. All the generated samples in our experiments originate from these prompts. Table 1 illustrates some example inputs in our experiment generated by Chat",
+              "verified": true,
+              "label": "P1 · 第 6 页 · 第 5 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "作者用消融说明设计必要性：把最大尝试k设为1使全局与局部树搜索退化为CoT，其结果平均倒数排名低于完整方法；但完整方法相对CoT的平均CLIP提升有限（论文报告约+0.21），作者归因于为控制成本设置的k较小、未充分探索问题空间，以及剪枝会丢弃局部最优解，而CoT会忽略失败物体。",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 8,
+              "para": 9,
+              "quote": "for both global and local tree search modules to make our approach degrade to CoT.We illustrate the results of user studies in Table 3. It shows our reasoning method achieves 0.75 reciprocal rank on a",
+              "verified": true,
+              "label": "P1 · 第 8 页 · 第 9 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P1",
+              "page": 8,
+              "para": 11,
+              "quote": "on the reasoning paradigms on this task. (1) First, we use a standard Input-Output (IO) method akin to LayoutGPT [8].The IO method uses the room’s type, size, and description as input to directly prod",
+              "verified": true,
+              "label": "P1 · 第 8 页 · 第 11 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "适用边界方面，作者认为该表示能减少语义不一致物体（如厨房中不设餐区、浴室中不设休息区），但在厨房上本方法的CLIP分数比HoloDeck低0.24，作者推测原因是厨房布局常沿墙排列、物体间缺少明显空间关系；在卧室和客厅等空间关系明显的场景中方法更有优势。",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 6,
+              "para": 6,
+              "quote": "As shown in Figure 5, our proposed method outperforms HoloDeck and AnyHome in most of the scene types.HoloDeck and AnyHome rely on pre-defined rules for object placement, limiting their flexibility. I",
+              "verified": true,
+              "label": "P1 · 第 6 页 · 第 6 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P1",
+              "page": 7,
+              "para": 4,
+              "quote": "HoloDeck [37] tends to generate objects along walls, leading to large free space in the middle of the rooms in Figure 6(C). Besides, HoloDeck produces a semantically inconsistent result in the bathroo",
+              "verified": true,
+              "label": "P1 · 第 7 页 · 第 4 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "points": [
+    {
+      "kind": "summary",
+      "text": "论文针对VLM自回归式生成3D布局无法回溯、错误会累积的问题，将布局生成建模为树搜索：全局上按物体逐个放置，每个物体尝试多个候选，树的每层对应一个物体，同一层节点是该物体的候选摆放，根到末层的路径即一个布局解，目标是满足空间范围、摆放常识、不重叠和不悬空约束，失败时可回溯修正，这与链式推理形成对比。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 2,
+          "para": 1,
+          "quote": "fer 3D layouts from language based on common knowledge of indoor furnishing. For example, Feng et al. [8] propose LayoutGPT to generate the dimension, location, and orientation parameters for each obj",
+          "verified": true,
+          "label": "P1 · 第 2 页 · 第 1 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 1,
+          "para": 10,
+          "quote": "ning problem subject to spatial and layout common sense constraints. To solve the problem with a VLM, we propose a new global-local tree search algorithm. Globally, the method places each object seque",
+          "verified": true,
+          "label": "P1 · 第 1 页 · 第 10 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 1,
+          "para": 11,
+          "quote": "multiple placements during each placement process, where",
+          "verified": true,
+          "label": "P1 · 第 1 页 · 第 11 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 1,
+          "para": 24,
+          "quote": "based on the errors, leading to a non-realistic layout, such as exceeding the room. In contrast, the tree-like method can modify the output if a mistake occurs, resulting in a more realistic layout.",
+          "verified": true,
+          "label": "P1 · 第 1 页 · 第 24 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "为降低深树搜索成本，作者设计分层场景表示，将场景分解为房间层、区域层、地面物体层和支撑物体层，先在文本与场景之间构造代理表示P，再建模p(S|P)=p(S|P)p(P|x)；不同区域及不同地面物体上的支撑物体独立生成，从而减少搜索深度与计算开销。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 3,
+          "para": 7,
+          "quote": "tic gap between the input and output, thus it is hard for the current method to directly map from x to S. Besides, both IO and CoT methods follow a left-to-right manner, which cannot modify previous d",
+          "verified": true,
+          "label": "P1 · 第 3 页 · 第 7 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 1,
+          "para": 13,
+          "quote": "depth of the tree, we decompose the scene structure hierar-",
+          "verified": true,
+          "label": "P1 · 第 1 页 · 第 13 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 1,
+          "para": 14,
+          "quote": "chically, i.e. room level, region level, floor object level, and",
+          "verified": true,
+          "label": "P1 · 第 1 页 · 第 14 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 1,
+          "para": 15,
+          "quote": "supported object level. The algorithm independently generates the floor objects in different regions and supported objects placed on different floor objects. Locally, we also decompose the sub-task, t",
+          "verified": true,
+          "label": "P1 · 第 1 页 · 第 15 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 2,
+          "para": 3,
+          "quote": "(1) We propose a novel global-local tree search method to enhance VLM reasoning for generating realistic 3D indoor scenes;(2) We design a hierarchical scene representation as a commonsense bridge betw",
+          "verified": true,
+          "label": "P1 · 第 2 页 · 第 3 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "全局树搜索是物体级求解器，把任务分解为逐物体放置：先在空区域放锚点物体，其余物体按尺寸降序放置；状态为已放置物体集合，结合与锚点的关系e_{i+1,a}，用局部树搜索作为thought generator最多生成k个候选，若某层无法生成可行候选则回溯父节点换候选，扩展用DFS；这模拟人逐件摆放并在不合理时调整前序决策的流程。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 4,
+          "para": 17,
+          "quote": "Thought decomposition.As shown in Figure 3 (2), the tree is started from the region node and each layer represents an individual object. We decompose the task into the placement for each object. We in",
+          "verified": true,
+          "label": "P1 · 第 4 页 · 第 17 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 4,
+          "para": 19,
+          "quote": "and a tree state si={o1,ψo2,·←·←·,ψoi}, we propose at most k alternative thoughts for the(i+�1)th object. That is,",
+          "verified": true,
+          "label": "P1 · 第 4 页 · 第 19 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 4,
+          "para": 21,
+          "quote": "oi+1∼pθ(oi+1|si,ψei+1,a)(j=�1,·←·←·,ψk), where pθis a thought generator. The thought generator pθis the local tree search method, which will be introduced in Section 5.2.Search algorithm.We aim to exp",
+          "verified": true,
+          "label": "P1 · 第 4 页 · 第 21 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 5,
+          "para": 7,
+          "quote": "oi+1 until succeeds. If all the k attempts fail, it suggests that the previous placements, o1,ψo2,·←·←·,ψoi, tend to be inappropriate. The algorithm then traces back to layer i and regards it fails in",
+          "verified": true,
+          "label": "P1 · 第 5 页 · 第 7 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 3,
+          "para": 22,
+          "quote": "global-local tree search method to achieve this. It searches on the problem space, a tree, aiming at finding a solution for the placements of each object, and will trace back if it fails to go deeper",
+          "verified": true,
+          "label": "P1 · 第 3 页 · 第 22 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "局部树搜索是参数级求解器，把一个物体的位置确定分解为三步：先选该物体相对锚点的方位（左/右/上/下），再依据方位确定行或列，最后确定另一轴；每步用树搜索尝试多个备选并让VLM评估中间thought，最后一步检查新物体包围盒是否与其他物体相交；若在最大k次尝试内三步均失败，则向上报告该物体无法放置。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 5,
+          "para": 18,
+          "quote": "determination as a tree search problem, named local tree search. The algorithm is described as follows:Thought decomposition.First, we determine the object should be placed on which side of the anchor",
+          "verified": true,
+          "label": "P1 · 第 5 页 · 第 18 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 5,
+          "para": 9,
+          "quote": "sually prompt the VLM, as shown in Figure 4. The VLM is prompted to consider the layout common sense to generate reasonable thoughts. For side determination, the VLM should choose one of the side opti",
+          "verified": true,
+          "label": "P1 · 第 5 页 · 第 9 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "为让VLM具备空间感知，作者把俯视图离散为密集网格，用不同emoji填充单元格以区分位置，已存在物体画为矩形、锚点高亮为红色；VLM通过回答目标单元格的emoji名称来给出位置，从而把连续空间定位转为VLM擅长的符号选择问题。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 4,
+          "para": 16,
+          "quote": "son a 3D scene with a VLM via p(S|P).To make the VLM reason spatially, which requires perceiving the scene, we feed textual-visual prompts to the VLM. Specifically, we discretize the top-down view of",
+          "verified": true,
+          "label": "P1 · 第 4 页 · 第 16 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 1,
+          "para": 19,
+          "quote": "grid and fill each cell with diverse emojis to make to cells",
+          "verified": true,
+          "label": "P1 · 第 1 页 · 第 19 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 1,
+          "para": 20,
+          "quote": "distinct. We prompt the VLM with the emoji grid and the VLM produces a reasonable location for the object by describing the position with the name of emojis. The quantitative and qualitative experimen",
+          "verified": true,
+          "label": "P1 · 第 1 页 · 第 20 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "搜索宽度k是在效果与API成本间的权衡：k太小可能找不到最优解，k太大会使搜索空间和调用成本过高；实验中全局搜索对锚点物体取k=3、对其他物体取k=1，局部搜索在方位判定步取k=2、其余步取k=1。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 6,
+          "para": 5,
+          "quote": "120 prompts, with 30 prompts for each scene type. All the generated samples in our experiments originate from these prompts. Table 1 illustrates some example inputs in our experiment generated by Chat",
+          "verified": true,
+          "label": "P1 · 第 6 页 · 第 5 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "作者用消融说明设计必要性：把最大尝试k设为1使全局与局部树搜索退化为CoT，其结果平均倒数排名低于完整方法；但完整方法相对CoT的平均CLIP提升有限（论文报告约+0.21），作者归因于为控制成本设置的k较小、未充分探索问题空间，以及剪枝会丢弃局部最优解，而CoT会忽略失败物体。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 8,
+          "para": 9,
+          "quote": "for both global and local tree search modules to make our approach degrade to CoT.We illustrate the results of user studies in Table 3. It shows our reasoning method achieves 0.75 reciprocal rank on a",
+          "verified": true,
+          "label": "P1 · 第 8 页 · 第 9 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 8,
+          "para": 11,
+          "quote": "on the reasoning paradigms on this task. (1) First, we use a standard Input-Output (IO) method akin to LayoutGPT [8].The IO method uses the room’s type, size, and description as input to directly prod",
+          "verified": true,
+          "label": "P1 · 第 8 页 · 第 11 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "适用边界方面，作者认为该表示能减少语义不一致物体（如厨房中不设餐区、浴室中不设休息区），但在厨房上本方法的CLIP分数比HoloDeck低0.24，作者推测原因是厨房布局常沿墙排列、物体间缺少明显空间关系；在卧室和客厅等空间关系明显的场景中方法更有优势。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 6,
+          "para": 6,
+          "quote": "As shown in Figure 5, our proposed method outperforms HoloDeck and AnyHome in most of the scene types.HoloDeck and AnyHome rely on pre-defined rules for object placement, limiting their flexibility. I",
+          "verified": true,
+          "label": "P1 · 第 6 页 · 第 6 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 7,
+          "para": 4,
+          "quote": "HoloDeck [37] tends to generate objects along walls, leading to large free space in the middle of the rooms in Figure 6(C). Besides, HoloDeck produces a semantically inconsistent result in the bathroo",
+          "verified": true,
+          "label": "P1 · 第 7 页 · 第 4 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        }
+      ]
+    }
+  ],
+  "citations": [
+    {
+      "paper_id": "P1",
+      "page": 2,
+      "para": 1,
+      "quote": "fer 3D layouts from language based on common knowledge of indoor furnishing. For example, Feng et al. [8] propose LayoutGPT to generate the dimension, location, and orientation parameters for each obj",
+      "verified": true,
+      "label": "P1 · 第 2 页 · 第 1 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 1,
+      "para": 10,
+      "quote": "ning problem subject to spatial and layout common sense constraints. To solve the problem with a VLM, we propose a new global-local tree search algorithm. Globally, the method places each object seque",
+      "verified": true,
+      "label": "P1 · 第 1 页 · 第 10 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 1,
+      "para": 11,
+      "quote": "multiple placements during each placement process, where",
+      "verified": true,
+      "label": "P1 · 第 1 页 · 第 11 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 1,
+      "para": 24,
+      "quote": "based on the errors, leading to a non-realistic layout, such as exceeding the room. In contrast, the tree-like method can modify the output if a mistake occurs, resulting in a more realistic layout.",
+      "verified": true,
+      "label": "P1 · 第 1 页 · 第 24 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 3,
+      "para": 7,
+      "quote": "tic gap between the input and output, thus it is hard for the current method to directly map from x to S. Besides, both IO and CoT methods follow a left-to-right manner, which cannot modify previous d",
+      "verified": true,
+      "label": "P1 · 第 3 页 · 第 7 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 1,
+      "para": 13,
+      "quote": "depth of the tree, we decompose the scene structure hierar-",
+      "verified": true,
+      "label": "P1 · 第 1 页 · 第 13 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 1,
+      "para": 14,
+      "quote": "chically, i.e. room level, region level, floor object level, and",
+      "verified": true,
+      "label": "P1 · 第 1 页 · 第 14 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 1,
+      "para": 15,
+      "quote": "supported object level. The algorithm independently generates the floor objects in different regions and supported objects placed on different floor objects. Locally, we also decompose the sub-task, t",
+      "verified": true,
+      "label": "P1 · 第 1 页 · 第 15 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 2,
+      "para": 3,
+      "quote": "(1) We propose a novel global-local tree search method to enhance VLM reasoning for generating realistic 3D indoor scenes;(2) We design a hierarchical scene representation as a commonsense bridge betw",
+      "verified": true,
+      "label": "P1 · 第 2 页 · 第 3 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 4,
+      "para": 17,
+      "quote": "Thought decomposition.As shown in Figure 3 (2), the tree is started from the region node and each layer represents an individual object. We decompose the task into the placement for each object. We in",
+      "verified": true,
+      "label": "P1 · 第 4 页 · 第 17 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 4,
+      "para": 19,
+      "quote": "and a tree state si={o1,ψo2,·←·←·,ψoi}, we propose at most k alternative thoughts for the(i+�1)th object. That is,",
+      "verified": true,
+      "label": "P1 · 第 4 页 · 第 19 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 4,
+      "para": 21,
+      "quote": "oi+1∼pθ(oi+1|si,ψei+1,a)(j=�1,·←·←·,ψk), where pθis a thought generator. The thought generator pθis the local tree search method, which will be introduced in Section 5.2.Search algorithm.We aim to exp",
+      "verified": true,
+      "label": "P1 · 第 4 页 · 第 21 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 5,
+      "para": 7,
+      "quote": "oi+1 until succeeds. If all the k attempts fail, it suggests that the previous placements, o1,ψo2,·←·←·,ψoi, tend to be inappropriate. The algorithm then traces back to layer i and regards it fails in",
+      "verified": true,
+      "label": "P1 · 第 5 页 · 第 7 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 3,
+      "para": 22,
+      "quote": "global-local tree search method to achieve this. It searches on the problem space, a tree, aiming at finding a solution for the placements of each object, and will trace back if it fails to go deeper",
+      "verified": true,
+      "label": "P1 · 第 3 页 · 第 22 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 5,
+      "para": 18,
+      "quote": "determination as a tree search problem, named local tree search. The algorithm is described as follows:Thought decomposition.First, we determine the object should be placed on which side of the anchor",
+      "verified": true,
+      "label": "P1 · 第 5 页 · 第 18 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 5,
+      "para": 9,
+      "quote": "sually prompt the VLM, as shown in Figure 4. The VLM is prompted to consider the layout common sense to generate reasonable thoughts. For side determination, the VLM should choose one of the side opti",
+      "verified": true,
+      "label": "P1 · 第 5 页 · 第 9 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 4,
+      "para": 16,
+      "quote": "son a 3D scene with a VLM via p(S|P).To make the VLM reason spatially, which requires perceiving the scene, we feed textual-visual prompts to the VLM. Specifically, we discretize the top-down view of",
+      "verified": true,
+      "label": "P1 · 第 4 页 · 第 16 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 1,
+      "para": 19,
+      "quote": "grid and fill each cell with diverse emojis to make to cells",
+      "verified": true,
+      "label": "P1 · 第 1 页 · 第 19 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 1,
+      "para": 20,
+      "quote": "distinct. We prompt the VLM with the emoji grid and the VLM produces a reasonable location for the object by describing the position with the name of emojis. The quantitative and qualitative experimen",
+      "verified": true,
+      "label": "P1 · 第 1 页 · 第 20 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 6,
+      "para": 5,
+      "quote": "120 prompts, with 30 prompts for each scene type. All the generated samples in our experiments originate from these prompts. Table 1 illustrates some example inputs in our experiment generated by Chat",
+      "verified": true,
+      "label": "P1 · 第 6 页 · 第 5 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 8,
+      "para": 9,
+      "quote": "for both global and local tree search modules to make our approach degrade to CoT.We illustrate the results of user studies in Table 3. It shows our reasoning method achieves 0.75 reciprocal rank on a",
+      "verified": true,
+      "label": "P1 · 第 8 页 · 第 9 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 8,
+      "para": 11,
+      "quote": "on the reasoning paradigms on this task. (1) First, we use a standard Input-Output (IO) method akin to LayoutGPT [8].The IO method uses the room’s type, size, and description as input to directly prod",
+      "verified": true,
+      "label": "P1 · 第 8 页 · 第 11 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 6,
+      "para": 6,
+      "quote": "As shown in Figure 5, our proposed method outperforms HoloDeck and AnyHome in most of the scene types.HoloDeck and AnyHome rely on pre-defined rules for object placement, limiting their flexibility. I",
+      "verified": true,
+      "label": "P1 · 第 6 页 · 第 6 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 7,
+      "para": 4,
+      "quote": "HoloDeck [37] tends to generate objects along walls, leading to large free space in the middle of the rooms in Figure 6(C). Besides, HoloDeck produces a semantically inconsistent result in the bathroo",
+      "verified": true,
+      "label": "P1 · 第 7 页 · 第 4 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    }
+  ],
+  "notice": "",
+  "reading": {
+    "paragraphs": 197,
+    "complete": true
+  },
+  "record_id": "q_212913c72b3b"
+}

@@ -1,0 +1,1128 @@
+{
+  "mode": "model_reading",
+  "degraded": false,
+  "scope": {
+    "papers": [
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5"
+    ],
+    "pages_searched": 68,
+    "determination": "hit"
+  },
+  "groups": [
+    {
+      "title": "回答",
+      "paper_id": "",
+      "points": [
+        {
+          "kind": "summary",
+          "text": "共同思路一：都把大模型当作空间常识与布局规划器，而非直接端到端生成几何。P1让VLM在树搜索中逐物体选位；P2用LLM以CSS风格上下文示例输出框式/坐标布局，再交给GLIGEN等下游生成器；P3用智能体按需调用资产生成与摆放工具；P4由VLM输出位姿初值与空间关系再做可微优化；P5让GPT-4生成空间关系约束再由求解器摆放。共性是“语义/常识由模型承担，几何可行由外部表示或求解器保证”。",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 1,
+              "para": 9,
+              "quote": "ation with VLMs. This paper considers this task as a plan-",
+              "verified": true,
+              "label": "P1 · 第 1 页 · 第 9 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P2",
+              "page": 10,
+              "para": 22,
+              "quote": "To this end, we propose LayoutGPT, an approach that turns an LLM into a visual planner through",
+              "verified": true,
+              "label": "P2 · 第 10 页 · 第 22 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P3",
+              "page": 2,
+              "para": 18,
+              "quote": "In this work, we present SAGE, a novel agentic framework for scalable 3D scene generation that produces simulation-ready environments directly from arbitrary user prompts. The agent, operating over Mo",
+              "verified": true,
+              "label": "P3 · 第 2 页 · 第 18 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P4",
+              "page": 1,
+              "para": 16,
+              "quote": "Spatial reasoning is a fundamental aspect of human cognition, enabling intuitive understanding and manipulation of objects in three-dimensional space. While foundation models demonstrate remarkable pe",
+              "verified": true,
+              "label": "P4 · 第 1 页 · 第 16 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P5",
+              "page": 3,
+              "para": 2,
+              "quote": "as 3D-FRONT [11] restricts their applicability. Recently,Large Language Models (LLMs) were shown to be useful in generating 3D scene layouts [9,26]. However, their methods of having LLMs directly outp",
+              "verified": true,
+              "label": "P5 · 第 3 页 · 第 2 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "共同思路二：都引入中间布局表示作为文本意图与三维场景之间的代理，以缩小语义鸿沟并便于控制。P1用房间级—区域级—地面物体级—支撑物体级的层级表示；P2用物体包围盒/尺寸朝向位置参数；P3用空房间初始化加物体清单；P4用数值位姿加可微空间关系；P5用场景图式的空间关系约束集。差别在于表示是层级结构、直接数值、还是关系约束。",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 3,
+              "para": 16,
+              "quote": "Generating a 3D indoor scene from natural language is a complex task because there is a large semantic gap between the text and the scene. To this end, we first leverage the VLM to understand the user",
+              "verified": true,
+              "label": "P1 · 第 3 页 · 第 16 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P2",
+              "page": 10,
+              "para": 22,
+              "quote": "To this end, we propose LayoutGPT, an approach that turns an LLM into a visual planner through",
+              "verified": true,
+              "label": "P2 · 第 10 页 · 第 22 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P3",
+              "page": 4,
+              "para": 12,
+              "quote": "a specific operation–initializing layouts, adding new assets, or adjusting existing ones –and can be flexibly composed based on the agent’s reasoning and critic feedback.This allows for iterative, ada",
+              "verified": true,
+              "label": "P3 · 第 4 页 · 第 12 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P4",
+              "page": 1,
+              "para": 20,
+              "quote": "environments. We introduce LAYOUT VLM, a framework",
+              "verified": true,
+              "label": "P4 · 第 1 页 · 第 20 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P5",
+              "page": 5,
+              "para": 6,
+              "quote": "customize diverse objects on the floor, walls, on top of other we enforce hard constraints to prevent object collisions and",
+              "verified": true,
+              "label": "P5 · 第 5 页 · 第 6 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "主要差异一：布局求解机制不同。P1是全局-局部树搜索加DFS与回退；P2是LLM单次/上下文示例直接预测数值；P3是智能体编排加视觉与物理批评器迭代修正；P4是可微优化（PGD）联合语义与物理损失，并加自洽解码；P5是LLM给关系约束后由DFS在固定30秒内求满足约束最多的布局。P4还主张搜索式方法在大资产量与刚性约束下易失效。",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 1,
+              "para": 13,
+              "quote": "depth of the tree, we decompose the scene structure hierar-",
+              "verified": true,
+              "label": "P1 · 第 1 页 · 第 13 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P2",
+              "page": 10,
+              "para": 22,
+              "quote": "To this end, we propose LayoutGPT, an approach that turns an LLM into a visual planner through",
+              "verified": true,
+              "label": "P2 · 第 10 页 · 第 22 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P3",
+              "page": 4,
+              "para": 14,
+              "quote": "Visual Critic To evaluate and improve the layout quality and scene completeness, we introduce a visual critic.The critic takes the current scene configuration as input, i.e., object placements and mul",
+              "verified": true,
+              "label": "P3 · 第 4 页 · 第 14 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P4",
+              "page": 5,
+              "para": 7,
+              "quote": "Eq.1 and Eq.2 form the \u0002nal objective function for the optimization problem. We use projected gradient descent(PGD) to optimize for this objective, projecting assets within the physical boundary every",
+              "verified": true,
+              "label": "P4 · 第 5 页 · 第 7 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P5",
+              "page": 5,
+              "para": 19,
+              "quote": "one that satisfies the most total constraints. We verify the effectiveness of our constraint-based layout in Sec 4.3.",
+              "verified": true,
+              "label": "P5 · 第 5 页 · 第 19 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "主要差异二：物理有效性与可交互性的重视程度不同。P1用包围盒不相交、不悬浮等约束但不做物理仿真；P2以布局质量与下游生成评估为主，作者自述物理有效性非核心；P3在Isaac Sim中检查重力与碰撞，报告碰撞率1.9%、稳定率99.9%，并接入策略训练闭环；P5输出AI2-THOR可交互环境，但采用约束优化而非仿真验证；P4用距离IoU损失避免碰撞并投影回边界。",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 1,
+              "para": 12,
+              "quote": "the problem space is represented as a tree. To reduce the",
+              "verified": true,
+              "label": "P1 · 第 1 页 · 第 12 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P2",
+              "page": 23,
+              "para": 2,
+              "quote": "generation, such as segmentation masks and depth maps. Future work could explore integrating LLMs with these alternative visual control mechanisms to broaden the scope of visual planning capabilities.",
+              "verified": true,
+              "label": "P2 · 第 23 页 · 第 2 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P3",
+              "page": 6,
+              "para": 21,
+              "quote": "Metrics Following [61], we evaluate the visual quality and physical plausibility with scores averaged across 10 generated scenes per room type. Visual metrics cover Realism, Functionality, Layout, and",
+              "verified": true,
+              "label": "P3 · 第 6 页 · 第 21 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P5",
+              "page": 3,
+              "para": 4,
+              "quote": "HOLODECK is a promptable system based on AI2-THOR [6,23], enriched with massive assets from Objaverse [8], which can produce diverse, customized, and interactive Embodied AI environments with the guid",
+              "verified": true,
+              "label": "P5 · 第 3 页 · 第 4 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P4",
+              "page": 4,
+              "para": 20,
+              "quote": "Differentiable Spatial Relations.The goal of these spatial relations is twofold: (a) to capture the semantics of the input language instruction and (b) to preserve these semantics during optimization",
+              "verified": true,
+              "label": "P4 · 第 4 页 · 第 20 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "主要差异三：感知与条件输入不同。P1把俯视图离散为emoji网格让VLM读位置；P2因LLM不接受图像输入，把户型图转成“房间类型+尺寸”文本，且3D仅支持矩形户型；P4用带视觉标记（坐标与朝向箭头）的渲染图输入VLM；P5以文本提示加单样本示例驱动多个专门模块。",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 1,
+              "para": 17,
+              "quote": "objects, we discretize the top-down view space as a dense",
+              "verified": true,
+              "label": "P1 · 第 1 页 · 第 17 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P2",
+              "page": 20,
+              "para": 4,
+              "quote": "Due to the limitation in datasets, the conditions are room type and room size instead of text descriptions. While ATISS [38] utilizes the floor plan image as the input condition, LLMs are not compatib",
+              "verified": true,
+              "label": "P2 · 第 20 页 · 第 4 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P4",
+              "page": 5,
+              "para": 2,
+              "quote": "Visual Prompting.Figure 3 illustrates our VLM-based scene representation generation process. The VLM's input includes rendered images of the 3D scene and individual asset views. Prior research has sho",
+              "verified": true,
+              "label": "P4 · 第 5 页 · 第 2 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P5",
+              "page": 4,
+              "para": 4,
+              "quote": "Overall Prompt Design. Each module in Figure 2 takes information from a language model and converts it to elements included in the final layout. An LLM prompt is designed for each module with three el",
+              "verified": true,
+              "label": "P5 · 第 4 页 · 第 4 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "主要差异四：评估目标与指标不同，数字不可跨条件排名。P1在4类场景120条提示上用CLIP分数与15人排序的reciprocal rank，并做IO/CoT消融；P2在2D用NSR-1K的GLIP/CLIP，在3D用3D-FRONT的KL散度、FID与越界率；P3用GPT-4.1真实感评分加trimesh碰撞率与Isaac Sim稳定率；P4在11类房间用CF/IB/Pos./Rot./PSA并与LayoutGPT、Holodeck、I-Design比较；P5以680人大规模人类偏好与NOVELTY THOR零样本ObjectNav成功率评估。",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 6,
+              "para": 2,
+              "quote": "6.1. Setup Input Prompts.We leverage ChatGPT to produce textual prompts for four types of scenes: bathroom, bedroom, kitchen, and living room. Each prompt consists of room size(one of small, medium, o",
+              "verified": true,
+              "label": "P1 · 第 6 页 · 第 2 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P2",
+              "page": 6,
+              "para": 5,
+              "quote": "Quantitative Results As shown in Table 2, among the variants of LayoutGPT (#6-#9), GPT-3.5 achieves the best performance in numerical reasoning while GPT-4 performs the best in generating correct spat",
+              "verified": true,
+              "label": "P2 · 第 6 页 · 第 5 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P3",
+              "page": 6,
+              "para": 19,
+              "quote": "Holodeck�60�30.3 7.5 6.7 5.0 6.5 22.0 63.8 Average SceneWeaver�61�24.4 8.6 8.9 7.3 7.2 32.8 67.7 SAGE(Ours)48.2 8.8 9.5 7.9 8.2 1.9 99.9",
+              "verified": true,
+              "label": "P3 · 第 6 页 · 第 19 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P4",
+              "page": 7,
+              "para": 8,
+              "quote": "5.2. Benchmark Performance Our method achieves signi\u0002cantly improved performance over existing methods, as shown in Table 2. Averaging over 11 room types, it improves the PSA score by 40.8 compared to",
+              "verified": true,
+              "label": "P4 · 第 7 页 · 第 8 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            },
+            {
+              "paper_id": "P5",
+              "page": 6,
+              "para": 6,
+              "quote": "We conduct comprehensive human evaluations to assess the quality of HOLODECK scenes, with a total of 680 graduate students participating in three user studies: (1) a comparative analysis on residentia",
+              "verified": true,
+              "label": "P5 · 第 6 页 · 第 6 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "作者自述的适用边界：P1受小k导致搜索不充分、剪枝丢弃局部最优，浴室与卧室CLIP略逊CoT，拟扩展到室外与AR/VR；P2 3D仅矩形户型，示例与测试户型差异大时越界率从43.26%升至85.58%；P3聚焦室内与刚体物理，动作限于抓取、放置与导航；P4 VLM初始化不佳时会生成无效布局；P5在复杂布局（餐厅）或Objaverse缺资产（牙科X光机）时吃力。",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 8,
+              "para": 11,
+              "quote": "on the reasoning paradigms on this task. (1) First, we use a standard Input-Output (IO) method akin to LayoutGPT [8].The IO method uses the room’s type, size, and description as input to directly prod",
+              "verified": true,
+              "label": "P1 · 第 8 页 · 第 11 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P1",
+              "page": 8,
+              "para": 13,
+              "quote": "In this paper, we proposed a global-local tree search method to boost the reasoning process of VLMs to generate layouts for 3D scenes. To bridge the semantic gap between natural language instructions",
+              "verified": true,
+              "label": "P1 · 第 8 页 · 第 13 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P2",
+              "page": 21,
+              "para": 8,
+              "quote": "While LayoutGPT achieves comparable results as ATISS, LayoutGPT cannot avoid typical failure cases as shown in Fig. 14, such as out-of-bound furniture and overlapped objects. Fig. 14 (right)shows an i",
+              "verified": true,
+              "label": "P2 · 第 21 页 · 第 8 段",
+              "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+            },
+            {
+              "paper_id": "P3",
+              "page": 8,
+              "para": 45,
+              "quote": "Limitations and future work. Our current scope emphasizes indoor scenes and rigid-body physics, and extending to outdoor settings as well as articulated and deformable objects is promising. Action gen",
+              "verified": true,
+              "label": "P3 · 第 8 页 · 第 45 段",
+              "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+            },
+            {
+              "paper_id": "P4",
+              "page": 8,
+              "para": 26,
+              "quote": "In this paper, we present L AYOUT VLM, a framework that uses a VLM to produce two complementary representations and enforce mutual consistency for better spatial reasoning.While L AYOUT VLM shows prom",
+              "verified": true,
+              "label": "P4 · 第 8 页 · 第 26 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            }
+          ]
+        },
+        {
+          "kind": "summary",
+          "text": "需注意的对比陷阱：P1报告的CLIP分数、P5的人类偏好分、P4的PSA与P3的碰撞率分别来自不同资产库、场景类别与评价协议，不能据此给各方法排统一名次；仅可复述各文在自身设置下的报告结论，如P1称在卧室客厅有优势、P5称多数标注者偏好其布局、P4称PSA较最佳基线I-Design提升40.8。",
+          "citations": [
+            {
+              "paper_id": "P1",
+              "page": 6,
+              "para": 6,
+              "quote": "As shown in Figure 5, our proposed method outperforms HoloDeck and AnyHome in most of the scene types.HoloDeck and AnyHome rely on pre-defined rules for object placement, limiting their flexibility. I",
+              "verified": true,
+              "label": "P1 · 第 6 页 · 第 6 段",
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+            },
+            {
+              "paper_id": "P5",
+              "page": 6,
+              "para": 10,
+              "quote": "Humans prefer HOLODECK over PROC THOR. Figure 9 presents a clear preference for HOLODECK in the comparative human evaluation against PROC THOR, with a majority of annotators favoring HOLODECK for Asse",
+              "verified": true,
+              "label": "P5 · 第 6 页 · 第 10 段",
+              "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+            },
+            {
+              "paper_id": "P4",
+              "page": 7,
+              "para": 7,
+              "quote": "PSA is calculated simply the GPT-4o rating weighted by physical plausibility. Scores range from 0 to 100, with higher scores indicating better performance. We conduct human study to validate our metri",
+              "verified": true,
+              "label": "P4 · 第 7 页 · 第 7 段",
+              "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "points": [
+    {
+      "kind": "summary",
+      "text": "共同思路一：都把大模型当作空间常识与布局规划器，而非直接端到端生成几何。P1让VLM在树搜索中逐物体选位；P2用LLM以CSS风格上下文示例输出框式/坐标布局，再交给GLIGEN等下游生成器；P3用智能体按需调用资产生成与摆放工具；P4由VLM输出位姿初值与空间关系再做可微优化；P5让GPT-4生成空间关系约束再由求解器摆放。共性是“语义/常识由模型承担，几何可行由外部表示或求解器保证”。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 1,
+          "para": 9,
+          "quote": "ation with VLMs. This paper considers this task as a plan-",
+          "verified": true,
+          "label": "P1 · 第 1 页 · 第 9 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P2",
+          "page": 10,
+          "para": 22,
+          "quote": "To this end, we propose LayoutGPT, an approach that turns an LLM into a visual planner through",
+          "verified": true,
+          "label": "P2 · 第 10 页 · 第 22 段",
+          "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+        },
+        {
+          "paper_id": "P3",
+          "page": 2,
+          "para": 18,
+          "quote": "In this work, we present SAGE, a novel agentic framework for scalable 3D scene generation that produces simulation-ready environments directly from arbitrary user prompts. The agent, operating over Mo",
+          "verified": true,
+          "label": "P3 · 第 2 页 · 第 18 段",
+          "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+        },
+        {
+          "paper_id": "P4",
+          "page": 1,
+          "para": 16,
+          "quote": "Spatial reasoning is a fundamental aspect of human cognition, enabling intuitive understanding and manipulation of objects in three-dimensional space. While foundation models demonstrate remarkable pe",
+          "verified": true,
+          "label": "P4 · 第 1 页 · 第 16 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P5",
+          "page": 3,
+          "para": 2,
+          "quote": "as 3D-FRONT [11] restricts their applicability. Recently,Large Language Models (LLMs) were shown to be useful in generating 3D scene layouts [9,26]. However, their methods of having LLMs directly outp",
+          "verified": true,
+          "label": "P5 · 第 3 页 · 第 2 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "共同思路二：都引入中间布局表示作为文本意图与三维场景之间的代理，以缩小语义鸿沟并便于控制。P1用房间级—区域级—地面物体级—支撑物体级的层级表示；P2用物体包围盒/尺寸朝向位置参数；P3用空房间初始化加物体清单；P4用数值位姿加可微空间关系；P5用场景图式的空间关系约束集。差别在于表示是层级结构、直接数值、还是关系约束。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 3,
+          "para": 16,
+          "quote": "Generating a 3D indoor scene from natural language is a complex task because there is a large semantic gap between the text and the scene. To this end, we first leverage the VLM to understand the user",
+          "verified": true,
+          "label": "P1 · 第 3 页 · 第 16 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P2",
+          "page": 10,
+          "para": 22,
+          "quote": "To this end, we propose LayoutGPT, an approach that turns an LLM into a visual planner through",
+          "verified": true,
+          "label": "P2 · 第 10 页 · 第 22 段",
+          "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+        },
+        {
+          "paper_id": "P3",
+          "page": 4,
+          "para": 12,
+          "quote": "a specific operation–initializing layouts, adding new assets, or adjusting existing ones –and can be flexibly composed based on the agent’s reasoning and critic feedback.This allows for iterative, ada",
+          "verified": true,
+          "label": "P3 · 第 4 页 · 第 12 段",
+          "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+        },
+        {
+          "paper_id": "P4",
+          "page": 1,
+          "para": 20,
+          "quote": "environments. We introduce LAYOUT VLM, a framework",
+          "verified": true,
+          "label": "P4 · 第 1 页 · 第 20 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P5",
+          "page": 5,
+          "para": 6,
+          "quote": "customize diverse objects on the floor, walls, on top of other we enforce hard constraints to prevent object collisions and",
+          "verified": true,
+          "label": "P5 · 第 5 页 · 第 6 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "主要差异一：布局求解机制不同。P1是全局-局部树搜索加DFS与回退；P2是LLM单次/上下文示例直接预测数值；P3是智能体编排加视觉与物理批评器迭代修正；P4是可微优化（PGD）联合语义与物理损失，并加自洽解码；P5是LLM给关系约束后由DFS在固定30秒内求满足约束最多的布局。P4还主张搜索式方法在大资产量与刚性约束下易失效。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 1,
+          "para": 13,
+          "quote": "depth of the tree, we decompose the scene structure hierar-",
+          "verified": true,
+          "label": "P1 · 第 1 页 · 第 13 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P2",
+          "page": 10,
+          "para": 22,
+          "quote": "To this end, we propose LayoutGPT, an approach that turns an LLM into a visual planner through",
+          "verified": true,
+          "label": "P2 · 第 10 页 · 第 22 段",
+          "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+        },
+        {
+          "paper_id": "P3",
+          "page": 4,
+          "para": 14,
+          "quote": "Visual Critic To evaluate and improve the layout quality and scene completeness, we introduce a visual critic.The critic takes the current scene configuration as input, i.e., object placements and mul",
+          "verified": true,
+          "label": "P3 · 第 4 页 · 第 14 段",
+          "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+        },
+        {
+          "paper_id": "P4",
+          "page": 5,
+          "para": 7,
+          "quote": "Eq.1 and Eq.2 form the \u0002nal objective function for the optimization problem. We use projected gradient descent(PGD) to optimize for this objective, projecting assets within the physical boundary every",
+          "verified": true,
+          "label": "P4 · 第 5 页 · 第 7 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P5",
+          "page": 5,
+          "para": 19,
+          "quote": "one that satisfies the most total constraints. We verify the effectiveness of our constraint-based layout in Sec 4.3.",
+          "verified": true,
+          "label": "P5 · 第 5 页 · 第 19 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "主要差异二：物理有效性与可交互性的重视程度不同。P1用包围盒不相交、不悬浮等约束但不做物理仿真；P2以布局质量与下游生成评估为主，作者自述物理有效性非核心；P3在Isaac Sim中检查重力与碰撞，报告碰撞率1.9%、稳定率99.9%，并接入策略训练闭环；P5输出AI2-THOR可交互环境，但采用约束优化而非仿真验证；P4用距离IoU损失避免碰撞并投影回边界。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 1,
+          "para": 12,
+          "quote": "the problem space is represented as a tree. To reduce the",
+          "verified": true,
+          "label": "P1 · 第 1 页 · 第 12 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P2",
+          "page": 23,
+          "para": 2,
+          "quote": "generation, such as segmentation masks and depth maps. Future work could explore integrating LLMs with these alternative visual control mechanisms to broaden the scope of visual planning capabilities.",
+          "verified": true,
+          "label": "P2 · 第 23 页 · 第 2 段",
+          "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+        },
+        {
+          "paper_id": "P3",
+          "page": 6,
+          "para": 21,
+          "quote": "Metrics Following [61], we evaluate the visual quality and physical plausibility with scores averaged across 10 generated scenes per room type. Visual metrics cover Realism, Functionality, Layout, and",
+          "verified": true,
+          "label": "P3 · 第 6 页 · 第 21 段",
+          "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+        },
+        {
+          "paper_id": "P5",
+          "page": 3,
+          "para": 4,
+          "quote": "HOLODECK is a promptable system based on AI2-THOR [6,23], enriched with massive assets from Objaverse [8], which can produce diverse, customized, and interactive Embodied AI environments with the guid",
+          "verified": true,
+          "label": "P5 · 第 3 页 · 第 4 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P4",
+          "page": 4,
+          "para": 20,
+          "quote": "Differentiable Spatial Relations.The goal of these spatial relations is twofold: (a) to capture the semantics of the input language instruction and (b) to preserve these semantics during optimization",
+          "verified": true,
+          "label": "P4 · 第 4 页 · 第 20 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "主要差异三：感知与条件输入不同。P1把俯视图离散为emoji网格让VLM读位置；P2因LLM不接受图像输入，把户型图转成“房间类型+尺寸”文本，且3D仅支持矩形户型；P4用带视觉标记（坐标与朝向箭头）的渲染图输入VLM；P5以文本提示加单样本示例驱动多个专门模块。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 1,
+          "para": 17,
+          "quote": "objects, we discretize the top-down view space as a dense",
+          "verified": true,
+          "label": "P1 · 第 1 页 · 第 17 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P2",
+          "page": 20,
+          "para": 4,
+          "quote": "Due to the limitation in datasets, the conditions are room type and room size instead of text descriptions. While ATISS [38] utilizes the floor plan image as the input condition, LLMs are not compatib",
+          "verified": true,
+          "label": "P2 · 第 20 页 · 第 4 段",
+          "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+        },
+        {
+          "paper_id": "P4",
+          "page": 5,
+          "para": 2,
+          "quote": "Visual Prompting.Figure 3 illustrates our VLM-based scene representation generation process. The VLM's input includes rendered images of the 3D scene and individual asset views. Prior research has sho",
+          "verified": true,
+          "label": "P4 · 第 5 页 · 第 2 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P5",
+          "page": 4,
+          "para": 4,
+          "quote": "Overall Prompt Design. Each module in Figure 2 takes information from a language model and converts it to elements included in the final layout. An LLM prompt is designed for each module with three el",
+          "verified": true,
+          "label": "P5 · 第 4 页 · 第 4 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "主要差异四：评估目标与指标不同，数字不可跨条件排名。P1在4类场景120条提示上用CLIP分数与15人排序的reciprocal rank，并做IO/CoT消融；P2在2D用NSR-1K的GLIP/CLIP，在3D用3D-FRONT的KL散度、FID与越界率；P3用GPT-4.1真实感评分加trimesh碰撞率与Isaac Sim稳定率；P4在11类房间用CF/IB/Pos./Rot./PSA并与LayoutGPT、Holodeck、I-Design比较；P5以680人大规模人类偏好与NOVELTY THOR零样本ObjectNav成功率评估。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 6,
+          "para": 2,
+          "quote": "6.1. Setup Input Prompts.We leverage ChatGPT to produce textual prompts for four types of scenes: bathroom, bedroom, kitchen, and living room. Each prompt consists of room size(one of small, medium, o",
+          "verified": true,
+          "label": "P1 · 第 6 页 · 第 2 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P2",
+          "page": 6,
+          "para": 5,
+          "quote": "Quantitative Results As shown in Table 2, among the variants of LayoutGPT (#6-#9), GPT-3.5 achieves the best performance in numerical reasoning while GPT-4 performs the best in generating correct spat",
+          "verified": true,
+          "label": "P2 · 第 6 页 · 第 5 段",
+          "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+        },
+        {
+          "paper_id": "P3",
+          "page": 6,
+          "para": 19,
+          "quote": "Holodeck�60�30.3 7.5 6.7 5.0 6.5 22.0 63.8 Average SceneWeaver�61�24.4 8.6 8.9 7.3 7.2 32.8 67.7 SAGE(Ours)48.2 8.8 9.5 7.9 8.2 1.9 99.9",
+          "verified": true,
+          "label": "P3 · 第 6 页 · 第 19 段",
+          "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+        },
+        {
+          "paper_id": "P4",
+          "page": 7,
+          "para": 8,
+          "quote": "5.2. Benchmark Performance Our method achieves signi\u0002cantly improved performance over existing methods, as shown in Table 2. Averaging over 11 room types, it improves the PSA score by 40.8 compared to",
+          "verified": true,
+          "label": "P4 · 第 7 页 · 第 8 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        },
+        {
+          "paper_id": "P5",
+          "page": 6,
+          "para": 6,
+          "quote": "We conduct comprehensive human evaluations to assess the quality of HOLODECK scenes, with a total of 680 graduate students participating in three user studies: (1) a comparative analysis on residentia",
+          "verified": true,
+          "label": "P5 · 第 6 页 · 第 6 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "作者自述的适用边界：P1受小k导致搜索不充分、剪枝丢弃局部最优，浴室与卧室CLIP略逊CoT，拟扩展到室外与AR/VR；P2 3D仅矩形户型，示例与测试户型差异大时越界率从43.26%升至85.58%；P3聚焦室内与刚体物理，动作限于抓取、放置与导航；P4 VLM初始化不佳时会生成无效布局；P5在复杂布局（餐厅）或Objaverse缺资产（牙科X光机）时吃力。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 8,
+          "para": 11,
+          "quote": "on the reasoning paradigms on this task. (1) First, we use a standard Input-Output (IO) method akin to LayoutGPT [8].The IO method uses the room’s type, size, and description as input to directly prod",
+          "verified": true,
+          "label": "P1 · 第 8 页 · 第 11 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P1",
+          "page": 8,
+          "para": 13,
+          "quote": "In this paper, we proposed a global-local tree search method to boost the reasoning process of VLMs to generate layouts for 3D scenes. To bridge the semantic gap between natural language instructions",
+          "verified": true,
+          "label": "P1 · 第 8 页 · 第 13 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P2",
+          "page": 21,
+          "para": 8,
+          "quote": "While LayoutGPT achieves comparable results as ATISS, LayoutGPT cannot avoid typical failure cases as shown in Fig. 14, such as out-of-bound furniture and overlapped objects. Fig. 14 (right)shows an i",
+          "verified": true,
+          "label": "P2 · 第 21 页 · 第 8 段",
+          "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+        },
+        {
+          "paper_id": "P3",
+          "page": 8,
+          "para": 45,
+          "quote": "Limitations and future work. Our current scope emphasizes indoor scenes and rigid-body physics, and extending to outdoor settings as well as articulated and deformable objects is promising. Action gen",
+          "verified": true,
+          "label": "P3 · 第 8 页 · 第 45 段",
+          "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+        },
+        {
+          "paper_id": "P4",
+          "page": 8,
+          "para": 26,
+          "quote": "In this paper, we present L AYOUT VLM, a framework that uses a VLM to produce two complementary representations and enforce mutual consistency for better spatial reasoning.While L AYOUT VLM shows prom",
+          "verified": true,
+          "label": "P4 · 第 8 页 · 第 26 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        }
+      ]
+    },
+    {
+      "kind": "summary",
+      "text": "需注意的对比陷阱：P1报告的CLIP分数、P5的人类偏好分、P4的PSA与P3的碰撞率分别来自不同资产库、场景类别与评价协议，不能据此给各方法排统一名次；仅可复述各文在自身设置下的报告结论，如P1称在卧室客厅有优势、P5称多数标注者偏好其布局、P4称PSA较最佳基线I-Design提升40.8。",
+      "citations": [
+        {
+          "paper_id": "P1",
+          "page": 6,
+          "para": 6,
+          "quote": "As shown in Figure 5, our proposed method outperforms HoloDeck and AnyHome in most of the scene types.HoloDeck and AnyHome rely on pre-defined rules for object placement, limiting their flexibility. I",
+          "verified": true,
+          "label": "P1 · 第 6 页 · 第 6 段",
+          "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+        },
+        {
+          "paper_id": "P5",
+          "page": 6,
+          "para": 10,
+          "quote": "Humans prefer HOLODECK over PROC THOR. Figure 9 presents a clear preference for HOLODECK in the comparative human evaluation against PROC THOR, with a majority of annotators favoring HOLODECK for Asse",
+          "verified": true,
+          "label": "P5 · 第 6 页 · 第 10 段",
+          "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+        },
+        {
+          "paper_id": "P4",
+          "page": 7,
+          "para": 7,
+          "quote": "PSA is calculated simply the GPT-4o rating weighted by physical plausibility. Scores range from 0 to 100, with higher scores indicating better performance. We conduct human study to validate our metri",
+          "verified": true,
+          "label": "P4 · 第 7 页 · 第 7 段",
+          "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+        }
+      ]
+    }
+  ],
+  "citations": [
+    {
+      "paper_id": "P1",
+      "page": 1,
+      "para": 9,
+      "quote": "ation with VLMs. This paper considers this task as a plan-",
+      "verified": true,
+      "label": "P1 · 第 1 页 · 第 9 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P2",
+      "page": 10,
+      "para": 22,
+      "quote": "To this end, we propose LayoutGPT, an approach that turns an LLM into a visual planner through",
+      "verified": true,
+      "label": "P2 · 第 10 页 · 第 22 段",
+      "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+    },
+    {
+      "paper_id": "P3",
+      "page": 2,
+      "para": 18,
+      "quote": "In this work, we present SAGE, a novel agentic framework for scalable 3D scene generation that produces simulation-ready environments directly from arbitrary user prompts. The agent, operating over Mo",
+      "verified": true,
+      "label": "P3 · 第 2 页 · 第 18 段",
+      "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+    },
+    {
+      "paper_id": "P4",
+      "page": 1,
+      "para": 16,
+      "quote": "Spatial reasoning is a fundamental aspect of human cognition, enabling intuitive understanding and manipulation of objects in three-dimensional space. While foundation models demonstrate remarkable pe",
+      "verified": true,
+      "label": "P4 · 第 1 页 · 第 16 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P5",
+      "page": 3,
+      "para": 2,
+      "quote": "as 3D-FRONT [11] restricts their applicability. Recently,Large Language Models (LLMs) were shown to be useful in generating 3D scene layouts [9,26]. However, their methods of having LLMs directly outp",
+      "verified": true,
+      "label": "P5 · 第 3 页 · 第 2 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P1",
+      "page": 3,
+      "para": 16,
+      "quote": "Generating a 3D indoor scene from natural language is a complex task because there is a large semantic gap between the text and the scene. To this end, we first leverage the VLM to understand the user",
+      "verified": true,
+      "label": "P1 · 第 3 页 · 第 16 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P2",
+      "page": 10,
+      "para": 22,
+      "quote": "To this end, we propose LayoutGPT, an approach that turns an LLM into a visual planner through",
+      "verified": true,
+      "label": "P2 · 第 10 页 · 第 22 段",
+      "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+    },
+    {
+      "paper_id": "P3",
+      "page": 4,
+      "para": 12,
+      "quote": "a specific operation–initializing layouts, adding new assets, or adjusting existing ones –and can be flexibly composed based on the agent’s reasoning and critic feedback.This allows for iterative, ada",
+      "verified": true,
+      "label": "P3 · 第 4 页 · 第 12 段",
+      "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+    },
+    {
+      "paper_id": "P4",
+      "page": 1,
+      "para": 20,
+      "quote": "environments. We introduce LAYOUT VLM, a framework",
+      "verified": true,
+      "label": "P4 · 第 1 页 · 第 20 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P5",
+      "page": 5,
+      "para": 6,
+      "quote": "customize diverse objects on the floor, walls, on top of other we enforce hard constraints to prevent object collisions and",
+      "verified": true,
+      "label": "P5 · 第 5 页 · 第 6 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P1",
+      "page": 1,
+      "para": 13,
+      "quote": "depth of the tree, we decompose the scene structure hierar-",
+      "verified": true,
+      "label": "P1 · 第 1 页 · 第 13 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P2",
+      "page": 10,
+      "para": 22,
+      "quote": "To this end, we propose LayoutGPT, an approach that turns an LLM into a visual planner through",
+      "verified": true,
+      "label": "P2 · 第 10 页 · 第 22 段",
+      "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+    },
+    {
+      "paper_id": "P3",
+      "page": 4,
+      "para": 14,
+      "quote": "Visual Critic To evaluate and improve the layout quality and scene completeness, we introduce a visual critic.The critic takes the current scene configuration as input, i.e., object placements and mul",
+      "verified": true,
+      "label": "P3 · 第 4 页 · 第 14 段",
+      "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+    },
+    {
+      "paper_id": "P4",
+      "page": 5,
+      "para": 7,
+      "quote": "Eq.1 and Eq.2 form the \u0002nal objective function for the optimization problem. We use projected gradient descent(PGD) to optimize for this objective, projecting assets within the physical boundary every",
+      "verified": true,
+      "label": "P4 · 第 5 页 · 第 7 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P5",
+      "page": 5,
+      "para": 19,
+      "quote": "one that satisfies the most total constraints. We verify the effectiveness of our constraint-based layout in Sec 4.3.",
+      "verified": true,
+      "label": "P5 · 第 5 页 · 第 19 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P1",
+      "page": 1,
+      "para": 12,
+      "quote": "the problem space is represented as a tree. To reduce the",
+      "verified": true,
+      "label": "P1 · 第 1 页 · 第 12 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P2",
+      "page": 23,
+      "para": 2,
+      "quote": "generation, such as segmentation masks and depth maps. Future work could explore integrating LLMs with these alternative visual control mechanisms to broaden the scope of visual planning capabilities.",
+      "verified": true,
+      "label": "P2 · 第 23 页 · 第 2 段",
+      "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+    },
+    {
+      "paper_id": "P3",
+      "page": 6,
+      "para": 21,
+      "quote": "Metrics Following [61], we evaluate the visual quality and physical plausibility with scores averaged across 10 generated scenes per room type. Visual metrics cover Realism, Functionality, Layout, and",
+      "verified": true,
+      "label": "P3 · 第 6 页 · 第 21 段",
+      "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+    },
+    {
+      "paper_id": "P5",
+      "page": 3,
+      "para": 4,
+      "quote": "HOLODECK is a promptable system based on AI2-THOR [6,23], enriched with massive assets from Objaverse [8], which can produce diverse, customized, and interactive Embodied AI environments with the guid",
+      "verified": true,
+      "label": "P5 · 第 3 页 · 第 4 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P4",
+      "page": 4,
+      "para": 20,
+      "quote": "Differentiable Spatial Relations.The goal of these spatial relations is twofold: (a) to capture the semantics of the input language instruction and (b) to preserve these semantics during optimization",
+      "verified": true,
+      "label": "P4 · 第 4 页 · 第 20 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P1",
+      "page": 1,
+      "para": 17,
+      "quote": "objects, we discretize the top-down view space as a dense",
+      "verified": true,
+      "label": "P1 · 第 1 页 · 第 17 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P2",
+      "page": 20,
+      "para": 4,
+      "quote": "Due to the limitation in datasets, the conditions are room type and room size instead of text descriptions. While ATISS [38] utilizes the floor plan image as the input condition, LLMs are not compatib",
+      "verified": true,
+      "label": "P2 · 第 20 页 · 第 4 段",
+      "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+    },
+    {
+      "paper_id": "P4",
+      "page": 5,
+      "para": 2,
+      "quote": "Visual Prompting.Figure 3 illustrates our VLM-based scene representation generation process. The VLM's input includes rendered images of the 3D scene and individual asset views. Prior research has sho",
+      "verified": true,
+      "label": "P4 · 第 5 页 · 第 2 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P5",
+      "page": 4,
+      "para": 4,
+      "quote": "Overall Prompt Design. Each module in Figure 2 takes information from a language model and converts it to elements included in the final layout. An LLM prompt is designed for each module with three el",
+      "verified": true,
+      "label": "P5 · 第 4 页 · 第 4 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P1",
+      "page": 6,
+      "para": 2,
+      "quote": "6.1. Setup Input Prompts.We leverage ChatGPT to produce textual prompts for four types of scenes: bathroom, bedroom, kitchen, and living room. Each prompt consists of room size(one of small, medium, o",
+      "verified": true,
+      "label": "P1 · 第 6 页 · 第 2 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P2",
+      "page": 6,
+      "para": 5,
+      "quote": "Quantitative Results As shown in Table 2, among the variants of LayoutGPT (#6-#9), GPT-3.5 achieves the best performance in numerical reasoning while GPT-4 performs the best in generating correct spat",
+      "verified": true,
+      "label": "P2 · 第 6 页 · 第 5 段",
+      "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+    },
+    {
+      "paper_id": "P3",
+      "page": 6,
+      "para": 19,
+      "quote": "Holodeck�60�30.3 7.5 6.7 5.0 6.5 22.0 63.8 Average SceneWeaver�61�24.4 8.6 8.9 7.3 7.2 32.8 67.7 SAGE(Ours)48.2 8.8 9.5 7.9 8.2 1.9 99.9",
+      "verified": true,
+      "label": "P3 · 第 6 页 · 第 19 段",
+      "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+    },
+    {
+      "paper_id": "P4",
+      "page": 7,
+      "para": 8,
+      "quote": "5.2. Benchmark Performance Our method achieves signi\u0002cantly improved performance over existing methods, as shown in Table 2. Averaging over 11 room types, it improves the PSA score by 40.8 compared to",
+      "verified": true,
+      "label": "P4 · 第 7 页 · 第 8 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P5",
+      "page": 6,
+      "para": 6,
+      "quote": "We conduct comprehensive human evaluations to assess the quality of HOLODECK scenes, with a total of 680 graduate students participating in three user studies: (1) a comparative analysis on residentia",
+      "verified": true,
+      "label": "P5 · 第 6 页 · 第 6 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P1",
+      "page": 8,
+      "para": 11,
+      "quote": "on the reasoning paradigms on this task. (1) First, we use a standard Input-Output (IO) method akin to LayoutGPT [8].The IO method uses the room’s type, size, and description as input to directly prod",
+      "verified": true,
+      "label": "P1 · 第 8 页 · 第 11 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P1",
+      "page": 8,
+      "para": 13,
+      "quote": "In this paper, we proposed a global-local tree search method to boost the reasoning process of VLMs to generate layouts for 3D scenes. To bridge the semantic gap between natural language instructions",
+      "verified": true,
+      "label": "P1 · 第 8 页 · 第 13 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P2",
+      "page": 21,
+      "para": 8,
+      "quote": "While LayoutGPT achieves comparable results as ATISS, LayoutGPT cannot avoid typical failure cases as shown in Fig. 14, such as out-of-bound furniture and overlapped objects. Fig. 14 (right)shows an i",
+      "verified": true,
+      "label": "P2 · 第 21 页 · 第 8 段",
+      "title": "LayoutGPT Compositional Visual Planning and Generation with Large Language Models"
+    },
+    {
+      "paper_id": "P3",
+      "page": 8,
+      "para": 45,
+      "quote": "Limitations and future work. Our current scope emphasizes indoor scenes and rigid-body physics, and extending to outdoor settings as well as articulated and deformable objects is promising. Action gen",
+      "verified": true,
+      "label": "P3 · 第 8 页 · 第 45 段",
+      "title": "SAGE: Scalable Agentic 3D Scene Generation for Embodied AI"
+    },
+    {
+      "paper_id": "P4",
+      "page": 8,
+      "para": 26,
+      "quote": "In this paper, we present L AYOUT VLM, a framework that uses a VLM to produce two complementary representations and enforce mutual consistency for better spatial reasoning.While L AYOUT VLM shows prom",
+      "verified": true,
+      "label": "P4 · 第 8 页 · 第 26 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    },
+    {
+      "paper_id": "P1",
+      "page": 6,
+      "para": 6,
+      "quote": "As shown in Figure 5, our proposed method outperforms HoloDeck and AnyHome in most of the scene types.HoloDeck and AnyHome rely on pre-defined rules for object placement, limiting their flexibility. I",
+      "verified": true,
+      "label": "P1 · 第 6 页 · 第 6 段",
+      "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation"
+    },
+    {
+      "paper_id": "P5",
+      "page": 6,
+      "para": 10,
+      "quote": "Humans prefer HOLODECK over PROC THOR. Figure 9 presents a clear preference for HOLODECK in the comparative human evaluation against PROC THOR, with a majority of annotators favoring HOLODECK for Asse",
+      "verified": true,
+      "label": "P5 · 第 6 页 · 第 10 段",
+      "title": "Holodeck: Language Guided Generation of 3D Embodied AI Environments"
+    },
+    {
+      "paper_id": "P4",
+      "page": 7,
+      "para": 7,
+      "quote": "PSA is calculated simply the GPT-4o rating weighted by physical plausibility. Scores range from 0 to 100, with higher scores indicating better performance. We conduct human study to validate our metri",
+      "verified": true,
+      "label": "P4 · 第 7 页 · 第 7 段",
+      "title": "LayoutVLM: Differentiable Optimization of 3D Layout via Vision-Language Models"
+    }
+  ],
+  "notice": "",
+  "reading": {
+    "paragraphs": 1104,
+    "complete": true
+  },
+  "record_id": "q_30c31618de57"
+}

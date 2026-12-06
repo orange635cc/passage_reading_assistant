@@ -1,0 +1,10 @@
+{
+  "known_credentials_in_working_files": 0,
+  "known_credentials_in_preserved_git_objects": 0,
+  "remote_configured_in_delivery_copy": false,
+  "personal_model_config_included": false,
+  "original_video_sha256_match": true,
+  "three_planning_documents_sha256_match": true,
+  "two_skill_hashes_match_real_trace": true,
+  "redaction_scope": "项目配置中的已知密钥、API密钥模式、JSON敏感字段；未导出账号与令牌表"
+}

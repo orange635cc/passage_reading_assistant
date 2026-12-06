@@ -1,0 +1,74 @@
+{
+  "trace_id": "tr_849db31aa81c",
+  "occurred_at": "2026-12-06T16:55:19+08:00",
+  "trigger_source": "button",
+  "intent": {
+    "category": "speed_read",
+    "judge_method": "rule",
+    "reason": "rule:speed_read:action"
+  },
+  "batch_id": "b_20261206154727_cd04",
+  "paper_ids": [
+    "P1"
+  ],
+  "source_versions": {
+    "P1": 1
+  },
+  "skill": {
+    "name": "paper-reading",
+    "hash": "df04f9e56427a32bf456e14f772bebe3d21ac0056b9301306b7c193a69008757"
+  },
+  "tool_calls": [],
+  "mode": "model_reading",
+  "steps": [
+    {
+      "step": 1,
+      "action": "load_skill",
+      "outcome": "paper-reading",
+      "elapsed_ms": 5
+    },
+    {
+      "step": 2,
+      "action": "load_skill",
+      "outcome": "ok hash=df04f9e5…008757",
+      "elapsed_ms": 6
+    },
+    {
+      "step": 3,
+      "action": "validate_scope",
+      "outcome": "papers=['P1'] versions={'P1': 1}",
+      "elapsed_ms": 6
+    },
+    {
+      "step": 4,
+      "action": "generate_async",
+      "outcome": "task=k_7d45147a6a0d",
+      "elapsed_ms": 6
+    },
+    {
+      "step": 5,
+      "action": "citation_check",
+      "outcome": "total=0 verified=0 removed=0",
+      "elapsed_ms": 6441
+    }
+  ],
+  "citation_check": {
+    "total": 0,
+    "verified": 0,
+    "removed": 0
+  },
+  "result_id": "c_a06e34c66667",
+  "status": "success",
+  "termination_reason": "completed",
+  "environment": "production",
+  "format_version": 1,
+  "task_id": "k_7d45147a6a0d",
+  "finished_at": "2026-12-06T16:55:21+08:00",
+  "adaptations": [
+    "技能驱动链路的缺证据文案采用技能口径「未在当前可读证据中检索到充分依据」；历史数据文案保持兼容读取（AR-22 双口径）"
+  ],
+  "result_ref": {
+    "type": "card",
+    "card_id": "c_a06e34c66667"
+  }
+}

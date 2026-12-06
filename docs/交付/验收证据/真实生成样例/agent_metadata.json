@@ -1,0 +1,134 @@
+{
+  "route": "conversation",
+  "status": "success",
+  "message": "P1的论文信息已完成。",
+  "planner": "model",
+  "responses": [
+    {
+      "trace_id": "tr_778231005449",
+      "intent": {
+        "category": "metadata_query",
+        "judge_method": "rule",
+        "reason": "rule:metadata:action",
+        "paper_ids": [
+          "P1"
+        ]
+      },
+      "route": "metadata_query",
+      "status": "success",
+      "termination_reason": "completed",
+      "mode": "model_reading",
+      "skill": {
+        "name": null,
+        "hash": null
+      },
+      "tool_calls": [
+        {
+          "tool": "metadata_query",
+          "input_summary": "batch_id=b_20261206154727_cd04; paper_ids=['P1']",
+          "result_count": 1,
+          "elapsed_ms": 0,
+          "error": null
+        }
+      ],
+      "citation_check": {
+        "total": 0,
+        "verified": 0,
+        "removed": 0
+      },
+      "result_id": null,
+      "task_id": null,
+      "adaptations": [],
+      "elapsed_ms": 6,
+      "result": {
+        "items": [
+          {
+            "paper_id": "P1",
+            "status": "readable",
+            "meta": {
+              "title": "Global-Local Tree Search in VLMs for 3D Indoor Scene Generation",
+              "authors": [
+                "Wei Deng",
+                "Mengshi Qi",
+                "Huadong Ma"
+              ],
+              "year": 2025,
+              "venue": "CVPR",
+              "doi": "未识别",
+              "sources": {
+                "title": "model",
+                "authors": "model",
+                "year": "filename",
+                "venue": "auto_fileprop",
+                "doi": "未识别"
+              },
+              "conflicts": [
+                {
+                  "field": "authors",
+                  "values": [
+                    [
+                      "Wei Deng",
+                      "Mengshi Qi",
+                      "Huadong Ma"
+                    ],
+                    [
+                      "Deng"
+                    ]
+                  ],
+                  "sources": [
+                    "model",
+                    "filename"
+                  ],
+                  "needs_confirm": true
+                }
+              ],
+              "ai_attempted": true,
+              "ai_enriched_at": "2026-12-06T15:48:22+08:00",
+              "enrich_status": "ok",
+              "fileprops_checked": true
+            },
+            "sources": {
+              "title": "model",
+              "authors": "model",
+              "year": "filename",
+              "venue": "auto_fileprop",
+              "doi": "未识别"
+            },
+            "conflicts": [
+              {
+                "field": "authors",
+                "values": [
+                  [
+                    "Wei Deng",
+                    "Mengshi Qi",
+                    "Huadong Ma"
+                  ],
+                  [
+                    "Deng"
+                  ]
+                ],
+                "sources": [
+                  "model",
+                  "filename"
+                ],
+                "needs_confirm": true
+              }
+            ],
+            "similar_to": []
+          }
+        ],
+        "total": 1,
+        "limit": 50,
+        "offset": 0
+      }
+    }
+  ],
+  "operations": [
+    {
+      "action": "metadata_query",
+      "paper_ids": [
+        "P1"
+      ]
+    }
+  ]
+}

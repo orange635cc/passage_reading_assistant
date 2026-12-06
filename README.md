@@ -2,6 +2,15 @@
 
 以大模型智能阅读为核心，支持5篇论文的问答、五栏目速读卡、2至5篇比较、元数据工具和数字引用回查。单Agent，原生JavaScript前端与Python标准库后端。
 
+## 在线课程交付
+
+- [完整交付包与原始演示视频（发行版附件）](https://gitcode.com/gcw_aombpXjD/passage_reading_assistant/-/releases/course-delivery-20261206)
+- [交付材料索引与运行说明](docs/交付/README.md)
+- [规格书](docs/交付/项目规划书/spec.md)、[设计书](docs/交付/项目规划书/design.md)、[任务书](docs/交付/项目规划书/tasks.md)
+- [项目交付与验收说明](docs/交付/项目交付与验收说明.pdf)
+
+直接克隆本仓库时使用 `py -3.13 server.py`，然后上传论文并设置模型；下方外部演示数据的启动方式适用于发行版完整压缩包。
+
 ## 启动
 
 安装Python 3.9以上，推荐3.13。Node.js仅用于前端回归，不是运行依赖。

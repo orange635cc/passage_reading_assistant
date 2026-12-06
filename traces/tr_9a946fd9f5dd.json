@@ -1,0 +1,41 @@
+{
+  "trace_id": "tr_9a946fd9f5dd",
+  "occurred_at": "2026-12-02T20:57:30+08:00",
+  "trigger_source": "natural_language",
+  "intent": {
+    "category": "out_of_scope",
+    "judge_method": "rule",
+    "reason": "rule:out_of_scope:生成一篇论文"
+  },
+  "batch_id": "b_20261202205728_acdb",
+  "paper_ids": [],
+  "source_versions": {},
+  "skill": {
+    "name": null,
+    "hash": null
+  },
+  "tool_calls": [],
+  "mode": "offline_rule",
+  "steps": [
+    {
+      "step": 1,
+      "action": "reject",
+      "outcome": "rule:out_of_scope:生成一篇论文",
+      "elapsed_ms": 1
+    }
+  ],
+  "citation_check": {
+    "total": 0,
+    "verified": 0,
+    "removed": 0
+  },
+  "result_id": null,
+  "status": "rejected",
+  "termination_reason": "out_of_scope_rejected",
+  "environment": "production",
+  "format_version": 1,
+  "task_id": null,
+  "finished_at": "2026-12-02T20:57:30+08:00",
+  "result_ref": null,
+  "adaptations": []
+}

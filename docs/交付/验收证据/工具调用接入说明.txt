@@ -1,0 +1,8 @@
+元数据工具：metadata_query，进程内具名工具，不是远程MCP服务器。
+实现：01_代码仓库/app/agent_tools.py 的ToolSpec、dispatch_tool与_metadata_query_handler。
+输入：batch_id、paper_ids以及q/author/year/venue/status可选筛选。
+输出：items、total与各篇meta；调用记录包含tool、input_summary、result_count、elapsed_ms、error。
+HTTP入口：POST /api/v1/agent，Content-Type: application/json，X-Requested-With: XMLHttpRequest。
+示例请求：{"batch_id":"b_20261206154727_cd04","action":"metadata_query","paper_ids":["P1"]}
+输出schema见metadata_query_工具注册与输入输出结构.json，交付副本实际调用与trace同时提供。
+本工具不需要模型密钥；语义规划与模型阅读另外需要配置模型。

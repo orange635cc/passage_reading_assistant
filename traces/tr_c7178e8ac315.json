@@ -1,0 +1,45 @@
+{
+  "trace_id": "tr_c7178e8ac315",
+  "occurred_at": "2026-12-06T22:19:46+08:00",
+  "trigger_source": "natural_language",
+  "intent": {
+    "category": "paper_question",
+    "judge_method": "rule",
+    "reason": "rule:rag_qa:什么"
+  },
+  "batch_id": "b_20261206221628_7712",
+  "paper_ids": [
+    "P1"
+  ],
+  "source_versions": {
+    "P1": 1
+  },
+  "skill": {
+    "name": null,
+    "hash": null
+  },
+  "tool_calls": [],
+  "mode": "model_reading",
+  "steps": [
+    {
+      "step": 1,
+      "action": "rag_qa",
+      "outcome": "请解释这句话的意思：\"Our method first leverages th",
+      "elapsed_ms": 3
+    }
+  ],
+  "citation_check": {
+    "total": 16,
+    "verified": 16,
+    "removed": 0
+  },
+  "result_id": "q_17e73f916d37",
+  "status": "success",
+  "termination_reason": "completed",
+  "environment": "production",
+  "format_version": 1,
+  "task_id": null,
+  "finished_at": "2026-12-06T22:19:46+08:00",
+  "result_ref": null,
+  "adaptations": []
+}

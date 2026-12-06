@@ -1,0 +1,59 @@
+{
+  "trace_id": "tr_d47ffdcab0b3",
+  "occurred_at": "2026-12-06T22:33:15+08:00",
+  "trigger_source": "test_script",
+  "intent": {
+    "category": "metadata_query",
+    "judge_method": "rule",
+    "reason": "rule:metadata:action"
+  },
+  "batch_id": "b_20261206154727_cd04",
+  "paper_ids": [
+    "P1"
+  ],
+  "source_versions": {
+    "P1": 1
+  },
+  "skill": {
+    "name": null,
+    "hash": null
+  },
+  "tool_calls": [
+    {
+      "tool": "metadata_query",
+      "input_summary": "batch_id=b_20261206154727_cd04; paper_ids=['P1']",
+      "result_count": 1,
+      "elapsed_ms": 6,
+      "error": null
+    }
+  ],
+  "mode": "model_reading",
+  "steps": [
+    {
+      "step": 1,
+      "action": "metadata_query",
+      "outcome": "dispatch",
+      "elapsed_ms": 2
+    },
+    {
+      "step": 2,
+      "action": "metadata_query",
+      "outcome": "ok: 1 hits",
+      "elapsed_ms": 9
+    }
+  ],
+  "citation_check": {
+    "total": 0,
+    "verified": 0,
+    "removed": 0
+  },
+  "result_id": null,
+  "status": "success",
+  "termination_reason": "completed",
+  "environment": "production",
+  "format_version": 1,
+  "task_id": null,
+  "finished_at": "2026-12-06T22:33:15+08:00",
+  "result_ref": null,
+  "adaptations": []
+}

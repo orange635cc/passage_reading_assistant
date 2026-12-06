@@ -1,0 +1,176 @@
+[
+  {
+    "name": "00_health",
+    "ok": true,
+    "seconds": 0.0,
+    "artifact": "responses\\00_health.json"
+  },
+  {
+    "name": "01_batch",
+    "ok": true,
+    "seconds": 0.0,
+    "artifact": "responses\\01_batch.json"
+  },
+  {
+    "name": "02_settings",
+    "ok": true,
+    "seconds": 0.0,
+    "artifact": "responses\\02_settings.json"
+  },
+  {
+    "name": "03_storage",
+    "ok": true,
+    "seconds": 0.02,
+    "artifact": "responses\\03_storage.json"
+  },
+  {
+    "name": "04_metadata",
+    "ok": true,
+    "seconds": 0.04,
+    "artifact": "responses\\04_metadata.json"
+  },
+  {
+    "name": "source_P1",
+    "ok": true,
+    "seconds": 0.03,
+    "artifact": "responses\\source_P1.json"
+  },
+  {
+    "name": "source_P2",
+    "ok": true,
+    "seconds": 0.05,
+    "artifact": "responses\\source_P2.json"
+  },
+  {
+    "name": "source_P3",
+    "ok": true,
+    "seconds": 0.02,
+    "artifact": "responses\\source_P3.json"
+  },
+  {
+    "name": "source_P4",
+    "ok": true,
+    "seconds": 0.02,
+    "artifact": "responses\\source_P4.json"
+  },
+  {
+    "name": "source_P5",
+    "ok": true,
+    "seconds": 0.03,
+    "artifact": "responses\\source_P5.json"
+  },
+  {
+    "name": "qa_P1",
+    "ok": true,
+    "seconds": 6.08,
+    "artifact": "responses\\qa_P1.json"
+  },
+  {
+    "name": "qa_P2",
+    "ok": true,
+    "seconds": 5.79,
+    "artifact": "responses\\qa_P2.json"
+  },
+  {
+    "name": "qa_P3",
+    "ok": true,
+    "seconds": 5.81,
+    "artifact": "responses\\qa_P3.json"
+  },
+  {
+    "name": "qa_P4",
+    "ok": true,
+    "seconds": 4.88,
+    "artifact": "responses\\qa_P4.json"
+  },
+  {
+    "name": "qa_P5",
+    "ok": true,
+    "seconds": 5.97,
+    "artifact": "responses\\qa_P5.json"
+  },
+  {
+    "name": "qa_english",
+    "ok": true,
+    "seconds": 4.65,
+    "artifact": "responses\\qa_english.json"
+  },
+  {
+    "name": "qa_missing_page",
+    "ok": true,
+    "seconds": 0.02,
+    "artifact": "responses\\qa_missing_page.json"
+  },
+  {
+    "name": "card_P1",
+    "ok": true,
+    "seconds": 6.19,
+    "artifact": "responses\\card_P1.json"
+  },
+  {
+    "name": "card_P2",
+    "ok": true,
+    "seconds": 7.65,
+    "artifact": "responses\\card_P2.json"
+  },
+  {
+    "name": "card_P3",
+    "ok": true,
+    "seconds": 6.21,
+    "artifact": "responses\\card_P3.json"
+  },
+  {
+    "name": "card_P4",
+    "ok": true,
+    "seconds": 6.77,
+    "artifact": "responses\\card_P4.json"
+  },
+  {
+    "name": "card_P5",
+    "ok": true,
+    "seconds": 6.66,
+    "artifact": "responses\\card_P5.json"
+  },
+  {
+    "name": "compare_two",
+    "ok": true,
+    "seconds": 11.78,
+    "artifact": "responses\\compare_two.json"
+  },
+  {
+    "name": "compare_five",
+    "ok": true,
+    "seconds": 58.17,
+    "artifact": "responses\\compare_five.json"
+  },
+  {
+    "name": "agent_metadata",
+    "ok": true,
+    "seconds": 1.83,
+    "artifact": "responses\\agent_metadata.json"
+  },
+  {
+    "name": "agent_question",
+    "ok": true,
+    "seconds": 5.78,
+    "artifact": "responses\\agent_question.json"
+  },
+  {
+    "name": "agent_followup",
+    "ok": true,
+    "seconds": 0.81,
+    "artifact": "responses\\agent_followup.json"
+  },
+  {
+    "name": "agent_compound",
+    "ok": true,
+    "seconds": 0.95,
+    "artifact": "responses\\agent_compound.json"
+  },
+  {
+    "name": "agent_compare",
+    "ok": true,
+    "seconds": 9.74,
+    "artifact": "responses\\agent_compare.json"
+  }
+]
